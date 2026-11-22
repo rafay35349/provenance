@@ -1,0 +1,164 @@
+import { describe, expect, expectTypeOf, it } from 'vitest';
+
+import type {
+  ChallengeAnswer,
+  ClientMessage,
+  GameConfig,
+  ServerMessage,
+} from './protocol';
+import type { RoomState } from './room';
+import type { Guess, Player, PlayerId, RoomPhase } from './types';
+
+describe('wire protocol', () => {
+  it('keeps ClientMessage as exactly the four client events', () => {
+    expectTypeOf<ClientMessage>().toEqualTypeOf<
+      | {
+          readonly type: 'JOIN';
+          readonly displayName: string;
+          readonly sessionId: string;
+        }
+      | { readonly type: 'TOGGLE_READY' }
+      | { readonly type: 'START_GAME'; readonly config: GameConfig }
+      | {
+          readonly type: 'SUBMIT_GUESS';
+          readonly roundIndex: number;
+          readonly guess: Guess;
+        }
+    >();
+  });
+
+  it('keeps ServerMessage as exactly the seven server events', () => {
+    expectTypeOf<ServerMessage>().toEqualTypeOf<
+      | { readonly type: 'ROOM_SNAPSHOT'; readonly state: RoomState }
+      | { readonly type: 'ROOM_CHANGED'; readonly state: RoomState }
+      | {
+          readonly type: 'ROUND_STARTED';
+          readonly roundIndex: number;
+          readonly challengeId: string;
+          readonly endsAt: number;
+        }
+      | { readonly type: 'PLAYER_LOCKED'; readonly playerId: PlayerId }
+      | {
+          readonly type: 'ROUND_REVEALED';
+          readonly state: RoomState;
+          readonly answer: ChallengeAnswer;
+          readonly scores: Readonly<Record<PlayerId, number>>;
+        }
+      | { readonly type: 'GAME_ENDED'; readonly state: RoomState }
+      | { readonly type: 'ERROR'; readonly message: string }
+    >();
+  });
+
+  it('exposes the discriminators clients switch on', () => {
+    expectTypeOf<ClientMessage['type']>().toEqualTypeOf<
+      'JOIN' | 'TOGGLE_READY' | 'START_GAME' | 'SUBMIT_GUESS'
+    >();
+
+    expectTypeOf<ServerMessage['type']>().toEqualTypeOf<
+      | 'ROOM_SNAPSHOT'
+      | 'ROOM_CHANGED'
+      | 'ROUND_STARTED'
+      | 'PLAYER_LOCKED'
+      | 'ROUND_REVEALED'
+      | 'GAME_ENDED'
+      | 'ERROR'
+    >();
+  });
+
+  it('carries identity and seat claims on JOIN', () => {
+    expectTypeOf<Extract<ClientMessage, { type: 'JOIN' }>>().toEqualTypeOf<{
+      readonly type: 'JOIN';
+      readonly displayName: string;
+      readonly sessionId: string;
+    }>();
+  });
+
+  it('carries a Guess plus its round on SUBMIT_GUESS', () => {
+    expectTypeOf<
+      Extract<ClientMessage, { type: 'SUBMIT_GUESS' }>['guess']
+    >().toEqualTypeOf<Guess>();
+
+    expectTypeOf<
+      Extract<ClientMessage, { type: 'SUBMIT_GUESS' }>['roundIndex']
+    >().toEqualTypeOf<number>();
+  });
+
+  it('bounds the host configuration to a round count', () => {
+    expectTypeOf<GameConfig>().toEqualTypeOf<{
+      readonly roundCount: number;
+    }>();
+  });
+
+  it('carries a server-clock deadline on ROUND_STARTED', () => {
+    expectTypeOf<
+      Extract<ServerMessage, { type: 'ROUND_STARTED' }>
+    >().toEqualTypeOf<{
+      readonly type: 'ROUND_STARTED';
+      readonly roundIndex: number;
+      readonly challengeId: string;
+      readonly endsAt: number;
+    }>();
+  });
+
+  it("releases the answer only in ROUND_REVEALED, with this round's points", () => {
+    expectTypeOf<
+      Extract<ServerMessage, { type: 'ROUND_REVEALED' }>['answer']
+    >().toEqualTypeOf<ChallengeAnswer>();
+
+    expectTypeOf<
+      Extract<ServerMessage, { type: 'ROUND_REVEALED' }>['scores']
+    >().toEqualTypeOf<Readonly<Record<PlayerId, number>>>();
+  });
+
+  it('keeps RoomState free of round timing, which ROUND_STARTED owns', () => {
+    // If this test breaks, someone added `endsAt` or `activeChallengeId` to
+    // RoomState. That is allowed, but it must be a deliberate change that also
+    // updates the reducer's actions to carry a server timestamp.
+    expectTypeOf<RoomState>().toEqualTypeOf<{
+      readonly phase: RoomPhase;
+      readonly players: Readonly<Record<PlayerId, Player>>;
+      readonly deck: readonly string[];
+      readonly currentRoundIndex: number;
+      readonly guesses: Readonly<Record<PlayerId, Guess>>;
+    }>();
+  });
+
+  it('accepts well-formed messages when constructing them', () => {
+    const join = {
+      type: 'JOIN',
+      displayName: 'Ada',
+      sessionId: 'session-1',
+    } as const satisfies ClientMessage;
+
+    const submit = {
+      type: 'SUBMIT_GUESS',
+      roundIndex: 0,
+      guess: { lat: 48.8566, lon: 2.3522, year: 1905 },
+    } as const satisfies ClientMessage;
+
+    const started = {
+      type: 'ROUND_STARTED',
+      roundIndex: 0,
+      challengeId: 'met-nyc-1905-fifth-avenue',
+      endsAt: 1_764_000_000_000,
+    } as const satisfies ServerMessage;
+
+    const revealed = {
+      type: 'ROUND_REVEALED',
+      state: {
+        phase: 'REVEAL',
+        players: {},
+        deck: ['met-nyc-1905-fifth-avenue'],
+        currentRoundIndex: 0,
+        guesses: {},
+      } satisfies RoomState,
+      answer: { lat: 40.7749, lon: -73.9641, year: 1905 },
+      scores: { alice: 4200 },
+    } as const satisfies ServerMessage;
+
+    expect(join.displayName).toBe('Ada');
+    expect(submit.guess.year).toBe(1905);
+    expect(started.endsAt).toBe(1_764_000_000_000);
+    expect(revealed.state.phase).toBe('REVEAL');
+  });
+});

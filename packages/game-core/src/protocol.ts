@@ -1,0 +1,84 @@
+/**
+ * Wire protocol: the messages exchanged between a client and the room authority.
+ *
+ * Types only — no runtime values, no I/O, no platform imports. The client and
+ * the Durable Object both import these, which is what keeps them in agreement.
+ *
+ * Framing notes:
+ * - Every message is a JSON object with a literal `type` discriminator.
+ * - `RoomState` is sent whole rather than as deltas: it is a few hundred bytes
+ *   for a full room, and replacing it keeps the client trivially correct.
+ * - All timestamps are epoch milliseconds from the server clock; the server
+ *   never trusts a timestamp supplied by a client.
+ */
+
+import type { RoomState } from './room';
+import type { ChallengeId, Guess, PlayerId } from './types';
+
+/** Room configuration chosen by the host when starting a game. */
+export interface GameConfig {
+  /** Requested round count; the authority clamps it to the deck it can build. */
+  readonly roundCount: number;
+}
+
+/** Messages a client may send to the room authority. */
+export type ClientMessage =
+  | {
+      readonly type: 'JOIN';
+      readonly displayName: string;
+      /**
+       * Claimed session identity. This is an assertion by the client, not proof:
+       * the authority must bind the socket to the session cookie or a
+       * short-lived ticket and treat a mismatch as a new player.
+       */
+      readonly sessionId: string;
+    }
+  | { readonly type: 'TOGGLE_READY' }
+  | { readonly type: 'START_GAME'; readonly config: GameConfig }
+  | {
+      readonly type: 'SUBMIT_GUESS';
+      /** The round this guess belongs to; a mismatch is rejected, not applied. */
+      readonly roundIndex: number;
+      readonly guess: Guess;
+    };
+
+/** The true location and year of a challenge. Released only after the lock. */
+export interface ChallengeAnswer {
+  readonly lat: number;
+  readonly lon: number;
+  readonly year: number;
+}
+
+/** Messages the room authority may send to a client. */
+export type ServerMessage =
+  | {
+      /** Full state, sent on connect and reconnect. Authoritative: replace. */
+      readonly type: 'ROOM_SNAPSHOT';
+      readonly state: RoomState;
+    }
+  | {
+      /** Full state after a lobby change (join, leave, readiness toggle). */
+      readonly type: 'ROOM_CHANGED';
+      readonly state: RoomState;
+    }
+  | {
+      readonly type: 'ROUND_STARTED';
+      readonly roundIndex: number;
+      readonly challengeId: ChallengeId;
+      /** Epoch ms on the server clock at which the round closes. */
+      readonly endsAt: number;
+    }
+  | {
+      /** One player committed an answer; drives the "3/5 locked" indicator. */
+      readonly type: 'PLAYER_LOCKED';
+      readonly playerId: PlayerId;
+    }
+  | {
+      readonly type: 'ROUND_REVEALED';
+      readonly state: RoomState;
+      readonly answer: ChallengeAnswer;
+      /** Points earned this round only; totals live in `state.players`. */
+      readonly scores: Readonly<Record<PlayerId, number>>;
+    }
+  | { readonly type: 'GAME_ENDED'; readonly state: RoomState }
+  | { readonly type: 'ERROR'; readonly message: string };
