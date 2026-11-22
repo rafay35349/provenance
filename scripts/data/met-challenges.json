@@ -1,0 +1,43 @@
+{
+  "source": "met-open-access",
+  "generator": "scripts/import-met.ts",
+  "challenges": [
+    {
+      "id": "met-670172",
+      "title": "Painting",
+      "description": "Print",
+      "year": 1784,
+      "yearEarliest": 1784,
+      "yearLatest": 1784,
+      "toleranceYears": 10,
+      "lat": 51.5074,
+      "lon": -0.1278,
+      "placeDisplay": "London, England",
+      "placePrecisionKm": 50,
+      "explanation": "Credit: The Elisha Whittelsey Collection, The Elisha Whittelsey Fund, 1959. Medium: Stipple engraving.",
+      "dateReasoning": "Dated by the Metropolitan Museum of Art (\"1784 (?)\").",
+      "difficulty": 3,
+      "category": "Prints",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "https://images.metmuseum.org/CRDImages/dp/original/DP841153.jpg",
+          "sourceUrl": "https://www.metmuseum.org/art/collection/search/670172",
+          "licenceCode": "CC0-1.0",
+          "creator": "Thomas Rowlandson",
+          "displayCredit": "Painting. Thomas Rowlandson, 1784 (?). The Metropolitan Museum of Art, The Elisha Whittelsey Collection, The Elisha Whittelsey Fund, 1959. Public domain (CC0 1.0)."
+        }
+      ],
+      "sources": [
+        {
+          "label": "The Met collection record",
+          "url": "https://www.metmuseum.org/art/collection/search/670172"
+        },
+        {
+          "label": "The Metropolitan Museum of Art Open Access policy",
+          "url": "https://www.metmuseum.org/about-the-met/policies-and-documents/open-access"
+        }
+      ]
+    }
+  ]
+}

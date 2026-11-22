@@ -1,0 +1,9 @@
+{
+  "$comment": "Hand-curated places for Met objects, keyed by objectID. The Met object record publishes no coordinates, so an object is importable only once it has an entry here. `reason` is a note for the curator and is ignored by the importer. Every entry is an assertion about where the object was made; it must be defensible from the Met record or the maker's documented working place.",
+  "670172": {
+    "lat": 51.5074,
+    "lon": -0.1278,
+    "label": "London, England",
+    "reason": "Thomas Rowlandson (British, 1757-1827) worked and published in London; the Met record supplies no place of execution, and the print is dated 1784."
+  }
+}
