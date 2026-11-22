@@ -2,7 +2,7 @@
 
 This document is the onboarding contract for anyone — human or AI agent — changing this repository. Read it before writing code. It records not only what the code does but **why the constraints exist**, because most of them are cheap now and expensive to retrofit.
 
-Last updated at the end of Phase 3E, when the backend round loop went live.
+Last updated at the end of Phase 5B, with the lobby talking to a live room authority.
 
 ---
 
@@ -63,7 +63,13 @@ Every challenge carries at least two citations and a licence from a short allowl
 │           ├── validator.ts  validateChallenge(unknown) -> { valid, errors }
 │           └── index.ts      public surface: schema + validator
 └── apps/
-    ├── web/                  React 19 + Vite client            (not started)
+    ├── web/                  React 19 + Vite + Tailwind v4 client
+    │   └── src/
+    │       ├── App.tsx           join form or lobby, plus the connection line
+    │       ├── components/       Lobby: the room as a sign-in sheet
+    │       ├── hooks/            useGameSocket: one socket, state from the authority
+    │       ├── lib/              room config, session id, server-frame validation
+    │       └── index.css         @theme tokens: the whole archive palette
     └── server/               Cloudflare Worker + Durable Object
         └── src/
             ├── index.ts          Worker routes: health, room socket upgrade
@@ -73,7 +79,7 @@ Every challenge carries at least two citations and a licence from a short allowl
             └── *.test.ts         boundary tests (vitest)
 ```
 
-**Dependency direction:** `apps/*` may depend on `packages/*`; packages never depend on apps; `packages/content` does not yet depend on `packages/game-core` (challenge ids are plain strings at this layer). Keep it that way unless there is a concrete need.
+**Dependency direction:** `apps/*` may depend on `packages/*`; packages never depend on apps; `packages/content` does not yet depend on `packages/game-core` (challenge ids are plain strings at this layer). Keep it that way unless there is a concrete need. `apps/web` imports `@heg/game-core` with `import type` only, so no rules code is bundled into the client — it holds the wire contract, not a second copy of the rules.
 
 **Trap:** the root `workspaces` glob is `packages/*` and `apps/*`. npm resolves the glob at install time and **errors if a matched directory has no `package.json`**, so never create an empty `apps/web/` or `packages/foo/` directory — create the manifest in the same change.
 
@@ -93,6 +99,13 @@ Every challenge carries at least two citations and a licence from a short allowl
 - `ALLOWED_LICENCE_CODES` is the single source of truth: `LicenceCode` is derived from it and the validator checks against the same array. Adding a licence is one edit in one place.
 - `validateChallenge` never throws, always collects every error, and ignores unknown extra fields (so integrity fields such as `verificationStatus` can be added later without breaking the eight existing checks).
 - Error strings are a user-facing artefact for whoever curates content, prefixed by field path (`media[0].licenceCode: …`). Do not reword them casually; tests assert them literally.
+
+### `apps/web`
+
+- **Presentation only.** The client sends intent and renders the authority's state; it never computes a score, a readiness rule or a host flag. `Lobby` derives only what the UI must show (seat order, whether the Start button is enabled) from state the server already decided.
+- `src/lib/server-message.ts` is the mirror of `apps/server/src/message-guard.ts`: a frame that does not match a known shape is dropped, and every field the UI renders is checked before React sees it. Extend both sides together.
+- `useGameSocket` is the only owner of the socket. There is no store: state replacement on `ROOM_SNAPSHOT`/`ROOM_CHANGED` is the whole data flow, which is why a reconnect is just another snapshot.
+- `src/index.css` clears the `--color-*` and `--font-*` namespaces, so Tailwind's default palette does not exist in this build. Use the `archive-*` tokens; `bg-red-500` will not compile into anything.
 
 ---
 
@@ -205,15 +218,19 @@ Round maximum, time-bonus share, and per-difficulty `scale`/`tolerance` are **ca
 | 3C | Wire protocol: client/server message unions, type-tested | done |
 | 3D | Room Durable Object: hibernation, persistence, per-recipient redaction | done |
 | 3E | Round loop: alarms, reveal scoring, next-round flow | done |
-| 4 | Round engine end-to-end, server-authoritative, solo (a 1-seat room) | next |
-| 5 | Rooms and lobby: codes, seats, readiness, host role | not started |
-| 6 | Client: synchronised rounds, countdown, reveal and results screens | not started |
+| 4 | Offline content importer: Met Open Access → validated corpus | done |
+| 5A | Client scaffold: Vite + React 19, Tailwind v4 archive tokens | done |
+| 5B | Lobby UI and WebSocket client | done |
+| 5C | Client game loop: map, year input, reveal and results | next |
+| 6 | Room codes, join-by-code and host migration | not started |
 | 7 | Resilience: reconnect snapshots, host migration, rate limits | not started |
 | 8 | Media pipeline, offline importer and content at scale | not started |
 | 9 | Polish and documentation | not started |
 | 10 | Public release | not started |
 
-Current test count: **219** (73 in `game-core`, 83 in `content`, 63 in `server`), plus a 41-assertion live smoke harness (`scripts/smoke-room.mjs`) run against `wrangler dev`.
+Current test count: **222** (76 in `game-core`, 83 in `content`, 63 in `server`), plus a 41-assertion live smoke harness (`scripts/smoke-room.mjs`) run against `wrangler dev`. The client has no test setup yet.
+
+**Client status:** the lobby is complete — join, registry, readiness and host start, all over one WebSocket. The game loop itself (map, year input, reveal, results) is Phase 5C, so a room that has already started shows the lobby's "past the lobby" notice rather than a round.
 
 ---
 
@@ -222,7 +239,7 @@ Current test count: **219** (73 in `game-core`, 83 in `content`, 63 in `server`)
 - `npm run verify` (typecheck across workspaces + all tests) must pass before a change is committed. CI runs it on every pull request.
 - Conventional commit subjects (`feat(scope): …`, `chore: …`, `docs: …`). One phase per commit; do not mix unrelated work.
 - No suppressions to make a check pass: no `@ts-ignore`, no `any` escape hatches, no skipped tests. Fix the cause.
-- Dependencies are added reluctantly and justified in the commit message: no ORM, no state library, no validation library, no maths library, no component kit, no Tailwind yet.
+- Dependencies are added reluctantly and justified in the commit message: no ORM, no state library, no validation library, no maths library, no component kit, no icon set. Tailwind v4 is installed and limited to the `archive-*` tokens; adding a colour outside `@theme` is the review flag.
 - Type-level tests (`expectTypeOf`) are the mechanism that keeps the shared contract honest; keep them in step with the types.
 
 ---
@@ -233,5 +250,6 @@ Current test count: **219** (73 in `game-core`, 83 in `content`, 63 in `server`)
 2. **The deck and the answer are placeholders.** `room-do.ts` uses `MOCK_DECK` (`challenge-1`…`challenge-5`) and one `MOCK_ANSWER` for every round, so every round of a game has the same answer and no media. `scoreRound` therefore has no time component; @heg/content gets wired in with the importer phase.
 3. **`year` is not required to fall inside `[yearEarliest, yearLatest]`.** Obvious next integrity rule; it belongs with the schema's integrity fields.
 4. **The reducer does not validate coordinate ranges, seat numbers or the 8-player cap.** That is the socket boundary's job (`message-guard.ts` covers ranges and shapes today; the seat cap and rate limits do not exist yet). A malformed guess reaching the engine scores 0 rather than throwing, so the failure is safe but silent — validate at the edge.
-5. **There is no `apps/web` yet.** The Worker, the Durable Object and the full round loop exist; the client arrives with the UI phase.
-6. **Node 25 is unsupported** by Vitest 5 (it allows `^22.12 || ^24 || >=26`). Use Node 24 via `.nvmrc`; the `EBADENGINE` warning is expected on other versions.
+5. **`wrangler dev` persists Durable Object state.** Rooms live in `apps/server/.wrangler/state` and survive a restart, so a demo can open a room that is already mid-round, where every join is refused with `join_rejected` and Start fails with `start_rejected`. **Wipe it before a demo**: `rm -rf apps/server/.wrangler/state`. The smoke harness sidesteps this by using a fresh room id per run; the client cannot, because the room id is still hardcoded.
+6. **The client renders the lobby in every phase.** `Lobby` is phase-aware only to the extent of showing a notice, because the game screens do not exist until 5C. Related: the authority never clears `isConnected`, so the registry cannot mark a dropped player — presence arrives with reconnect support in Phase 7.
+7. **Node 25 is unsupported** by Vitest 5 (it allows `^22.12 || ^24 || >=26`). Use Node 24 via `.nvmrc`; the `EBADENGINE` warning is expected on other versions.
