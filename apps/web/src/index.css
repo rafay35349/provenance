@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+/**
+ * The archival theme.
+ *
+ * The two `initial` lines clear Tailwind's own namespaces, so the default
+ * palette genuinely stops existing: there is no `bg-red-500` to reach for, only
+ * the tokens below. That is the mechanical half of the no-generic-UI rule.
+ *
+ * Only colour and font families are cleared. Spacing, type scale, radius and
+ * the rest stay for now: a canvas needs `p-6` and `text-4xl` long before it
+ * needs a bespoke scale.
+ */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+
+  /* Paper and ink: warm, low-contrast surfaces, near-black text. */
+  --color-archive-paper: #f3ede1;
+  --color-archive-paper-deep: #e8dfcd;
+  --color-archive-ink: #221f1a;
+  --color-archive-ink-soft: #5a544b;
+
+  /* A hairline rule, and one stamp-red accent used sparingly. */
+  --color-archive-rule: #cfc4ae;
+  --color-archive-accent: #8c3b2a;
+
+  /* System stacks: no webfont request, no CDN, no layout shift. */
+  --font-archive-serif:
+    "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia,
+    serif;
+  --font-archive-mono:
+    "Courier New", "Nimbus Mono PS", ui-monospace, SFMono-Regular, Menlo,
+    monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--color-archive-paper);
+    color: var(--color-archive-ink);
+    font-family: var(--font-archive-serif);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--color-archive-accent);
+    color: var(--color-archive-paper);
+  }
+}
