@@ -1,0 +1,221 @@
+/**
+ * Room lifecycle state machine.
+ *
+ * A pure reducer: no clocks, no randomness, no I/O, no mutation of the state it
+ * is given. Every rejection returns the *same* state reference, so a caller can
+ * cheaply detect "nothing happened" with `next === previous`.
+ *
+ * Authority note: this is the rules layer for the room Durable Object. Payload
+ * validation of untrusted socket messages belongs at that boundary, not here.
+ */
+
+import type { ChallengeId, Guess, Player, PlayerId, RoomPhase } from './types';
+
+/** Every event that can move a room forward. */
+export type Action =
+  | { readonly type: 'JOIN'; readonly player: Player }
+  | { readonly type: 'TOGGLE_READY'; readonly playerId: PlayerId }
+  | { readonly type: 'START_GAME'; readonly deck: readonly ChallengeId[] }
+  | {
+      readonly type: 'LOCK_IN_GUESS';
+      readonly playerId: PlayerId;
+      readonly guess: Guess;
+    }
+  | {
+      readonly type: 'REVEAL_ROUND';
+      readonly scores: Readonly<Record<PlayerId, number>>;
+    }
+  | { readonly type: 'NEXT_ROUND' }
+  | { readonly type: 'END_GAME' };
+
+/** Everything the room authority needs to know, and nothing it can derive. */
+export interface RoomState {
+  readonly phase: RoomPhase;
+  readonly players: Readonly<Record<PlayerId, Player>>;
+  readonly deck: readonly ChallengeId[];
+  readonly currentRoundIndex: number;
+  /** Cleared at the start of every round; the record of the *current* round. */
+  readonly guesses: Readonly<Record<PlayerId, Guess>>;
+}
+
+/**
+ * Advances a room by one event.
+ *
+ * Invalid events for the current phase are ignored rather than thrown: a late
+ * message over a flaky socket is normal traffic, not an exceptional condition.
+ */
+export function roomReducer(state: RoomState, action: Action): RoomState {
+  switch (action.type) {
+    case 'JOIN':
+      return join(state, action.player);
+
+    case 'TOGGLE_READY':
+      return toggleReady(state, action.playerId);
+
+    case 'START_GAME':
+      return startGame(state, action.deck);
+
+    case 'LOCK_IN_GUESS':
+      return lockInGuess(state, action.playerId, action.guess);
+
+    case 'REVEAL_ROUND':
+      return revealRound(state, action.scores);
+
+    case 'NEXT_ROUND':
+      return nextRound(state);
+
+    case 'END_GAME':
+      return endGame(state);
+
+    default: {
+      // `action` is `never` here only while every union member is handled, so
+      // adding an Action without a case fails to compile. At runtime this
+      // branch absorbs a malformed payload as a no-op instead of throwing
+      // inside the authority.
+      const unhandledAction: never = action;
+      void unhandledAction;
+
+      return state;
+    }
+  }
+}
+
+function join(state: RoomState, player: Player): RoomState {
+  // A seat is a commitment made in the lobby; mid-game seating is never fair.
+  if (state.phase !== 'LOBBY') {
+    return state;
+  }
+
+  // Idempotent for a client re-sending JOIN after a reconnect.
+  if (state.players[player.id] !== undefined) {
+    return state;
+  }
+
+  return {
+    ...state,
+    players: { ...state.players, [player.id]: player },
+  };
+}
+
+function toggleReady(state: RoomState, playerId: PlayerId): RoomState {
+  if (state.phase !== 'LOBBY') {
+    return state;
+  }
+
+  const player = state.players[playerId];
+
+  if (player === undefined) {
+    return state;
+  }
+
+  return {
+    ...state,
+    players: {
+      ...state.players,
+      [playerId]: { ...player, isReady: !player.isReady },
+    },
+  };
+}
+
+function startGame(state: RoomState, deck: readonly ChallengeId[]): RoomState {
+  if (state.phase !== 'LOBBY') {
+    return state;
+  }
+
+  if (Object.keys(state.players).length === 0) {
+    return state;
+  }
+
+  // A round with no challenge to show is not a playable game.
+  if (deck.length === 0) {
+    return state;
+  }
+
+  return {
+    ...state,
+    phase: 'ROUND_ACTIVE',
+    // Copied so a caller mutating its own array cannot reach into room state.
+    deck: [...deck],
+    currentRoundIndex: 0,
+    guesses: {},
+  };
+}
+
+function lockInGuess(
+  state: RoomState,
+  playerId: PlayerId,
+  guess: Guess,
+): RoomState {
+  if (state.phase !== 'ROUND_ACTIVE') {
+    return state;
+  }
+
+  if (state.players[playerId] === undefined) {
+    return state;
+  }
+
+  // First write wins: a committed answer is the tension of the round.
+  if (state.guesses[playerId] !== undefined) {
+    return state;
+  }
+
+  return {
+    ...state,
+    guesses: { ...state.guesses, [playerId]: { ...guess } },
+  };
+}
+
+function revealRound(
+  state: RoomState,
+  scores: Readonly<Record<PlayerId, number>>,
+): RoomState {
+  if (state.phase !== 'ROUND_ACTIVE') {
+    return state;
+  }
+
+  const players: Record<PlayerId, Player> = {};
+
+  for (const [playerId, player] of Object.entries(state.players)) {
+    const roundPoints = scores[playerId];
+    const safeRoundPoints =
+      typeof roundPoints === 'number' && Number.isFinite(roundPoints)
+        ? roundPoints
+        : 0;
+
+    // Additive: `scores` carries this round's points, so totals accumulate and
+    // the caller never has to replay history. A player absent from `scores`
+    // (disconnected, never locked in) simply earns nothing this round.
+    players[playerId] = { ...player, score: player.score + safeRoundPoints };
+  }
+
+  return { ...state, phase: 'REVEAL', players };
+}
+
+function nextRound(state: RoomState): RoomState {
+  if (state.phase !== 'REVEAL') {
+    return state;
+  }
+
+  const isLastRound = state.currentRoundIndex >= state.deck.length - 1;
+
+  if (isLastRound) {
+    // The index stays on the round that just ended; it is the truthful record.
+    return { ...state, phase: 'FINAL_SCORE', guesses: {} };
+  }
+
+  return {
+    ...state,
+    phase: 'ROUND_ACTIVE',
+    currentRoundIndex: state.currentRoundIndex + 1,
+    guesses: {},
+  };
+}
+
+function endGame(state: RoomState): RoomState {
+  if (state.phase === 'FINAL_SCORE') {
+    return state;
+  }
+
+  // A host must be able to abandon a room, whether or not it ever started.
+  return { ...state, phase: 'FINAL_SCORE' };
+}
