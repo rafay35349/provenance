@@ -1,15 +1,20 @@
 #!/usr/bin/env node
 /**
- * Live smoke test for the room Durable Object.
+ * Live smoke test for the room Durable Object loop.
  *
- * Drives two WebSocket clients through join -> ready -> start -> guesses and
- * asserts the two properties that matter most and cannot be checked by tsc:
+ * Drives two WebSocket clients through join -> ready -> start -> guesses ->
+ * reveal -> next round -> game over, and asserts what tsc cannot check:
  *
- *   1. a player receives PLAYER_LOCKED for an opponent's submission;
- *   2. a player never receives the opponent's guess coordinates, and never sees
- *      challenge ids beyond the round in progress.
+ *   1. a player receives PLAYER_LOCKED for an opponent's submission, but never
+ *      the opponent's coordinates, and never challenge ids beyond the round in
+ *      progress;
+ *   2. the round closes early when every player has locked, and on the alarm
+ *      when they have not;
+ *   3. the reveal carries the answer and this round's points, and totals
+ *      accumulate across rounds;
+ *   4. NEXT_ROUND is host-only and ends the game after the last round.
  *
- * Usage: start `wrangler dev` in apps/server, then
+ * Usage: start `wrangler dev --var ROUND_DURATION_MS:4000` in apps/server, then
  *   node scripts/smoke-room.mjs
  * Override the origin with SMOKE_URL if the dev server is elsewhere.
  */
@@ -19,7 +24,10 @@ import assert from 'node:assert/strict';
 const BASE_URL = process.env['SMOKE_URL'] ?? 'http://127.0.0.1:8787';
 const ROOM_ID = `smoke-${Date.now()}`;
 const WS_URL = `${BASE_URL.replace(/^http/, 'ws')}/api/rooms/${ROOM_ID}/ws`;
-const TIMEOUT_MS = 8_000;
+
+/** Must match the `--var ROUND_DURATION_MS:4000` passed to wrangler dev. */
+const ROUND_MS = Number(process.env['SMOKE_ROUND_MS'] ?? 4_000);
+const TIMEOUT_MS = ROUND_MS * 3 + 4_000;
 
 /** Player 1's guess — the numbers that must never reach player 2. */
 const P1_GUESS = { lat: 40.7128, lon: -74.006, year: 1905 };
@@ -30,11 +38,15 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 class Client {
   constructor(label) {
     this.label = label;
-    this.messages = [];
+    this.entries = [];
     this.ws = new WebSocket(WS_URL);
     this.ws.addEventListener('message', (event) => {
-      this.messages.push(JSON.parse(event.data));
+      this.entries.push({ at: Date.now(), message: JSON.parse(event.data) });
     });
+  }
+
+  get messages() {
+    return this.entries.map((entry) => entry.message);
   }
 
   async open() {
@@ -73,11 +85,36 @@ class Client {
     this.ws.send(JSON.stringify(message));
   }
 
+  count(type) {
+    return this.messages.filter((message) => message.type === type).length;
+  }
+
+  /** Waits until the `nth` (1-based) message of `type` has arrived. */
+  async waitForNth(type, nth, label) {
+    const deadline = Date.now() + TIMEOUT_MS;
+
+    while (Date.now() < deadline) {
+      const matches = this.entries.filter(
+        (entry) => entry.message.type === type,
+      );
+
+      if (matches.length >= nth) {
+        return matches[nth - 1];
+      }
+
+      await sleep(20);
+    }
+
+    throw new Error(
+      `${this.label}: timed out waiting for ${label}. Received: ${JSON.stringify(this.messages)}`,
+    );
+  }
+
   async waitFor(predicate, label) {
     const deadline = Date.now() + TIMEOUT_MS;
 
     while (Date.now() < deadline) {
-      const match = this.messages.find(predicate);
+      const match = this.entries.find((entry) => predicate(entry.message));
 
       if (match !== undefined) {
         return match;
@@ -106,7 +143,8 @@ class Client {
 
 const isSnapshot = (message) => message.type === 'ROOM_SNAPSHOT';
 const isChanged = (message) => message.type === 'ROOM_CHANGED';
-const isPhase = (phase) => (message) => isChanged(message) && message.state.phase === phase;
+const isPhase = (phase) => (message) =>
+  isChanged(message) && message.state.phase === phase;
 
 function check(label, condition) {
   assert.ok(condition, label);
@@ -115,7 +153,8 @@ function check(label, condition) {
 
 async function main() {
   console.log(`Room under test: ${ROOM_ID}`);
-  console.log(`WebSocket URL:   ${WS_URL}\n`);
+  console.log(`WebSocket URL:   ${WS_URL}`);
+  console.log(`Round duration:  ${ROUND_MS} ms\n`);
 
   const p1 = new Client('p1');
   const p2 = new Client('p2');
@@ -127,22 +166,28 @@ async function main() {
 
     // --- Join -------------------------------------------------------------
     p1.send({ type: 'JOIN', displayName: 'Ada', sessionId: 'p1' });
-    const p1Snapshot = await p1.waitFor(isSnapshot, 'p1 ROOM_SNAPSHOT');
+    const p1Snapshot = await p1.waitForNth('ROOM_SNAPSHOT', 1, 'p1 snapshot');
 
     check(
       'p1 is the host on first join',
-      p1Snapshot.state.players['p1']?.isHost === true,
+      p1Snapshot.message.state.players['p1']?.isHost === true,
     );
 
     p2.send({ type: 'JOIN', displayName: 'Bea', sessionId: 'p2' });
-    const p2Snapshot = await p2.waitFor(isSnapshot, 'p2 ROOM_SNAPSHOT');
+    const p2Snapshot = await p2.waitForNth('ROOM_SNAPSHOT', 1, 'p2 snapshot');
 
-    check('p2 sees two players', Object.keys(p2Snapshot.state.players).length === 2);
-    check('p2 is not the host', p2Snapshot.state.players['p2']?.isHost === false);
+    check(
+      'p2 sees two players',
+      Object.keys(p2Snapshot.message.state.players).length === 2,
+    );
+    check(
+      'p2 is not the host',
+      p2Snapshot.message.state.players['p2']?.isHost === false,
+    );
     check(
       'seats are deterministic',
-      p2Snapshot.state.players['p1']?.seat === 0 &&
-        p2Snapshot.state.players['p2']?.seat === 1,
+      p2Snapshot.message.state.players['p1']?.seat === 0 &&
+        p2Snapshot.message.state.players['p2']?.seat === 1,
     );
 
     // --- Ready ------------------------------------------------------------
@@ -159,26 +204,33 @@ async function main() {
 
     check('both players reported ready', true);
 
-    // --- Start ------------------------------------------------------------
+    // --- Round 0 starts ---------------------------------------------------
     p1.send({ type: 'START_GAME', config: { roundCount: 3 } });
 
-    const started = await p2.waitFor(
-      (m) => m.type === 'ROUND_STARTED',
-      'ROUND_STARTED on p2',
+    const started0 = await p2.waitForNth('ROUND_STARTED', 1, 'ROUND_STARTED');
+    const started0ReceivedAt = started0.at;
+
+    check('round started at index 0', started0.message.roundIndex === 0);
+    check(
+      'ROUND_STARTED carries a server deadline',
+      typeof started0.message.endsAt === 'number' &&
+        started0.message.endsAt > started0ReceivedAt,
+    );
+    check(
+      'the deadline matches the configured round length',
+      started0.message.endsAt - started0ReceivedAt <= ROUND_MS &&
+        started0.message.endsAt - started0ReceivedAt > ROUND_MS / 2,
     );
 
-    check('round started at index 0', started.roundIndex === 0);
-    check('ROUND_STARTED carries a deadline', typeof started.endsAt === 'number');
+    const activeState0 = p2.latest(isPhase('ROUND_ACTIVE'));
 
-    const activeState = p2.latest((m) => isPhase('ROUND_ACTIVE')(m));
-
-    check('phase is ROUND_ACTIVE', activeState !== undefined);
+    check('phase is ROUND_ACTIVE', activeState0 !== undefined);
     check(
       'deck is truncated to the round in progress',
-      Array.isArray(activeState.state.deck) && activeState.state.deck.length === 1,
+      Array.isArray(activeState0.state.deck) && activeState0.state.deck.length === 1,
     );
 
-    // --- p2 guesses first -------------------------------------------------
+    // --- Rejections while the round is live -------------------------------
     p2.send({ type: 'SUBMIT_GUESS', roundIndex: 0, guess: P2_GUESS });
 
     const p2OwnState = await p2.waitFor(
@@ -188,10 +240,38 @@ async function main() {
 
     check(
       'p2 receives its own guess back',
-      p2OwnState.state.guesses['p2'].lat === P2_GUESS.lat,
+      p2OwnState.message.state.guesses['p2'].lat === P2_GUESS.lat,
     );
 
-    // --- p1 guesses: the critical assertion -------------------------------
+    p2.send({ type: 'SUBMIT_GUESS', roundIndex: 7, guess: P2_GUESS });
+    const stale = await p2.waitFor(
+      (m) => m.type === 'ERROR' && m.message === 'stale_round',
+      'stale round rejection',
+    );
+
+    check('a guess for the wrong round is rejected', stale.message.message === 'stale_round');
+
+    p2.send({ type: 'SUBMIT_GUESS', roundIndex: 0, guess: { lat: 1, lon: 1, year: 1 } });
+    const duplicate = await p2.waitFor(
+      (m) => m.type === 'ERROR' && m.message === 'guess_already_locked',
+      'duplicate guess rejection',
+    );
+
+    check(
+      'a second guess is rejected',
+      duplicate.message.message === 'guess_already_locked',
+    );
+
+    p2.ws.send('not json at all');
+    const malformed = await p2.waitFor(
+      (m) => m.type === 'ERROR' && m.message === 'invalid_json',
+      'malformed message rejection',
+    );
+
+    check('malformed JSON is rejected', malformed.message.message === 'invalid_json');
+
+    // --- p1 locks in: the redaction assertion -----------------------------
+    const p1GuessSentAt = Date.now();
     p1.send({ type: 'SUBMIT_GUESS', roundIndex: 0, guess: P1_GUESS });
 
     const lockEvent = await p2.waitFor(
@@ -199,31 +279,7 @@ async function main() {
       'PLAYER_LOCKED for p1 on p2',
     );
 
-    check('p2 receives PLAYER_LOCKED for p1', lockEvent.playerId === 'p1');
-
-    // Give any (illegally) broadcast message time to arrive before inspecting.
-    await sleep(250);
-
-    const p2Wire = JSON.stringify(p2.messages);
-
-    check(
-      "p2's wire log contains no p1 latitude",
-      !p2Wire.includes(String(P1_GUESS.lat)),
-    );
-    check(
-      "p2's wire log contains no p1 longitude",
-      !p2Wire.includes(String(P1_GUESS.lon)),
-    );
-
-    const p2Guesses = p2.messages
-      .filter(isChanged)
-      .map((m) => Object.keys(m.state.guesses))
-      .flat();
-
-    check(
-      'p2 only ever saw its own key in guesses',
-      p2Guesses.every((key) => key === 'p2'),
-    );
+    check('p2 receives PLAYER_LOCKED for p1', lockEvent.message.playerId === 'p1');
 
     const p1OwnState = await p1.waitFor(
       (m) => isChanged(m) && m.state.guesses['p1'] !== undefined,
@@ -232,39 +288,168 @@ async function main() {
 
     check(
       'p1 receives its own guess back',
-      p1OwnState.state.guesses['p1'].lat === P1_GUESS.lat,
+      p1OwnState.message.state.guesses['p1'].lat === P1_GUESS.lat,
     );
     check(
       "p1 does not see p2's guess either",
-      p1OwnState.state.guesses['p2'] === undefined,
+      p1OwnState.message.state.guesses['p2'] === undefined,
     );
 
-    // --- Rejections -------------------------------------------------------
-    p1.send({ type: 'SUBMIT_GUESS', roundIndex: 0, guess: { lat: 1, lon: 1, year: 1 } });
-    const duplicate = await p1.waitFor(
-      (m) => m.type === 'ERROR' && m.message === 'guess_already_locked',
-      'duplicate guess rejection',
+    // --- Early close: everyone is in --------------------------------------
+    const reveal0 = await p2.waitForNth('ROUND_REVEALED', 1, 'round 0 reveal');
+    const earlyCloseMs = reveal0.at - p1GuessSentAt;
+
+    check(
+      'the round closes as soon as the last player locks',
+      earlyCloseMs < ROUND_MS - 500,
+    );
+    check(
+      'round 0 reveal reports the reveal phase',
+      reveal0.message.state.phase === 'REVEAL',
+    );
+    check(
+      'the reveal carries the answer',
+      typeof reveal0.message.answer?.lat === 'number' &&
+        typeof reveal0.message.answer?.year === 'number',
     );
 
-    check('a second guess is rejected', duplicate.message === 'guess_already_locked');
+    const p1Reveal0 = await p1.waitForNth('ROUND_REVEALED', 1, 'round 0 reveal');
+    const scores0 = p1Reveal0.message.scores;
 
-    p1.ws.send('not json at all');
-    const malformed = await p1.waitFor(
-      (m) => m.type === 'ERROR' && m.message === 'invalid_json',
-      'malformed message rejection',
+    check(
+      'the reveal scores both players',
+      typeof scores0['p1'] === 'number' && typeof scores0['p2'] === 'number',
+    );
+    check(
+      'a closer guess scores higher',
+      scores0['p1'] > scores0['p2'] && scores0['p2'] > 0,
+    );
+    check(
+      'round points are added to the running totals',
+      p1Reveal0.message.state.players['p1'].score === scores0['p1'] &&
+        p1Reveal0.message.state.players['p2'].score === scores0['p2'],
     );
 
-    check('malformed JSON is rejected', malformed.message === 'invalid_json');
-
-    // A guess aimed at a round that is not the current one is rejected before
-    // it can reach the reducer.
-    p2.send({ type: 'SUBMIT_GUESS', roundIndex: 7, guess: P2_GUESS });
-    const stale = await p2.waitFor(
-      (m) => m.type === 'ERROR' && m.message === 'stale_round',
-      'stale round rejection',
+    // Leak check after the round is over: p2 may now see both guesses, but the
+    // wire log from the live round must still have been clean.
+    const liveLog = JSON.stringify(
+      p2.entries
+        .filter((entry) => entry.message.type !== 'ROUND_REVEALED')
+        .map((entry) => entry.message),
     );
 
-    check('a guess for the wrong round is rejected', stale.message === 'stale_round');
+    check(
+      "p2's live log contained no p1 latitude",
+      !liveLog.includes(String(P1_GUESS.lat)),
+    );
+    check(
+      "p2's live log contained no p1 longitude",
+      !liveLog.includes(String(P1_GUESS.lon)),
+    );
+
+    const p2LiveGuesses = p2.entries
+      .filter((entry) => isChanged(entry.message))
+      .filter((entry) => entry.message.state.phase === 'ROUND_ACTIVE')
+      .flatMap((entry) => Object.keys(entry.message.state.guesses));
+
+    check(
+      'p2 only ever saw its own key in guesses while playing',
+      p2LiveGuesses.every((key) => key === 'p2'),
+    );
+
+    // --- NEXT_ROUND is host-only ------------------------------------------
+    p2.send({ type: 'NEXT_ROUND' });
+    const notHost = await p2.waitFor(
+      (m) => m.type === 'ERROR' && m.message === 'not_host',
+      'not_host rejection',
+    );
+
+    check('a non-host cannot advance the round', notHost.message.message === 'not_host');
+
+    // --- Round 1: nobody guesses, so the alarm closes it ------------------
+    p1.send({ type: 'NEXT_ROUND' });
+
+    const started1 = await p2.waitForNth('ROUND_STARTED', 2, 'round 1 started');
+
+    check('the host advances to round 1', started1.message.roundIndex === 1);
+    check(
+      'round 1 opens a fresh deadline',
+      started1.message.endsAt > started0.message.endsAt,
+    );
+    check(
+      'the deck now reveals two challenge ids',
+      p2.latest((m) => isChanged(m) && m.state.phase === 'ROUND_ACTIVE')?.state
+        .deck.length === 2,
+    );
+
+    const reveal1 = await p2.waitForNth('ROUND_REVEALED', 2, 'round 1 reveal');
+    const timerMs = reveal1.at - started1.at;
+
+    check(
+      'an idle round runs to the deadline',
+      timerMs >= ROUND_MS - 500 && timerMs < ROUND_MS + 3_000,
+    );
+    check(
+      'nobody guessing means nobody scores',
+      Object.keys(reveal1.message.scores).length === 0,
+    );
+    check(
+      'totals are unchanged after an idle round',
+      reveal1.message.state.players['p1'].score === scores0['p1'] &&
+        reveal1.message.state.players['p2'].score === scores0['p2'],
+    );
+
+    // --- Round 2: one player guesses, the timer closes it -----------------
+    p1.send({ type: 'NEXT_ROUND' });
+
+    const started2 = await p2.waitForNth('ROUND_STARTED', 3, 'round 2 started');
+
+    check('the host advances to round 2', started2.message.roundIndex === 2);
+
+    p1.send({ type: 'SUBMIT_GUESS', roundIndex: 2, guess: P1_GUESS });
+
+    // Even the host cannot skip a live round: the reveal is a shared beat.
+    p1.send({ type: 'NEXT_ROUND' });
+    const notYet = await p1.waitFor(
+      (m) => m.type === 'ERROR' && m.message === 'round_not_allowed',
+      'round_not_allowed rejection',
+    );
+
+    check(
+      'NEXT_ROUND is refused while a round is live',
+      notYet.message.message === 'round_not_allowed',
+    );
+
+    const reveal2 = await p1.waitForNth('ROUND_REVEALED', 3, 'round 2 reveal');
+    const scores2 = reveal2.message.scores;
+
+    check(
+      'only the player who locked in scores',
+      typeof scores2['p1'] === 'number' &&
+        scores2['p1'] > 0 &&
+        scores2['p2'] === undefined,
+    );
+    check(
+      'totals accumulate across rounds',
+      reveal2.message.state.players['p1'].score === scores0['p1'] + scores2['p1'],
+    );
+
+    // --- Game over --------------------------------------------------------
+    p1.send({ type: 'NEXT_ROUND' });
+
+    const ended = await p2.waitForNth('GAME_ENDED', 1, 'GAME_ENDED');
+
+    check('the game ends after the last round', ended.message.state.phase === 'FINAL_SCORE');
+    check(
+      'the final index stays on the round that just ended',
+      ended.message.state.currentRoundIndex === 2,
+    );
+    check('the final deck holds all three rounds', ended.message.state.deck.length === 3);
+    check(
+      'the final totals are the sum of the reveals',
+      ended.message.state.players['p1'].score === scores0['p1'] + scores2['p1'] &&
+        ended.message.state.players['p2'].score === scores0['p2'],
+    );
 
     console.log('\nRESULT: all smoke assertions passed');
   } finally {
@@ -278,7 +463,9 @@ main().then(
     setTimeout(() => process.exit(0), 100);
   },
   (error) => {
-    console.error(`\nRESULT: FAILED — ${error instanceof Error ? error.message : String(error)}`);
+    console.error(
+      `\nRESULT: FAILED — ${error instanceof Error ? error.message : String(error)}`,
+    );
     process.exit(1);
   },
 );

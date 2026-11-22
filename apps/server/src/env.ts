@@ -13,4 +13,10 @@ export interface Env {
    * The type parameter brands the class, so `stub.fetch()` is checked.
    */
   readonly ROOMS: DurableObjectNamespace<RoomDurableObject>;
+
+  /**
+   * Round length override in milliseconds. Set only for smoke tests, which
+   * cannot wait 90 seconds per round; production uses the built-in default.
+   */
+  readonly ROUND_DURATION_MS?: string;
 }

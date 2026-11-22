@@ -40,6 +40,13 @@ export type ClientMessage =
       /** The round this guess belongs to; a mismatch is rejected, not applied. */
       readonly roundIndex: number;
       readonly guess: Guess;
+    }
+  | {
+      /**
+       * Ask the authority to leave the reveal and open the next round (or end
+       * the game). Host-only: the reveal is a shared beat, not a race.
+       */
+      readonly type: 'NEXT_ROUND';
     };
 
 /** The true location and year of a challenge. Released only after the lock. */

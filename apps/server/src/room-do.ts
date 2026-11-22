@@ -2,15 +2,27 @@
  * Room authority.
  *
  * One Durable Object per room. It owns the state, the clock and the socket set;
- * every state decision is delegated to `roomReducer`, and nothing here computes
- * game outcomes. Messages in are validated first (message-guard), messages out
- * are projected per recipient (projectFor).
+ * every state decision is delegated to `roomReducer`, and the only maths here is
+ * the per-player arithmetic that turns a guess into points, using the pure
+ * functions exported by @heg/game-core.
+ *
+ * Messages in are validated first (message-guard), messages out are projected
+ * per recipient (projectFor).
+ *
+ * Timing uses `storage.setAlarm`, never `setTimeout`: an alarm survives eviction,
+ * so a round still closes after the object has hibernated.
  */
 
 import { DurableObject } from 'cloudflare:workers';
 
-import { roomReducer } from '@heg/game-core';
+import {
+  calculateDistanceKm,
+  calculateDistanceScore,
+  calculateYearScore,
+  roomReducer,
+} from '@heg/game-core';
 import type {
+  ChallengeAnswer,
   ClientMessage,
   GameConfig,
   Guess,
@@ -23,8 +35,12 @@ import type {
 import type { Env } from './env';
 import { parseClientMessage } from './message-guard';
 
-/** Round length. Not enforced yet: alarms arrive with the timer phase. */
+/** Round length. Overridable through `env.ROUND_DURATION_MS` for smoke tests. */
 const ROUND_DURATION_MS = 90_000;
+
+/** Clamp for the override, so a typo cannot create a zero-length round. */
+const MIN_ROUND_DURATION_MS = 1_000;
+const MAX_ROUND_DURATION_MS = 600_000;
 
 /** Placeholder deck. Real deck selection comes from @heg/content. */
 const MOCK_DECK = [
@@ -36,6 +52,22 @@ const MOCK_DECK = [
 ] as const;
 
 const MAX_ROUNDS = MOCK_DECK.length;
+
+/**
+ * Placeholder answer, the same for every round until the deck is real. It is
+ * released only in ROUND_REVEALED, and it is what scoring runs against.
+ */
+const MOCK_ANSWER: ChallengeAnswer = {
+  lat: 40.7749,
+  lon: -73.9641,
+  year: 1905,
+};
+
+/** Scoring knobs. They belong to the content difficulty, not to game-core. */
+const DISTANCE_MAX_POINTS = 5_000;
+const DISTANCE_SCALE_KM = 2_000;
+const YEAR_MAX_POINTS = 3_000;
+const YEAR_TOLERANCE_YEARS = 5;
 
 /** A message larger than this is not a legal game message. */
 const MAX_MESSAGE_BYTES = 4_096;
@@ -124,6 +156,21 @@ export class RoomDurableObject extends DurableObject<Env> {
     }
   }
 
+  /**
+   * Fires at the round deadline, or immediately when every player has locked.
+   *
+   * Idempotent by phase: a duplicate alarm after a reveal finds nothing to do
+   * and simply clears itself, so the round can never be scored twice.
+   */
+  override async alarm(): Promise<void> {
+    if (this.state.phase !== 'ROUND_ACTIVE') {
+      await this.ctx.storage.deleteAlarm();
+      return;
+    }
+
+    await this.revealRound();
+  }
+
   private async dispatch(ws: WebSocket, message: ClientMessage): Promise<void> {
     if (message.type === 'JOIN') {
       await this.handleJoin(ws, message.displayName, message.sessionId);
@@ -153,6 +200,10 @@ export class RoomDurableObject extends DurableObject<Env> {
 
       case 'SUBMIT_GUESS':
         await this.handleGuess(ws, playerId, message.roundIndex, message.guess);
+        return;
+
+      case 'NEXT_ROUND':
+        await this.handleNextRound(ws, playerId);
         return;
     }
   }
@@ -224,19 +275,7 @@ export class RoomDurableObject extends DurableObject<Env> {
     this.state = next;
     await this.persist();
 
-    this.broadcastState();
-
-    const challengeId = this.state.deck[0];
-
-    if (challengeId !== undefined) {
-      // `endsAt` is informational until the alarm-driven timer lands.
-      this.broadcast({
-        type: 'ROUND_STARTED',
-        roundIndex: 0,
-        challengeId,
-        endsAt: Date.now() + ROUND_DURATION_MS,
-      });
-    }
+    await this.enterActiveRound();
   }
 
   private async handleGuess(
@@ -280,6 +319,50 @@ export class RoomDurableObject extends DurableObject<Env> {
 
       this.send(socket, { type: 'PLAYER_LOCKED', playerId });
     }
+
+    // Everyone is in: close the round now instead of making the room watch a
+    // dead timer. An alarm in the past fires immediately and replaces the
+    // scheduled one, so `revealRound` still runs exactly once.
+    if (
+      Object.keys(this.state.guesses).length >=
+      Object.keys(this.state.players).length
+    ) {
+      await this.ctx.storage.setAlarm(Date.now());
+    }
+  }
+
+  private async handleNextRound(
+    ws: WebSocket,
+    playerId: PlayerId,
+  ): Promise<void> {
+    const player = this.state.players[playerId];
+
+    if (player === undefined || !player.isHost) {
+      this.sendError(ws, 'not_host');
+      return;
+    }
+
+    if (this.state.phase !== 'REVEAL') {
+      this.sendError(ws, 'round_not_allowed');
+      return;
+    }
+
+    const next = roomReducer(this.state, { type: 'NEXT_ROUND' });
+
+    if (next === this.state) {
+      this.sendError(ws, 'round_not_allowed');
+      return;
+    }
+
+    this.state = next;
+    await this.persist();
+
+    if (this.state.phase === 'ROUND_ACTIVE') {
+      await this.enterActiveRound();
+      return;
+    }
+
+    this.broadcastGameEnded();
   }
 
   private async apply(
@@ -296,6 +379,102 @@ export class RoomDurableObject extends DurableObject<Env> {
     this.state = next;
     await this.persist();
     this.broadcastState();
+  }
+
+  /**
+   * Opens the round already in `state.currentRoundIndex`.
+   *
+   * The deadline is computed once and used both for the alarm and for
+   * ROUND_STARTED, so the client countdown and the server's own cut-off cannot
+   * drift apart.
+   */
+  private async enterActiveRound(): Promise<void> {
+    const roundIndex = this.state.currentRoundIndex;
+    const challengeId = this.state.deck[roundIndex];
+
+    if (challengeId === undefined) {
+      // Unreachable through the reducer, which refuses an empty deck.
+      return;
+    }
+
+    const endsAt = Date.now() + this.roundDurationMs();
+
+    await this.ctx.storage.setAlarm(endsAt);
+
+    this.broadcastState();
+    this.broadcast({
+      type: 'ROUND_STARTED',
+      roundIndex,
+      challengeId,
+      endsAt,
+    });
+  }
+
+  /**
+   * Closes the round: scores it, then sends each player their own view.
+   *
+   * This is the one moment everyone's guesses become visible, so the message is
+   * projected per socket rather than broadcast as one shared object.
+   */
+  private async revealRound(): Promise<void> {
+    const scores = this.scoreRound();
+    const next = roomReducer(this.state, { type: 'REVEAL_ROUND', scores });
+
+    await this.ctx.storage.deleteAlarm();
+
+    if (next === this.state) {
+      return;
+    }
+
+    this.state = next;
+    await this.persist();
+
+    for (const socket of this.ctx.getWebSockets()) {
+      const viewerId = this.readPlayerId(socket);
+
+      this.send(socket, {
+        type: 'ROUND_REVEALED',
+        state: this.projectFor(viewerId),
+        answer: MOCK_ANSWER,
+        scores,
+      });
+    }
+  }
+
+  /**
+   * Points for this round, one entry per player who locked in.
+   *
+   * A player with no guess is deliberately absent: `REVEAL_ROUND` treats a
+   * missing entry as zero, which is also the correct rule for a disconnected
+   * player. The arithmetic itself lives in game-core; only the per-player
+   * assembly is here.
+   */
+  private scoreRound(): Record<PlayerId, number> {
+    const scores: Record<PlayerId, number> = {};
+
+    for (const [playerId, guess] of Object.entries(this.state.guesses)) {
+      const distanceKm = calculateDistanceKm(
+        guess.lat,
+        guess.lon,
+        MOCK_ANSWER.lat,
+        MOCK_ANSWER.lon,
+      );
+
+      scores[playerId] =
+        calculateDistanceScore(
+          distanceKm,
+          DISTANCE_MAX_POINTS,
+          DISTANCE_SCALE_KM,
+        ) +
+        calculateYearScore(
+          guess.year,
+          MOCK_ANSWER.year,
+          YEAR_MAX_POINTS,
+          YEAR_TOLERANCE_YEARS,
+        );
+    }
+
+    return scores;
   }
 
   /**
@@ -342,6 +521,17 @@ export class RoomDurableObject extends DurableObject<Env> {
     }
   }
 
+  private broadcastGameEnded(): void {
+    for (const socket of this.ctx.getWebSockets()) {
+      const viewerId = this.readPlayerId(socket);
+
+      this.send(socket, {
+        type: 'GAME_ENDED',
+        state: this.projectFor(viewerId),
+      });
+    }
+  }
+
   private broadcast(message: ServerMessage): void {
     for (const socket of this.ctx.getWebSockets()) {
       this.send(socket, message);
@@ -383,6 +573,25 @@ export class RoomDurableObject extends DurableObject<Env> {
     }
 
     return seat;
+  }
+
+  private roundDurationMs(): number {
+    const override = this.env.ROUND_DURATION_MS;
+
+    if (override === undefined) {
+      return ROUND_DURATION_MS;
+    }
+
+    const parsed = Number.parseInt(override, 10);
+
+    if (!Number.isFinite(parsed)) {
+      return ROUND_DURATION_MS;
+    }
+
+    return Math.min(
+      Math.max(parsed, MIN_ROUND_DURATION_MS),
+      MAX_ROUND_DURATION_MS,
+    );
   }
 
   private async persist(): Promise<void> {

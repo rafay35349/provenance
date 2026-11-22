@@ -10,7 +10,7 @@ import type { RoomState } from './room';
 import type { Guess, Player, PlayerId, RoomPhase } from './types';
 
 describe('wire protocol', () => {
-  it('keeps ClientMessage as exactly the four client events', () => {
+  it('keeps ClientMessage as exactly the five client events', () => {
     expectTypeOf<ClientMessage>().toEqualTypeOf<
       | {
           readonly type: 'JOIN';
@@ -24,6 +24,7 @@ describe('wire protocol', () => {
           readonly roundIndex: number;
           readonly guess: Guess;
         }
+      | { readonly type: 'NEXT_ROUND' }
     >();
   });
 
@@ -51,7 +52,7 @@ describe('wire protocol', () => {
 
   it('exposes the discriminators clients switch on', () => {
     expectTypeOf<ClientMessage['type']>().toEqualTypeOf<
-      'JOIN' | 'TOGGLE_READY' | 'START_GAME' | 'SUBMIT_GUESS'
+      'JOIN' | 'TOGGLE_READY' | 'START_GAME' | 'SUBMIT_GUESS' | 'NEXT_ROUND'
     >();
 
     expectTypeOf<ServerMessage['type']>().toEqualTypeOf<
@@ -81,6 +82,12 @@ describe('wire protocol', () => {
     expectTypeOf<
       Extract<ClientMessage, { type: 'SUBMIT_GUESS' }>['roundIndex']
     >().toEqualTypeOf<number>();
+  });
+
+  it('carries no payload on NEXT_ROUND, so the host cannot choose the round', () => {
+    expectTypeOf<Extract<ClientMessage, { type: 'NEXT_ROUND' }>>().toEqualTypeOf<{
+      readonly type: 'NEXT_ROUND';
+    }>();
   });
 
   it('bounds the host configuration to a round count', () => {
@@ -136,6 +143,8 @@ describe('wire protocol', () => {
       guess: { lat: 48.8566, lon: 2.3522, year: 1905 },
     } as const satisfies ClientMessage;
 
+    const nextRound = { type: 'NEXT_ROUND' } as const satisfies ClientMessage;
+
     const started = {
       type: 'ROUND_STARTED',
       roundIndex: 0,
@@ -156,6 +165,7 @@ describe('wire protocol', () => {
       scores: { alice: 4200 },
     } as const satisfies ServerMessage;
 
+    expect(nextRound.type).toBe('NEXT_ROUND');
     expect(join.displayName).toBe('Ada');
     expect(submit.guess.year).toBe(1905);
     expect(started.endsAt).toBe(1_764_000_000_000);

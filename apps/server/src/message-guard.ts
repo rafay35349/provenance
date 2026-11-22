@@ -3,7 +3,7 @@
  *
  * Untrusted input stops here: the Durable Object only ever receives a
  * ClientMessage that passed these checks. Written by hand rather than with a
- * schema library — four message types are cheaper to read and audit directly.
+ * schema library — five message types are cheaper to read and audit directly.
  */
 
 import type { ClientMessage } from '@heg/game-core';
@@ -101,6 +101,10 @@ export function parseClientMessage(raw: string): ParseResult {
 
     case 'TOGGLE_READY':
       return { ok: true, message: { type: 'TOGGLE_READY' } };
+
+    case 'NEXT_ROUND':
+      // No payload: the authority decides which round comes next.
+      return { ok: true, message: { type: 'NEXT_ROUND' } };
 
     case 'START_GAME': {
       const config = parsed['config'];
