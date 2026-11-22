@@ -1,16 +1,11 @@
-/**
- * Worker entry point.
- *
- * A thin adapter: routing and HTTP concerns only. Room authority, scoring and
- * game rules live in the Durable Object and in @heg/game-core — nothing here
- * may duplicate them.
- */
+import type { Env } from './env';
 
-interface Env {
-  // Bindings (the Room Durable Object, D1, R2) arrive in the next phase.
-}
+export { RoomDurableObject } from './room-do';
 
 const JSON_CONTENT_TYPE = 'application/json; charset=utf-8';
+
+/** Room ids are the 6-character codes later; today any safe slug is accepted. */
+const ROOM_PATH = /^\/api\/rooms\/([A-Za-z0-9_-]{1,64})\/ws$/;
 
 function json(
   body: unknown,
@@ -24,17 +19,34 @@ function json(
 }
 
 export default {
-  async fetch(request: Request): Promise<Response> {
+  async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
 
     if (pathname === '/api/health') {
       return json({ status: 'ok' }, 200);
     }
 
+    const roomSocket = ROOM_PATH.exec(pathname);
+
+    if (roomSocket !== null) {
+      if (request.method !== 'GET') {
+        return json({ error: 'method_not_allowed' }, 405, { Allow: 'GET' });
+      }
+
+      const roomId = roomSocket[1];
+
+      if (roomId === undefined) {
+        return json({ error: 'invalid_room' }, 400);
+      }
+
+      // One Durable Object per room name: the object *is* the room.
+      const stub = env.ROOMS.get(env.ROOMS.idFromName(roomId));
+
+      return stub.fetch(request);
+    }
+
     if (pathname === '/api/rooms') {
       if (request.method === 'POST') {
-        // The Room Durable Object is wired up in the next phase; until then the
-        // endpoint exists so the client can be built against a stable contract.
         return json({ error: 'not_implemented' }, 501);
       }
 
