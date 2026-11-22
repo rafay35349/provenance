@@ -2,7 +2,7 @@
 
 This document is the onboarding contract for anyone — human or AI agent — changing this repository. Read it before writing code. It records not only what the code does but **why the constraints exist**, because most of them are cheap now and expensive to retrofit.
 
-Last updated at the end of Phase 3A.
+Last updated at the end of Phase 3E, when the backend round loop went live.
 
 ---
 
@@ -55,7 +55,8 @@ Every challenge carries at least two citations and a licence from a short allowl
 │   │       ├── types.ts      RoomPhase, Player, Challenge, Guess, id aliases
 │   │       ├── scoring.ts    haversine, distance/year/time scoring
 │   │       ├── room.ts       Action union, RoomState, roomReducer
-│   │       └── index.ts      public surface: room + types
+│   │       ├── protocol.ts   wire unions: ClientMessage, ServerMessage
+│   │       └── index.ts      public surface: room, scoring, protocol, types
 │   └── content/              challenge schema and validation
 │       └── src/
 │           ├── schema.ts     Challenge, ChallengeMedia, ChallengeSource, allowlist
@@ -63,7 +64,13 @@ Every challenge carries at least two citations and a licence from a short allowl
 │           └── index.ts      public surface: schema + validator
 └── apps/
     ├── web/                  React 19 + Vite client            (not started)
-    └── server/               Cloudflare Worker + Durable Object (not started)
+    └── server/               Cloudflare Worker + Durable Object
+        └── src/
+            ├── index.ts          Worker routes: health, room socket upgrade
+            ├── room-do.ts        room authority: state, clock, sockets
+            ├── message-guard.ts  untrusted payload validation
+            ├── env.ts            bindings shared by Worker and DO
+            └── *.test.ts         boundary tests (vitest)
 ```
 
 **Dependency direction:** `apps/*` may depend on `packages/*`; packages never depend on apps; `packages/content` does not yet depend on `packages/game-core` (challenge ids are plain strings at this layer). Keep it that way unless there is a concrete need.
@@ -76,8 +83,9 @@ Every challenge carries at least two citations and a licence from a short allowl
 
 ### `packages/game-core`
 
-- `src/scoring.ts` is **deliberately not exported** from `index.ts`. It is internal maths until the round engine needs it. Do not re-export it without deciding on the public contract.
-- `src/index.ts` exports `roomReducer`, `Action`, `RoomState` (via `export * from './room'`) and the shared types (via `export type * from './types'`).
+- `src/scoring.ts` **is** exported (Phase 3E). The room authority scores each round with `calculateDistanceKm`, `calculateDistanceScore` and `calculateYearScore`; `calculateTimeBonus` is exported but unused, because guesses do not carry a server timestamp yet.
+- `src/index.ts` exports `roomReducer`, `Action`, `RoomState` (via `export * from './room'`), the scoring functions (via `export * from './scoring'`), the wire protocol types (via `export type * from './protocol'`) and the shared types.
+- `src/protocol.ts` is **types only** — no runtime values, no platform imports — because the client and the authority both import it. Both unions are pinned by `expectTypeOf` tests, so changing either without updating the tests fails to compile.
 - `tsconfig` sets `types: []` and `lib: ["ES2022"]`. That combination is what mechanically prevents DOM or Node globals leaking in. Do not add `"dom"` to `lib` here.
 
 ### `packages/content`
@@ -111,12 +119,25 @@ Enforcement today is by construction: `lib: ["ES2022"]` and `types: []` mean the
 Multiplayer is the requirement, so the authority was chosen before the UI was written.
 
 - **One Durable Object instance per room.** All messages for a room are serialised through a single-threaded object, which removes an entire class of race conditions (double submits, timer races, out-of-order answers).
-- **The reducer is the rules layer.** `roomReducer(state, action)` decides legality. The DO is a thin adapter that validates untrusted payloads, supplies the clock (`roundEndsAt`), picks the deck with its seeded RNG, persists `RoomState`, and broadcasts the resulting state version.
-- **Timers are alarms.** A round deadline is a stored timestamp plus a DO alarm; clients render a countdown from a server-supplied `serverTime`. No per-second ticks and no client heartbeats — WebSocket messages count against the free plan's request budget.
-- **Reconnect is a snapshot.** A reconnecting socket receives the full `RoomState` (including the current deadline and its own submitted guess), not a replay of events.
+- **The reducer is the rules layer.** `roomReducer(state, action)` decides legality. The DO is a thin adapter that validates untrusted payloads, supplies the clock, picks the deck, persists `RoomState`, and broadcasts the resulting state version. The deadline is deliberately **not** part of `RoomState`: it lives in `ROUND_STARTED` and in the stored alarm, so there is exactly one copy and no chance of two clocks disagreeing.
+- **Timers are alarms.** A round deadline is `Date.now() + duration` handed to `ctx.storage.setAlarm`, and clients render a countdown from the `endsAt` epoch-ms in `ROUND_STARTED`. No per-second ticks and no client heartbeats — WebSocket messages count against the free plan's request budget.
+- **Reconnect is a snapshot.** A reconnecting socket receives the full `RoomState`, projected for that viewer, and never a replay of events. The live-round deadline is the known exception: it is only delivered in `ROUND_STARTED`, so a client that reconnects mid-round still needs a re-sent deadline (tracked as a gap until reconnect support lands).
 - **Hibernating sockets.** Idle rooms should cost nothing; clients stay connected while the object sleeps.
 
 Free-tier budget to design within: 100k Worker requests/day, 100k Durable Object requests/day (WebSocket messages included), 13,000 GB-s/day, D1 5 GB, R2 10 GB.
+
+### The round loop, as implemented (Phase 3E)
+
+```
+START_GAME → SUBMIT_GUESS → (everyone locked | alarm) → REVEAL_ROUND → NEXT_ROUND → GAME_ENDED
+```
+
+- `START_GAME` (host only) builds the deck, persists the `ROUND_ACTIVE` state, then `enterActiveRound()` computes `endsAt = Date.now() + duration` **once** and uses it for both `storage.setAlarm(endsAt)` and the broadcast `ROUND_STARTED`, so the countdown and the server cut-off cannot drift.
+- `SUBMIT_GUESS` applies `LOCK_IN_GUESS`, echoes the submitter's own projection, and sends `PLAYER_LOCKED` (id only, never coordinates) to everyone else. When the number of guesses reaches the number of players, the authority calls `storage.setAlarm(Date.now())`: the past-dated alarm replaces the scheduled deadline and fires immediately, closing the round early without any extra state or message.
+- `alarm()` is idempotent by phase. From `ROUND_ACTIVE` it calls `revealRound()`; from anything else it only clears itself. `revealRound()` scores, applies `REVEAL_ROUND`, deletes the alarm, and sends `ROUND_REVEALED` **per socket** with that viewer's projection, the answer, and this round's points. Deleting the alarm here is what stops a stale deadline from re-firing, and the phase guard makes a second reveal a no-op.
+- `NEXT_ROUND` is host-only and accepted only in `REVEAL` (`not_host` / `round_not_allowed` otherwise). It advances the state and either opens the next round through `enterActiveRound()` or sends `GAME_ENDED` in `FINAL_SCORE`.
+- Scoring lives in `scoreRound()` in `room-do.ts` for now: it assembles one entry per player who locked in and delegates all arithmetic to `game-core`. A player with no guess is absent from the map, which `REVEAL_ROUND` already treats as zero — the same rule as a disconnected player.
+- `ROUND_DURATION_MS` can be overridden through `env` (clamped to 1s–10min) so the smoke harness can run 4-second rounds instead of 90.
 
 ---
 
@@ -180,16 +201,19 @@ Round maximum, time-bonus share, and per-difficulty `scale`/`tolerance` are **ca
 | 2A | Scoring maths: distance, year, time bonus | done |
 | 2B | Room state machine (`roomReducer`) | done |
 | 3A | Content schema and validator | done |
-| 3B | Offline content importer + first curated corpus | next |
-| 4 | Round engine end-to-end, server-authoritative, solo (a 1-seat room) | not started |
+| 3B | Server Worker shell: health route, room socket upgrade, DO binding | done |
+| 3C | Wire protocol: client/server message unions, type-tested | done |
+| 3D | Room Durable Object: hibernation, persistence, per-recipient redaction | done |
+| 3E | Round loop: alarms, reveal scoring, next-round flow | done |
+| 4 | Round engine end-to-end, server-authoritative, solo (a 1-seat room) | next |
 | 5 | Rooms and lobby: codes, seats, readiness, host role | not started |
-| 6 | Synchronised rounds, timers, reveal, results | not started |
+| 6 | Client: synchronised rounds, countdown, reveal and results screens | not started |
 | 7 | Resilience: reconnect snapshots, host migration, rate limits | not started |
-| 8 | Media pipeline and content at scale | not started |
+| 8 | Media pipeline, offline importer and content at scale | not started |
 | 9 | Polish and documentation | not started |
 | 10 | Public release | not started |
 
-Current test count: **145** (62 in `game-core`, 83 in `content`).
+Current test count: **219** (73 in `game-core`, 83 in `content`, 63 in `server`), plus a 41-assertion live smoke harness (`scripts/smoke-room.mjs`) run against `wrangler dev`.
 
 ---
 
@@ -205,9 +229,9 @@ Current test count: **145** (62 in `game-core`, 83 in `content`).
 
 ## 11. Known deliberate gaps (do not "fix" these by surprise)
 
-1. **`ROUND_LOCKED` is unreachable.** No action produces it, because `LOCK_IN_GUESS` never changes phase and `REVEAL_ROUND` requires `ROUND_ACTIVE`. When the DO needs "all players locked, awaiting reveal", change both rules in one commit.
-2. **`scoring.ts` is not exported** from the `game-core` entry point.
+1. **`ROUND_LOCKED` is unreachable.** No action produces it, because `LOCK_IN_GUESS` never changes phase and `REVEAL_ROUND` requires `ROUND_ACTIVE`. Early close is now handled without it: the authority sets an alarm for `Date.now()` when the last player locks, and the alarm reveals through the normal path. Keep it that way unless the reveal needs a separate "awaiting" beat.
+2. **The deck and the answer are placeholders.** `room-do.ts` uses `MOCK_DECK` (`challenge-1`…`challenge-5`) and one `MOCK_ANSWER` for every round, so every round of a game has the same answer and no media. `scoreRound` therefore has no time component; @heg/content gets wired in with the importer phase.
 3. **`year` is not required to fall inside `[yearEarliest, yearLatest]`.** Obvious next integrity rule; it belongs with the schema's integrity fields.
-4. **The reducer does not validate coordinate ranges, seat numbers or the 8-player cap.** That is the socket boundary's job. A malformed guess reaching the engine scores 0 rather than throwing, so the failure is safe but silent — validate at the edge.
-5. **No `apps/*` yet.** The client and the server arrive in Phases 4–6; the reducer and the scoring maths are already shaped for them.
+4. **The reducer does not validate coordinate ranges, seat numbers or the 8-player cap.** That is the socket boundary's job (`message-guard.ts` covers ranges and shapes today; the seat cap and rate limits do not exist yet). A malformed guess reaching the engine scores 0 rather than throwing, so the failure is safe but silent — validate at the edge.
+5. **There is no `apps/web` yet.** The Worker, the Durable Object and the full round loop exist; the client arrives with the UI phase.
 6. **Node 25 is unsupported** by Vitest 5 (it allows `^22.12 || ^24 || >=26`). Use Node 24 via `.nvmrc`; the `EBADENGINE` warning is expected on other versions.
