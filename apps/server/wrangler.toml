@@ -1,0 +1,6 @@
+name = "historical-exploration-game"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+# Durable Object bindings (the Room authority) and D1/R2 arrive in the next phase.
+# Keeping this file minimal means `wrangler dev` starts with zero remote resources.
