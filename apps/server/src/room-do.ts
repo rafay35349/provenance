@@ -262,6 +262,17 @@ export class RoomDurableObject extends DurableObject<Env> {
       return;
     }
 
+    // The reducer enforces this too; checking first buys the client a specific
+    // error instead of a generic `start_rejected`.
+    const notReady = Object.values(this.state.players).some(
+      (candidate) => !candidate.isHost && !candidate.isReady,
+    );
+
+    if (notReady) {
+      this.sendError(ws, 'not_all_ready');
+      return;
+    }
+
     const roundCount = Math.min(Math.max(config.roundCount, 1), MAX_ROUNDS);
     const deck = MOCK_DECK.slice(0, roundCount);
 

@@ -29,10 +29,13 @@ function makeState(overrides: Partial<RoomState> = {}): RoomState {
   };
 }
 
-/** A lobby with two seated players, ready to start. */
+/**
+ * A lobby with two seated players, ready to start: the guest has signed in and
+ * the host is exempt from readiness, because starting is the host's action.
+ */
 function makeLobby(): RoomState {
   const alice = makePlayer('alice', { seat: 0, isHost: true });
-  const bob = makePlayer('bob', { seat: 1 });
+  const bob = makePlayer('bob', { seat: 1, isReady: true });
 
   return makeState({ players: { alice, bob } });
 }
@@ -168,6 +171,37 @@ describe('roomReducer', () => {
       const lobby = makeLobby();
 
       expect(roomReducer(lobby, { type: 'START_GAME', deck: [] })).toBe(lobby);
+    });
+
+    it('is rejected while a guest has not marked ready', () => {
+      const lobby = makeState({
+        players: {
+          alice: makePlayer('alice', { seat: 0, isHost: true }),
+          bob: makePlayer('bob', { seat: 1 }),
+        },
+      });
+
+      expect(roomReducer(lobby, { type: 'START_GAME', deck: DECK })).toBe(lobby);
+    });
+
+    it('is rejected when only the host is ready in a two-player room', () => {
+      const lobby = makeState({
+        players: {
+          alice: makePlayer('alice', { seat: 0, isHost: true, isReady: true }),
+          bob: makePlayer('bob', { seat: 1 }),
+        },
+      });
+
+      expect(roomReducer(lobby, { type: 'START_GAME', deck: DECK })).toBe(lobby);
+    });
+
+    it('accepts a room where the host is not ready but every guest is', () => {
+      const lobby = makeLobby();
+
+      expect(lobby.players['alice']?.isReady).toBe(false);
+      expect(roomReducer(lobby, { type: 'START_GAME', deck: DECK }).phase).toBe(
+        'ROUND_ACTIVE',
+      );
     });
 
     it('accepts a single player, which is how solo practice runs', () => {
@@ -426,7 +460,10 @@ describe('roomReducer', () => {
     });
 
     it('ignores readiness from an unknown player or outside the lobby', () => {
-      const lobby = makeState({ players: { alice: makePlayer('alice') } });
+      // A solo host: readiness is exempt for the host, so this lobby can start.
+      const lobby = makeState({
+        players: { alice: makePlayer('alice', { isHost: true }) },
+      });
 
       expect(
         roomReducer(lobby, { type: 'TOGGLE_READY', playerId: 'mallory' }),

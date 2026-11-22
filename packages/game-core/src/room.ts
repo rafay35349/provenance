@@ -131,6 +131,15 @@ function startGame(state: RoomState, deck: readonly ChallengeId[]): RoomState {
     return state;
   }
 
+  // Every guest must be ready. The host is exempt: pressing Start *is* the
+  // host's readiness, and the lobby shows the host a Start button rather than a
+  // Ready toggle, so requiring one would leave a solo host unable to begin.
+  const guests = Object.values(state.players).filter((player) => !player.isHost);
+
+  if (guests.some((player) => !player.isReady)) {
+    return state;
+  }
+
   return {
     ...state,
     phase: 'ROUND_ACTIVE',

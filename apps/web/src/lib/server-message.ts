@@ -1,0 +1,162 @@
+/**
+ * Boundary validation for server frames.
+ *
+ * The mirror image of `apps/server/src/message-guard.ts`: nothing from the
+ * socket is trusted, and a frame that does not match a known shape is dropped
+ * rather than handed to React as a cast. Only the fields the client renders are
+ * checked, but every one of those is checked.
+ */
+
+import type {
+  ChallengeAnswer,
+  PlayerId,
+  RoomPhase,
+  RoomState,
+  ServerMessage,
+} from '@heg/game-core';
+
+const ROOM_PHASES: readonly string[] = [
+  'LOBBY',
+  'ROUND_ACTIVE',
+  'REVEAL',
+  'FINAL_SCORE',
+];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+function isRoomPhase(value: unknown): value is RoomPhase {
+  return typeof value === 'string' && ROOM_PHASES.includes(value);
+}
+
+function isRoomState(value: unknown): value is RoomState {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    isRoomPhase(value['phase']) &&
+    isRecord(value['players']) &&
+    Array.isArray(value['deck']) &&
+    isFiniteNumber(value['currentRoundIndex']) &&
+    isRecord(value['guesses'])
+  );
+}
+
+function isAnswer(value: unknown): value is ChallengeAnswer {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    isFiniteNumber(value['lat']) &&
+    isFiniteNumber(value['lon']) &&
+    isFiniteNumber(value['year'])
+  );
+}
+
+function toScores(value: unknown): Readonly<Record<PlayerId, number>> | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+
+  const scores: Record<PlayerId, number> = {};
+
+  for (const [playerId, points] of Object.entries(value)) {
+    if (!isFiniteNumber(points)) {
+      return null;
+    }
+
+    scores[playerId] = points;
+  }
+
+  return scores;
+}
+
+/** Returns the message with fresh, typed fields, or `null` for a bad frame. */
+export function parseServerMessage(raw: string): ServerMessage | null {
+  let parsed: unknown;
+
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+
+  if (!isRecord(parsed)) {
+    return null;
+  }
+
+  switch (parsed['type']) {
+    case 'ROOM_SNAPSHOT': {
+      const state = parsed['state'];
+
+      return isRoomState(state) ? { type: 'ROOM_SNAPSHOT', state } : null;
+    }
+
+    case 'ROOM_CHANGED': {
+      const state = parsed['state'];
+
+      return isRoomState(state) ? { type: 'ROOM_CHANGED', state } : null;
+    }
+
+    case 'ROUND_STARTED': {
+      const roundIndex = parsed['roundIndex'];
+      const challengeId = parsed['challengeId'];
+      const endsAt = parsed['endsAt'];
+
+      if (
+        !isFiniteNumber(roundIndex) ||
+        typeof challengeId !== 'string' ||
+        challengeId === '' ||
+        !isFiniteNumber(endsAt)
+      ) {
+        return null;
+      }
+
+      return { type: 'ROUND_STARTED', roundIndex, challengeId, endsAt };
+    }
+
+    case 'PLAYER_LOCKED': {
+      const playerId = parsed['playerId'];
+
+      return typeof playerId === 'string' && playerId !== ''
+        ? { type: 'PLAYER_LOCKED', playerId }
+        : null;
+    }
+
+    case 'ROUND_REVEALED': {
+      const state = parsed['state'];
+      const answer = parsed['answer'];
+      const scores = toScores(parsed['scores']);
+
+      if (!isRoomState(state) || !isAnswer(answer) || scores === null) {
+        return null;
+      }
+
+      return { type: 'ROUND_REVEALED', state, answer, scores };
+    }
+
+    case 'GAME_ENDED': {
+      const state = parsed['state'];
+
+      return isRoomState(state) ? { type: 'GAME_ENDED', state } : null;
+    }
+
+    case 'ERROR': {
+      const message = parsed['message'];
+
+      return typeof message === 'string'
+        ? { type: 'ERROR', message }
+        : null;
+    }
+
+    default:
+      return null;
+  }
+}
