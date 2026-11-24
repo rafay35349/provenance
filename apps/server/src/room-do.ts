@@ -15,6 +15,7 @@
 
 import { DurableObject } from 'cloudflare:workers';
 
+import type { Challenge } from '@heg/content';
 import {
   calculateDistanceKm,
   calculateDistanceScore,
@@ -33,6 +34,7 @@ import type {
   ServerMessage,
 } from '@heg/game-core';
 
+import { loadChallenge, loadDeck } from './challenge-store';
 import type { Env } from './env';
 import { parseClientMessage } from './message-guard';
 
@@ -43,45 +45,13 @@ const ROUND_DURATION_MS = 90_000;
 const MIN_ROUND_DURATION_MS = 1_000;
 const MAX_ROUND_DURATION_MS = 600_000;
 
-/** Placeholder deck. Real deck selection comes from @heg/content. */
-const MOCK_DECK = [
-  'challenge-1',
-  'challenge-2',
-  'challenge-3',
-  'challenge-4',
-  'challenge-5',
-] as const;
-
-const MAX_ROUNDS = MOCK_DECK.length;
-
 /**
- * Placeholder answer, the same for every round until the deck is real. It is
- * released only in ROUND_REVEALED, and it is what scoring runs against.
+ * How many challenges a deck may hold.
+ *
+ * The room plays a prefix of it, chosen by the host's round count. This is a
+ * cheaper read than a whole corpus and it is all `RoomState` is allowed to know.
  */
-const MOCK_ANSWER: ChallengeAnswer = {
-  lat: 40.7749,
-  lon: -73.9641,
-  year: 1905,
-};
-
-/**
- * Placeholder dossier, deliberately consistent with MOCK_ANSWER: a 1905 plate of
- * a Manhattan building. Real evidence arrives with the deck; until then the
- * reveal teaches a true thing about a photograph it is also showing.
- */
-const MOCK_EVIDENCE: RevealEvidence = {
-  title: 'New Amsterdam Theatre, New York City',
-  description:
-    'A photograph of the New Amsterdam Theatre on West 42nd Street, made for the Detroit Publishing Company in May 1905.',
-  explanation:
-    'The theatre opened in 1903, and the publisher documented American buildings for postcards and lantern slides. The lettering over the entrance and the absence of later signage date the plate closely.',
-  dateReasoning:
-    'Dated to May 1905 from the Detroit Publishing Company negative register and the copyright deposit record held with the Library of Congress.',
-  mediaUrl:
-    'https://commons.wikimedia.org/wiki/Special:FilePath/New_Amsterdam_Theatre,_New_York_City,_1905.jpg?width=1200',
-  mediaCredit:
-    'Detroit Publishing Company, 1905. Public domain, via Wikimedia Commons.',
-};
+const DECK_LIMIT = 5;
 
 /** Scoring knobs. They belong to the content difficulty, not to game-core. */
 const DISTANCE_MAX_POINTS = 5_000;
@@ -91,6 +61,25 @@ const YEAR_TOLERANCE_YEARS = 5;
 
 /** A message larger than this is not a legal game message. */
 const MAX_MESSAGE_BYTES = 4_096;
+
+/**
+ * The reveal dossier, assembled from the curated record.
+ *
+ * `mediaUrl` is whatever the row carries: the pipeline rewrites it to the
+ * same-origin `/api/media/...` key, so the client never hotlinks an archive.
+ */
+function evidenceFor(challenge: Challenge): RevealEvidence {
+  const media = challenge.media[0];
+
+  return {
+    title: challenge.title,
+    description: challenge.description,
+    explanation: challenge.explanation,
+    dateReasoning: challenge.dateReasoning,
+    mediaUrl: media?.url ?? null,
+    mediaCredit: media?.displayCredit ?? '',
+  };
+}
 
 const EMPTY_ROOM: RoomState = {
   phase: 'LOBBY',
@@ -106,6 +95,16 @@ interface SocketAttachment {
 
 export class RoomDurableObject extends DurableObject<Env> {
   private state: RoomState = EMPTY_ROOM;
+
+  /**
+   * The challenge for the round in progress, answers included.
+   *
+   * Deliberately *not* part of `RoomState`: that object is projected to clients,
+   * and a challenge carries `lat`, `lon` and `year`. This field lives in memory
+   * only, so it is empty after an eviction — which is why every read goes
+   * through `currentChallenge()`, which re-queries D1 when the cache is cold.
+   */
+  private activeChallenge: Challenge | null = null;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -297,10 +296,22 @@ export class RoomDurableObject extends DurableObject<Env> {
       return;
     }
 
-    const roundCount = Math.min(Math.max(config.roundCount, 1), MAX_ROUNDS);
-    const deck = MOCK_DECK.slice(0, roundCount);
+    // Ids only: the answers stay in D1 until the round is locked.
+    const deck = await loadDeck(this.env.DB, DECK_LIMIT);
 
-    const next = roomReducer(this.state, { type: 'START_GAME', deck });
+    if (deck.length === 0) {
+      // An unseeded corpus is an operator problem, and the host is the one who
+      // can act on it, so this error is specific rather than generic.
+      this.sendError(ws, 'no_challenges_available');
+      return;
+    }
+
+    const roundCount = Math.min(Math.max(config.roundCount, 1), deck.length);
+
+    const next = roomReducer(this.state, {
+      type: 'START_GAME',
+      deck: deck.slice(0, roundCount),
+    });
 
     if (next === this.state) {
       this.sendError(ws, 'start_rejected');
@@ -308,6 +319,10 @@ export class RoomDurableObject extends DurableObject<Env> {
     }
 
     this.state = next;
+
+    // A new game must not inherit the previous one's round, cached or not.
+    this.activeChallenge = null;
+
     await this.persist();
 
     await this.enterActiveRound();
@@ -450,6 +465,9 @@ export class RoomDurableObject extends DurableObject<Env> {
 
     this.state = next;
 
+    // The deck is gone, so the cached challenge can never be the right one.
+    this.activeChallenge = null;
+
     await this.ctx.storage.deleteAlarm();
     await this.persist();
 
@@ -463,13 +481,16 @@ export class RoomDurableObject extends DurableObject<Env> {
    * ROUND_STARTED, so the client countdown and the server's own cut-off cannot
    * drift apart.
    */
-  private async enterActiveRound(): Promise<void> {
+  private async enterActiveRound(): Promise<boolean> {
     const roundIndex = this.state.currentRoundIndex;
-    const challengeId = this.state.deck[roundIndex];
 
-    if (challengeId === undefined) {
-      // Unreachable through the reducer, which refuses an empty deck.
-      return;
+    // Loaded before the alarm is set: a round whose challenge is missing must
+    // not leave a deadline behind that would fire against nothing.
+    const challenge = await this.currentChallenge();
+
+    if (challenge === null) {
+      await this.abortGame();
+      return false;
     }
 
     const endsAt = Date.now() + this.roundDurationMs();
@@ -480,9 +501,66 @@ export class RoomDurableObject extends DurableObject<Env> {
     this.broadcast({
       type: 'ROUND_STARTED',
       roundIndex,
-      challengeId,
+      challengeId: challenge.id,
       endsAt,
     });
+
+    return true;
+  }
+
+  /**
+   * The challenge for the round in progress.
+   *
+   * The cache is keyed by deck id, not by round index, so a stale entry can
+   * never answer for the wrong round. After hibernation the field is null and
+   * this is a single D1 read — which is the whole reason the reveal re-reads
+   * rather than trusting memory.
+   */
+  private async currentChallenge(): Promise<Challenge | null> {
+    const challengeId = this.state.deck[this.state.currentRoundIndex];
+
+    if (challengeId === undefined) {
+      // Unreachable through the reducer, which refuses an empty deck.
+      return null;
+    }
+
+    if (this.activeChallenge?.id === challengeId) {
+      return this.activeChallenge;
+    }
+
+    const challenge = await loadChallenge(this.env.DB, challengeId);
+
+    this.activeChallenge = challenge;
+
+    return challenge;
+  }
+
+  /**
+   * Gives up on a round that cannot be opened or revealed.
+   *
+   * The room is returned to the lobby rather than left frozen in ROUND_ACTIVE:
+   * seats and totals survive, and the host can start again once the corpus is
+   * fixed. `RESET_ROOM` refuses a live round by design, so the abort goes
+   * through END_GAME first.
+   */
+  private async abortGame(): Promise<void> {
+    this.activeChallenge = null;
+
+    await this.ctx.storage.deleteAlarm();
+
+    const ended = roomReducer(this.state, { type: 'END_GAME' });
+    const lobby = roomReducer(ended, { type: 'RESET_ROOM' });
+
+    if (lobby !== this.state) {
+      this.state = lobby;
+      await this.persist();
+    }
+
+    for (const socket of this.ctx.getWebSockets()) {
+      this.sendError(socket, 'challenge_unavailable');
+    }
+
+    this.broadcastState();
   }
 
   /**
@@ -492,7 +570,22 @@ export class RoomDurableObject extends DurableObject<Env> {
    * projected per socket rather than broadcast as one shared object.
    */
   private async revealRound(): Promise<void> {
-    const scores = this.scoreRound();
+    // Re-read, never trust the field alone: the alarm can fire after the object
+    // was evicted, and then `activeChallenge` is null again.
+    const challenge = await this.currentChallenge();
+
+    if (challenge === null) {
+      await this.abortGame();
+      return;
+    }
+
+    const answer: ChallengeAnswer = {
+      lat: challenge.lat,
+      lon: challenge.lon,
+      year: challenge.year,
+    };
+
+    const scores = this.scoreRound(answer);
     const next = roomReducer(this.state, { type: 'REVEAL_ROUND', scores });
 
     await this.ctx.storage.deleteAlarm();
@@ -504,14 +597,16 @@ export class RoomDurableObject extends DurableObject<Env> {
     this.state = next;
     await this.persist();
 
+    const evidence = evidenceFor(challenge);
+
     for (const socket of this.ctx.getWebSockets()) {
       const viewerId = this.readPlayerId(socket);
 
       this.send(socket, {
         type: 'ROUND_REVEALED',
         state: this.projectFor(viewerId),
-        answer: MOCK_ANSWER,
-        evidence: MOCK_EVIDENCE,
+        answer,
+        evidence,
         scores,
       });
     }
@@ -525,15 +620,15 @@ export class RoomDurableObject extends DurableObject<Env> {
    * player. The arithmetic itself lives in game-core; only the per-player
    * assembly is here.
    */
-  private scoreRound(): Record<PlayerId, number> {
+  private scoreRound(answer: ChallengeAnswer): Record<PlayerId, number> {
     const scores: Record<PlayerId, number> = {};
 
     for (const [playerId, guess] of Object.entries(this.state.guesses)) {
       const distanceKm = calculateDistanceKm(
         guess.lat,
         guess.lon,
-        MOCK_ANSWER.lat,
-        MOCK_ANSWER.lon,
+        answer.lat,
+        answer.lon,
       );
 
       scores[playerId] =
@@ -544,7 +639,7 @@ export class RoomDurableObject extends DurableObject<Env> {
         ) +
         calculateYearScore(
           guess.year,
-          MOCK_ANSWER.year,
+          answer.year,
           YEAR_MAX_POINTS,
           YEAR_TOLERANCE_YEARS,
         );

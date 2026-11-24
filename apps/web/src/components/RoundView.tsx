@@ -4,14 +4,14 @@ import { useState } from 'react';
 import { GameMap, type GuessPoint } from './GameMap';
 
 /**
- * Placeholder plate until the deck carries media: a public-domain 1905 plate of
- * the New Amsterdam Theatre, served through Special:FilePath so the URL survives
- * renames of the thumbnails. It matches the authority's mock answer (New York,
- * 1905) so the round and its reveal agree. Swap for the round's own image when
- * challenges reach the client; do not ship a hotlinked answer.
+ * The plate shown while the round is live.
+ *
+ * Served by this project's own Worker (`/api/media/:filename` -> R2), never by
+ * the archive, so the client does not hotlink a third party. The round's own
+ * image arrives with the reveal evidence; the live frame stays on this stand-in
+ * until round media ships with ROUND_STARTED.
  */
-const PLACEHOLDER_IMAGE =
-  'https://commons.wikimedia.org/wiki/Special:FilePath/New_Amsterdam_Theatre,_New_York_City,_1905.jpg?width=1200';
+const PLACEHOLDER_IMAGE = '/api/media/fallback-commons-1905.webp';
 
 /**
  * Mirrors `apps/server/src/message-guard.ts`. The guard rejects anything outside

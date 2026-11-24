@@ -11,6 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@heg/content": "*",
     "@heg/game-core": "*"
   },
   "devDependencies": {
