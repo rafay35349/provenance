@@ -28,6 +28,7 @@ import type {
   Guess,
   Player,
   PlayerId,
+  RevealEvidence,
   RoomState,
   ServerMessage,
 } from '@heg/game-core';
@@ -61,6 +62,25 @@ const MOCK_ANSWER: ChallengeAnswer = {
   lat: 40.7749,
   lon: -73.9641,
   year: 1905,
+};
+
+/**
+ * Placeholder dossier, deliberately consistent with MOCK_ANSWER: a 1905 plate of
+ * a Manhattan building. Real evidence arrives with the deck; until then the
+ * reveal teaches a true thing about a photograph it is also showing.
+ */
+const MOCK_EVIDENCE: RevealEvidence = {
+  title: 'New Amsterdam Theatre, New York City',
+  description:
+    'A photograph of the New Amsterdam Theatre on West 42nd Street, made for the Detroit Publishing Company in May 1905.',
+  explanation:
+    'The theatre opened in 1903, and the publisher documented American buildings for postcards and lantern slides. The lettering over the entrance and the absence of later signage date the plate closely.',
+  dateReasoning:
+    'Dated to May 1905 from the Detroit Publishing Company negative register and the copyright deposit record held with the Library of Congress.',
+  mediaUrl:
+    'https://commons.wikimedia.org/wiki/Special:FilePath/New_Amsterdam_Theatre,_New_York_City,_1905.jpg?width=1200',
+  mediaCredit:
+    'Detroit Publishing Company, 1905. Public domain, via Wikimedia Commons.',
 };
 
 /** Scoring knobs. They belong to the content difficulty, not to game-core. */
@@ -447,6 +467,7 @@ export class RoomDurableObject extends DurableObject<Env> {
         type: 'ROUND_REVEALED',
         state: this.projectFor(viewerId),
         answer: MOCK_ANSWER,
+        evidence: MOCK_EVIDENCE,
         scores,
       });
     }

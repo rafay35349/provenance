@@ -56,6 +56,23 @@ export interface ChallengeAnswer {
   readonly year: number;
 }
 
+/**
+ * The dossier that opens with the answer: why this image, this place, this date.
+ *
+ * Separate from `ChallengeAnswer` rather than folded into it, because the answer
+ * is the scoring input and this is prose for a human. Nullable on the wire so a
+ * server that has no evidence for a round can still reveal.
+ */
+export interface RevealEvidence {
+  readonly title: string;
+  readonly description: string;
+  readonly explanation: string;
+  /** How the date was established — the part that teaches something. */
+  readonly dateReasoning: string;
+  readonly mediaUrl: string | null;
+  readonly mediaCredit: string;
+}
+
 /** Messages the room authority may send to a client. */
 export type ServerMessage =
   | {
@@ -84,6 +101,7 @@ export type ServerMessage =
       readonly type: 'ROUND_REVEALED';
       readonly state: RoomState;
       readonly answer: ChallengeAnswer;
+      readonly evidence: RevealEvidence | null;
       /** Points earned this round only; totals live in `state.players`. */
       readonly scores: Readonly<Record<PlayerId, number>>;
     }

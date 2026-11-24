@@ -27,6 +27,8 @@ interface GameMapProps {
   readonly onGuessLocation?:
     | ((lat: number, lon: number) => void)
     | undefined;
+  /** The true location, once revealed. Marked differently from the guess. */
+  readonly answer?: GuessPoint | null | undefined;
 }
 
 /**
@@ -56,14 +58,39 @@ function createGuessMarker(): HTMLDivElement {
 }
 
 /**
+ * The answer mark: a square outline in ink. A different *shape* rather than a
+ * different colour, so the two marks stay distinguishable in greyscale and for
+ * anyone who cannot separate the accent red from the paper.
+ */
+function createAnswerMarker(): HTMLDivElement {
+  const marker = document.createElement('div');
+  marker.setAttribute('aria-hidden', 'true');
+  marker.style.cssText =
+    'position:relative;width:20px;height:20px;pointer-events:none;border:1px solid var(--color-archive-ink);';
+
+  const core = document.createElement('span');
+  core.style.cssText =
+    'position:absolute;inset:7px;background:var(--color-archive-ink);';
+
+  marker.append(core);
+
+  return marker;
+}
+
+/**
  * The map surface: flat, archival, and — when given a handler — a place to put
  * a guess. It owns no game state; the point comes in as a prop and goes out
  * through the callback.
  */
-export function GameMap({ guess = null, onGuessLocation }: GameMapProps) {
+export function GameMap({
+  guess = null,
+  onGuessLocation,
+  answer = null,
+}: GameMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markerRef = useRef<maplibregl.Marker | null>(null);
+  const answerMarkerRef = useRef<maplibregl.Marker | null>(null);
   // The click listener is registered once, for the life of the map, and reads
   // the current callback through a ref. Putting the callback in the effect's
   // dependencies would rebuild the map — and its WebGL context — on every
@@ -83,7 +110,12 @@ export function GameMap({ guess = null, onGuessLocation }: GameMapProps) {
     try {
       map = new maplibregl.Map({
         container,
-        style: MAP_STYLE,
+        // A fresh copy per map: MapLibre mutates the style object it is given
+        // (load flags, resolved sources). Handing the same module constant to a
+        // second instance — which StrictMode guarantees in development, and a
+        // round -> reveal transition does in production — leaves that instance
+        // with a style that never finishes loading and paints only paper.
+        style: structuredClone(MAP_STYLE),
         center: [10, 25],
         zoom: 1.4,
         minZoom: 0.5,
@@ -110,6 +142,14 @@ export function GameMap({ guess = null, onGuessLocation }: GameMapProps) {
     }
 
     mapRef.current = map;
+
+    // Dev-only handle for inspecting style/source state from the console; the
+    // map has no other outward surface, which makes silent tile failures hard
+    // to see. Stripped from production builds.
+    if (import.meta.env.DEV) {
+      Object.assign(window, { __hegMap: map });
+    }
+
     map.touchZoomRotate.disableRotation();
     map.keyboard.disableRotation();
 
@@ -140,6 +180,8 @@ export function GameMap({ guess = null, onGuessLocation }: GameMapProps) {
       map.off('error', onError);
       markerRef.current?.remove();
       markerRef.current = null;
+      answerMarkerRef.current?.remove();
+      answerMarkerRef.current = null;
       mapRef.current = null;
       map.remove();
     };
@@ -186,6 +228,36 @@ export function GameMap({ guess = null, onGuessLocation }: GameMapProps) {
 
     markerRef.current.setLngLat([guess.lon, guess.lat]);
   }, [guess]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+
+    if (map === null) {
+      return;
+    }
+
+    if (answer === null) {
+      if (answerMarkerRef.current !== null) {
+        answerMarkerRef.current.remove();
+        answerMarkerRef.current = null;
+      }
+
+      return;
+    }
+
+    if (answerMarkerRef.current === null) {
+      answerMarkerRef.current = new maplibregl.Marker({
+        element: createAnswerMarker(),
+        anchor: 'center',
+      })
+        .setLngLat([answer.lon, answer.lat])
+        .addTo(map);
+
+      return;
+    }
+
+    answerMarkerRef.current.setLngLat([answer.lon, answer.lat]);
+  }, [answer]);
 
   return (
     <div className="absolute inset-0 bg-archive-paper">

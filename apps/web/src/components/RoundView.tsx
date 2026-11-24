@@ -4,13 +4,14 @@ import { useState } from 'react';
 import { GameMap, type GuessPoint } from './GameMap';
 
 /**
- * Placeholder plate until the deck carries media: a public-domain Hokusai print
- * from Wikimedia, served through Special:FilePath so the URL survives renames
- * of the thumbnails. Swap for the round's own image when challenges reach the
- * client; do not ship a hotlinked answer.
+ * Placeholder plate until the deck carries media: a public-domain 1905 plate of
+ * the New Amsterdam Theatre, served through Special:FilePath so the URL survives
+ * renames of the thumbnails. It matches the authority's mock answer (New York,
+ * 1905) so the round and its reveal agree. Swap for the round's own image when
+ * challenges reach the client; do not ship a hotlinked answer.
  */
 const PLACEHOLDER_IMAGE =
-  'https://commons.wikimedia.org/wiki/Special:FilePath/The_Great_Wave_off_Kanagawa.jpg?width=1200';
+  'https://commons.wikimedia.org/wiki/Special:FilePath/New_Amsterdam_Theatre,_New_York_City,_1905.jpg?width=1200';
 
 /**
  * Mirrors `apps/server/src/message-guard.ts`. The guard rejects anything outside

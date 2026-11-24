@@ -25,9 +25,19 @@ export const MAP_STYLE: StyleSpecification = {
   version: 8,
   name: 'Archival · Natural Earth',
   sources: {
+    /**
+     * Spelled out rather than pointed at the demo TileJSON. The remote document
+     * is one more asynchronous hop before the first tile, and when that hop
+     * stalls the map simply paints the background with no error — the source
+     * never resolves and every layer above it stays invisible. These three
+     * facts (tiles template, zoom range, layer name) are the whole of what we
+     * used from it.
+     */
     naturalEarth: {
       type: 'vector',
-      url: 'https://demotiles.maplibre.org/tiles/tiles.json',
+      tiles: ['https://demotiles.maplibre.org/tiles/{z}/{x}/{y}.pbf'],
+      minzoom: 0,
+      maxzoom: 6,
     },
   },
   layers: [

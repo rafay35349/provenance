@@ -4,6 +4,7 @@ import type {
   ChallengeAnswer,
   ClientMessage,
   GameConfig,
+  RevealEvidence,
   ServerMessage,
 } from './protocol';
 import type { RoomState } from './room';
@@ -43,6 +44,7 @@ describe('wire protocol', () => {
           readonly type: 'ROUND_REVEALED';
           readonly state: RoomState;
           readonly answer: ChallengeAnswer;
+          readonly evidence: RevealEvidence | null;
           readonly scores: Readonly<Record<PlayerId, number>>;
         }
       | { readonly type: 'GAME_ENDED'; readonly state: RoomState }
@@ -117,6 +119,15 @@ describe('wire protocol', () => {
     >().toEqualTypeOf<Readonly<Record<PlayerId, number>>>();
   });
 
+  it('carries the evidence beside the answer, not inside it', () => {
+    expectTypeOf<
+      Extract<ServerMessage, { type: 'ROUND_REVEALED' }>['evidence']
+    >().toEqualTypeOf<RevealEvidence | null>();
+
+    // The answer stays the scoring input: three numbers, nothing else.
+    expectTypeOf<RevealEvidence>().not.toHaveProperty('lat');
+  });
+
   it('keeps RoomState free of round timing, which ROUND_STARTED owns', () => {
     // If this test breaks, someone added `endsAt` or `activeChallengeId` to
     // RoomState. That is allowed, but it must be a deliberate change that also
@@ -162,6 +173,7 @@ describe('wire protocol', () => {
         guesses: {},
       } satisfies RoomState,
       answer: { lat: 40.7749, lon: -73.9641, year: 1905 },
+      evidence: null,
       scores: { alice: 4200 },
     } as const satisfies ServerMessage;
 

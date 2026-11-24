@@ -10,6 +10,7 @@
 import type {
   ChallengeAnswer,
   PlayerId,
+  RevealEvidence,
   RoomPhase,
   RoomState,
   ServerMessage,
@@ -58,6 +59,48 @@ function isAnswer(value: unknown): value is ChallengeAnswer {
     isFiniteNumber(value['lon']) &&
     isFiniteNumber(value['year'])
   );
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim() !== '';
+}
+
+/**
+ * Evidence is optional on purpose: a frame whose prose is malformed still has a
+ * valid answer and scores, and dropping it would strand the player in a round
+ * that no longer exists. The dossier degrades to answer-only instead.
+ */
+function toEvidence(value: unknown): RevealEvidence | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+
+  const title = value['title'];
+  const description = value['description'];
+  const explanation = value['explanation'];
+  const dateReasoning = value['dateReasoning'];
+  const mediaCredit = value['mediaCredit'];
+  const mediaUrl = value['mediaUrl'];
+
+  if (
+    !isNonEmptyString(title) ||
+    !isNonEmptyString(description) ||
+    !isNonEmptyString(explanation) ||
+    !isNonEmptyString(dateReasoning) ||
+    !isNonEmptyString(mediaCredit) ||
+    (mediaUrl !== null && !isNonEmptyString(mediaUrl))
+  ) {
+    return null;
+  }
+
+  return {
+    title,
+    description,
+    explanation,
+    dateReasoning,
+    mediaCredit,
+    mediaUrl: mediaUrl ?? null,
+  };
 }
 
 function toScores(value: unknown): Readonly<Record<PlayerId, number>> | null {
@@ -139,7 +182,13 @@ export function parseServerMessage(raw: string): ServerMessage | null {
         return null;
       }
 
-      return { type: 'ROUND_REVEALED', state, answer, scores };
+      return {
+        type: 'ROUND_REVEALED',
+        state,
+        answer,
+        evidence: toEvidence(parsed['evidence']),
+        scores,
+      };
     }
 
     case 'GAME_ENDED': {

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 
+import { FinalScoreView } from './components/FinalScoreView';
 import { GameMap, type GuessPoint } from './components/GameMap';
 import { Lobby } from './components/Lobby';
+import { RevealView } from './components/RevealView';
 import { RoundView } from './components/RoundView';
 import { useGameSocket } from './hooks/useGameSocket';
 import { ROOM_ID } from './lib/room';
@@ -20,7 +22,7 @@ export default function App() {
   const [displayName, setDisplayName] = useState('');
   const [showMap, setShowMap] = useState(false);
   const [testPoint, setTestPoint] = useState<GuessPoint | null>(null);
-  const { state, status, error, sendMessage } = useGameSocket();
+  const { state, status, error, reveal, sendMessage } = useGameSocket();
 
   const name = displayName.trim();
   const seated = state !== null && state.players[sessionId] !== undefined;
@@ -64,6 +66,15 @@ export default function App() {
               sessionId={sessionId}
               onSend={sendMessage}
             />
+          ) : state.phase === 'REVEAL' ? (
+            <RevealView
+              state={state}
+              sessionId={sessionId}
+              reveal={reveal}
+              onSend={sendMessage}
+            />
+          ) : state.phase === 'FINAL_SCORE' ? (
+            <FinalScoreView state={state} sessionId={sessionId} />
           ) : (
           <Lobby
             roomId={ROOM_ID}

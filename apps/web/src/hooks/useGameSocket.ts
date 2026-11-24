@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { ClientMessage, RoomState } from '@heg/game-core';
+import type {
+  ChallengeAnswer,
+  ClientMessage,
+  PlayerId,
+  RevealEvidence,
+  RoomState,
+} from '@heg/game-core';
 
 import { ROOM_ID, roomSocketUrl } from '../lib/room';
 import { parseServerMessage } from '../lib/server-message';
@@ -14,6 +20,14 @@ export interface ActiveRound {
   readonly endsAt: number;
 }
 
+/** The dossier for the round just closed. Owned by ROUND_REVEALED. */
+export interface RevealResult {
+  readonly roundIndex: number;
+  readonly answer: ChallengeAnswer;
+  readonly evidence: RevealEvidence | null;
+  readonly scores: Readonly<Record<PlayerId, number>>;
+}
+
 export interface GameSocket {
   /** Latest authority state; `null` until the first snapshot arrives. */
   readonly state: RoomState | null;
@@ -21,6 +35,8 @@ export interface GameSocket {
   /** Last protocol error, cleared on reconnect. */
   readonly error: string | null;
   readonly round: ActiveRound | null;
+  /** Latest reveal, cleared when a new round starts or the game ends. */
+  readonly reveal: RevealResult | null;
   /** `false` when the socket is not open, so the UI can explain the drop. */
   readonly sendMessage: (message: ClientMessage) => boolean;
 }
@@ -37,6 +53,7 @@ export function useGameSocket(roomId: string = ROOM_ID): GameSocket {
   const [status, setStatus] = useState<ConnectionStatus>('connecting');
   const [error, setError] = useState<string | null>(null);
   const [round, setRound] = useState<ActiveRound | null>(null);
+  const [reveal, setReveal] = useState<RevealResult | null>(null);
 
   const socketRef = useRef<WebSocket | null>(null);
 
@@ -66,9 +83,22 @@ export function useGameSocket(roomId: string = ROOM_ID): GameSocket {
       switch (message.type) {
         case 'ROOM_SNAPSHOT':
         case 'ROOM_CHANGED':
+          setState(message.state);
+          break;
+
         case 'ROUND_REVEALED':
+          setState(message.state);
+          setReveal({
+            roundIndex: message.state.currentRoundIndex,
+            answer: message.answer,
+            evidence: message.evidence,
+            scores: message.scores,
+          });
+          break;
+
         case 'GAME_ENDED':
           setState(message.state);
+          setReveal(null);
           break;
 
         case 'ROUND_STARTED':
@@ -77,6 +107,7 @@ export function useGameSocket(roomId: string = ROOM_ID): GameSocket {
             challengeId: message.challengeId,
             endsAt: message.endsAt,
           });
+          setReveal(null);
           break;
 
         case 'PLAYER_LOCKED':
@@ -123,5 +154,5 @@ export function useGameSocket(roomId: string = ROOM_ID): GameSocket {
     return true;
   }, []);
 
-  return { state, status, error, round, sendMessage };
+  return { state, status, error, round, reveal, sendMessage };
 }
