@@ -15,6 +15,12 @@ export interface Env {
   readonly ROOMS: DurableObjectNamespace<RoomDurableObject>;
 
   /**
+   * Curated challenge corpus, seeded from `scripts/seed-d1.ts`. Read-only for
+   * now: the room still plays its mock deck until the deck builder lands.
+   */
+  readonly DB: D1Database;
+
+  /**
    * Round length override in milliseconds. Set only for smoke tests, which
    * cannot wait 90 seconds per round; production uses the built-in default.
    */

@@ -9,6 +9,9 @@ build/
 # test output
 coverage/
 
+# generated D1 seed
+scripts/data/*.sql
+
 # Cloudflare (Phase 2+)
 .wrangler/
 .dev.vars

@@ -10,3 +10,13 @@ class_name = "RoomDurableObject"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["RoomDurableObject"]
+
+# Curated challenge corpus. The id is a placeholder until
+# `wrangler d1 create historical-exploration-game` issues the real one: local D1
+# (`wrangler dev`, `d1 migrations apply --local`, `d1 execute --local`) does not
+# need it, and only a remote deploy does.
+[[d1_databases]]
+binding = "DB"
+database_name = "historical-exploration-game"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
