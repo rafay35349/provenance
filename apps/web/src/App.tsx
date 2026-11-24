@@ -22,7 +22,7 @@ export default function App() {
   const seated = state !== null && state.players[sessionId] !== undefined;
 
   return (
-    <main className="flex min-h-dvh items-start justify-center bg-archive-paper px-6 py-16">
+    <main className="flex min-h-dvh items-start justify-center px-6 py-16">
       <div className="w-full max-w-2xl">
         {seated && state !== null ? (
           <Lobby

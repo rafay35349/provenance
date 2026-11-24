@@ -25,13 +25,34 @@
   --color-archive-rule: #cfc4ae;
   --color-archive-accent: #8c3b2a;
 
-  /* System stacks: no webfont request, no CDN, no layout shift. */
+  /*
+   * Webfonts: Besley for headings, Courier Prime for the mono labels.
+   *
+   * Both are loaded from Google Fonts (index.html), which is a third-party
+   * request on every page load and a FOUT before the files land. The system
+   * stacks stay behind them so a blocked request degrades to the earlier look
+   * instead of Times. Self-host both families in Phase 8, before public
+   * release, and the request disappears.
+   */
   --font-archive-serif:
-    "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia,
-    serif;
+    "Besley", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
+    Georgia, serif;
   --font-archive-mono:
-    "Courier New", "Nimbus Mono PS", ui-monospace, SFMono-Regular, Menlo,
-    monospace;
+    "Courier Prime", "Courier New", "Nimbus Mono PS", ui-monospace,
+    SFMono-Regular, Menlo, monospace;
+}
+
+/**
+ * Paper grain.
+ *
+ * An SVG turbulence filter baked into a data URI: no image file, no network
+ * request, nothing added to the build. `stitchTiles` keeps the 160px tile
+ * seamless, and the rect opacity plus `multiply` blending hold it at the
+ * threshold of visibility. Greyscale and semi-transparent by construction, so
+ * it introduces no colour outside the palette.
+ */
+:root {
+  --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='0.08'/%3E%3C/svg%3E");
 }
 
 @layer base {
@@ -40,7 +61,16 @@
   }
 
   body {
+    /*
+     * The grain lives on the body, under #root, so no stacking context or
+     * pointer-events trickery is needed. Anything painting paper over it (an
+     * opaque wrapper) would hide it; #root and <main> therefore stay
+     * transparent and let this surface show through.
+     */
     background-color: var(--color-archive-paper);
+    background-image: var(--texture-grain);
+    background-repeat: repeat;
+    background-blend-mode: multiply;
     color: var(--color-archive-ink);
     font-family: var(--font-archive-serif);
     -webkit-font-smoothing: antialiased;
