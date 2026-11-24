@@ -12,4 +12,10 @@ export default defineConfig({
   server: {
     port: 5173,
   },
+  optimizeDeps: {
+    // MapLibre v6 resolves its worker relative to its own module. Pre-bundling
+    // rewrites that path into `.vite/deps`, where the worker does not exist, so
+    // the tile worker never starts. Upstream recommends excluding it.
+    exclude: ['maplibre-gl'],
+  },
 });

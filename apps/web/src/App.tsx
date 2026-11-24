@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { GameMap } from './components/GameMap';
 import { Lobby } from './components/Lobby';
 import { useGameSocket } from './hooks/useGameSocket';
 import { ROOM_ID } from './lib/room';
@@ -16,10 +17,31 @@ const STATUS_TEXT = {
 export default function App() {
   const [sessionId] = useState(getSessionId);
   const [displayName, setDisplayName] = useState('');
+  const [showMap, setShowMap] = useState(false);
   const { state, status, error, sendMessage } = useGameSocket();
 
   const name = displayName.trim();
   const seated = state !== null && state.players[sessionId] !== undefined;
+
+  // Temporary verification route for Phase 5C-1: the map on its own, with no
+  // round around it. Removed when the round view lands.
+  if (showMap) {
+    return (
+      <>
+        <GameMap />
+
+        <button
+          type="button"
+          onClick={() => {
+            setShowMap(false);
+          }}
+          className="fixed left-4 top-4 z-10 border border-archive-ink bg-archive-paper px-4 py-2 font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] transition-colors hover:bg-archive-ink hover:text-archive-paper"
+        >
+          Return to register
+        </button>
+      </>
+    );
+  }
 
   return (
     <main className="flex min-h-dvh items-start justify-center px-6 py-16">
@@ -110,7 +132,18 @@ export default function App() {
             </span>
             {STATUS_TEXT[status]}
           </span>
-          <span>Room {ROOM_ID}</span>
+          <span className="flex items-center gap-4">
+            <span>Room {ROOM_ID}</span>
+            <button
+              type="button"
+              onClick={() => {
+                setShowMap(true);
+              }}
+              className="underline decoration-dotted underline-offset-4 transition-colors hover:text-archive-ink"
+            >
+              Test map
+            </button>
+          </span>
         </p>
       </div>
     </main>
