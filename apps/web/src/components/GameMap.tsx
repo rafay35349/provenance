@@ -8,6 +8,8 @@ import '../lib/maplibre-worker';
 import { MAP_STYLE } from '../lib/map-style';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
+// After the library's own sheet: these overrides win the cascade on order.
+import '../lib/maplibre-theme.css';
 
 /**
  * The map, as a surface: no pins, no year input, no game state. It fills the
@@ -44,7 +46,9 @@ export function GameMap() {
         pitchWithRotate: false,
         maxPitch: 0,
         attributionControl: {
-          compact: true,
+          // Not compact: the ⓘ toggle is a web-widget shape, and a catalogue
+          // label should always be readable rather than expand on click.
+          compact: false,
           customAttribution: 'Natural Earth (public domain) · MapLibre GL',
         },
       });
