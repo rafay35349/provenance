@@ -1,7 +1,8 @@
 import { useState } from 'react';
 
-import { GameMap } from './components/GameMap';
+import { GameMap, type GuessPoint } from './components/GameMap';
 import { Lobby } from './components/Lobby';
+import { RoundView } from './components/RoundView';
 import { useGameSocket } from './hooks/useGameSocket';
 import { ROOM_ID } from './lib/room';
 import { getSessionId } from './lib/session';
@@ -18,6 +19,7 @@ export default function App() {
   const [sessionId] = useState(getSessionId);
   const [displayName, setDisplayName] = useState('');
   const [showMap, setShowMap] = useState(false);
+  const [testPoint, setTestPoint] = useState<GuessPoint | null>(null);
   const { state, status, error, sendMessage } = useGameSocket();
 
   const name = displayName.trim();
@@ -28,7 +30,16 @@ export default function App() {
   if (showMap) {
     return (
       <>
-        <GameMap />
+        {/* Wrapped because the map fills its positioned parent: here, the
+            viewport. The test route keeps its own point and never sends. */}
+        <div className="fixed inset-0">
+          <GameMap
+            guess={testPoint}
+            onGuessLocation={(lat, lon) => {
+              setTestPoint({ lat, lon });
+            }}
+          />
+        </div>
 
         <button
           type="button"
@@ -47,6 +58,13 @@ export default function App() {
     <main className="flex min-h-dvh items-start justify-center px-6 py-16">
       <div className="w-full max-w-2xl">
         {seated && state !== null ? (
+          state.phase === 'ROUND_ACTIVE' ? (
+            <RoundView
+              state={state}
+              sessionId={sessionId}
+              onSend={sendMessage}
+            />
+          ) : (
           <Lobby
             roomId={ROOM_ID}
             state={state}
@@ -54,6 +72,7 @@ export default function App() {
             error={error}
             onSend={sendMessage}
           />
+          )
         ) : (
           <section className="border border-archive-rule bg-archive-paper-deep/40 px-8 py-10 sm:px-10">
             <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.28em] text-archive-accent">

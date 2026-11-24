@@ -1,0 +1,174 @@
+import type { ClientMessage, RoomState } from '@heg/game-core';
+import { useState } from 'react';
+
+import { GameMap, type GuessPoint } from './GameMap';
+
+/**
+ * Placeholder plate until the deck carries media: a public-domain Hokusai print
+ * from Wikimedia, served through Special:FilePath so the URL survives renames
+ * of the thumbnails. Swap for the round's own image when challenges reach the
+ * client; do not ship a hotlinked answer.
+ */
+const PLACEHOLDER_IMAGE =
+  'https://commons.wikimedia.org/wiki/Special:FilePath/The_Great_Wave_off_Kanagawa.jpg?width=1200';
+
+/**
+ * Mirrors `apps/server/src/message-guard.ts`. The guard rejects anything outside
+ * this range with `invalid_guess`, so the field refuses it first. These belong in
+ * game-core beside the other shared bounds; moving them is a package change, not
+ * a UI one.
+ */
+const MIN_YEAR = -20_000;
+const MAX_YEAR = 3_000;
+
+/** The editorial button shape, as used on the register and in the lobby. */
+const BUTTON_CLASS =
+  'border border-archive-ink px-5 py-2 font-archive-mono text-[0.6875rem] uppercase tracking-[0.2em] transition-colors hover:bg-archive-ink hover:text-archive-paper disabled:cursor-not-allowed disabled:border-archive-rule disabled:text-archive-ink-soft disabled:hover:bg-transparent disabled:hover:text-archive-ink-soft';
+
+interface RoundViewProps {
+  readonly state: RoomState;
+  readonly sessionId: string;
+  readonly onSend: (message: ClientMessage) => boolean;
+}
+
+/**
+ * The round itself: a print pinned to the left, the map on the right, one ruled
+ * field for the year and one action at the foot.
+ *
+ * Whether the guess is filed is read from the authority (`state.guesses`), never
+ * from a local flag: the projection sends a player their own guess back during
+ * an active round, so a reload lands on the same answer.
+ */
+export function RoundView({ state, sessionId, onSend }: RoundViewProps) {
+  const [point, setPoint] = useState<GuessPoint | null>(null);
+  const [yearText, setYearText] = useState('');
+  const [sendFailed, setSendFailed] = useState(false);
+
+  const ownGuess = state.guesses[sessionId];
+  const locked = ownGuess !== undefined;
+
+  const year = Number.parseInt(yearText, 10);
+  const yearValid =
+    Number.isInteger(year) && year >= MIN_YEAR && year <= MAX_YEAR;
+
+  const canLock = point !== null && yearValid && !locked;
+
+  const lockIn = (): void => {
+    if (point === null || !yearValid) {
+      return;
+    }
+
+    const sent = onSend({
+      type: 'SUBMIT_GUESS',
+      // The authority's own index, not the one from ROUND_STARTED: a client
+      // that reloaded mid-round still knows which round it is in.
+      roundIndex: state.currentRoundIndex,
+      guess: { lat: point.lat, lon: point.lon, year },
+    });
+
+    setSendFailed(!sent);
+  };
+
+  return (
+    <div className="fixed inset-0 flex flex-col bg-archive-paper md:flex-row">
+      {/*
+       * A grid, not a flex column: every row needs a definite height so the
+       * plate can be bounded. With flex-1 and no definite parent height the
+       * image's intrinsic size escapes the frame, overlaps the caption and eats
+       * the layout height the map needs.
+       */}
+      <section className="grid h-[55vh] shrink-0 grid-rows-[auto_minmax(0,1fr)_auto] gap-3 overflow-hidden border-b border-archive-rule px-6 py-5 md:h-auto md:max-h-none md:w-[clamp(20rem,34vw,29rem)] md:border-b-0 md:border-r md:px-8 md:py-8">
+        <header className="flex items-baseline justify-between gap-3 border-b border-archive-rule pb-3">
+          <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.28em] text-archive-accent">
+            Round {String(state.currentRoundIndex + 1).padStart(2, '0')}
+          </p>
+          <p className="font-archive-mono text-[0.5625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
+            Plate 001
+          </p>
+        </header>
+
+        <figure className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-2">
+          <div className="relative min-h-0 overflow-hidden border border-archive-rule bg-archive-paper-deep/40 p-2">
+            <img
+              src={PLACEHOLDER_IMAGE}
+              alt="The plate for this round"
+              className="h-full w-full object-cover"
+            />
+          </div>
+
+          <figcaption className="flex items-center justify-between gap-3 font-archive-mono text-[0.5625rem] uppercase tracking-[0.18em] text-archive-ink-soft">
+            <span>Place unknown</span>
+            <span>Year unknown</span>
+          </figcaption>
+        </figure>
+
+        <div className="border-t border-archive-rule pt-3">
+          {locked ? (
+            <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
+              Guess filed · awaiting the room
+            </p>
+          ) : (
+            <>
+              <label className="block">
+                <span className="font-archive-mono text-[0.5625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
+                  Year
+                </span>
+
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  step={1}
+                  min={MIN_YEAR}
+                  max={MAX_YEAR}
+                  placeholder="1784"
+                  value={yearText}
+                  onChange={(event) => {
+                    setYearText(event.target.value);
+                    setSendFailed(false);
+                  }}
+                  className="mt-1 w-full border-0 border-b border-archive-rule bg-transparent py-2 font-archive-mono text-xl tracking-[0.08em] outline-none [appearance:textfield] focus:border-archive-ink [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                />
+              </label>
+
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="button"
+                  className={BUTTON_CLASS}
+                  disabled={!canLock}
+                  onClick={lockIn}
+                >
+                  Lock in guess
+                </button>
+
+                <p className="font-archive-mono text-[0.5625rem] uppercase tracking-[0.16em] text-archive-ink-soft">
+                  {point === null
+                    ? 'Click the map to place your guess'
+                    : `${point.lat.toFixed(2)}, ${point.lon.toFixed(2)}`}
+                </p>
+              </div>
+
+              {sendFailed ? (
+                <p
+                  role="status"
+                  className="mt-3 font-archive-mono text-[0.5625rem] uppercase tracking-[0.2em] text-archive-accent"
+                >
+                  Not connected — the guess was not sent
+                </p>
+              ) : null}
+            </>
+          )}
+        </div>
+      </section>
+
+      <div className="relative min-h-0 flex-1">
+        <GameMap
+          guess={point}
+          onGuessLocation={locked ? undefined : (lat, lon) => {
+            setPoint({ lat, lon });
+            setSendFailed(false);
+          }}
+        />
+      </div>
+    </div>
+  );
+}

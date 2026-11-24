@@ -11,16 +11,64 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 // After the library's own sheet: these overrides win the cascade on order.
 import '../lib/maplibre-theme.css';
 
+/** A placed guess, in degrees. */
+export interface GuessPoint {
+  readonly lat: number;
+  readonly lon: number;
+}
+
+interface GameMapProps {
+  /** Where the player has planted their crosshair; `null` for none yet. */
+  readonly guess?: GuessPoint | null | undefined;
+  /**
+   * Called on every map click while present. Absent means the map is read-only:
+   * the test route renders it without a handler.
+   */
+  readonly onGuessLocation?:
+    | ((lat: number, lon: number) => void)
+    | undefined;
+}
+
 /**
- * The map, as a surface: no pins, no year input, no game state. It fills the
- * viewport and stays flat — rotation would imply a 3D atlas this is not.
- *
- * MapLibre v6 is ESM-only and needs WebGL2. When the context is unavailable the
- * constructor throws `GPUInitializationError`, so the failure is caught and
- * turned into a notice instead of an empty canvas that looks like our bug.
+ * A crosshair drawn from tokens rather than the library's default speech-bubble
+ * pin: two hairlines and an accent dot, no shadow, no radius, no image.
  */
-export function GameMap() {
+function createGuessMarker(): HTMLDivElement {
+  const marker = document.createElement('div');
+  marker.setAttribute('aria-hidden', 'true');
+  marker.style.cssText = 'position:relative;width:18px;height:18px;pointer-events:none;';
+
+  const horizontal = document.createElement('span');
+  horizontal.style.cssText =
+    'position:absolute;left:0;right:0;top:8px;height:1px;background:var(--color-archive-accent);';
+
+  const vertical = document.createElement('span');
+  vertical.style.cssText =
+    'position:absolute;top:0;bottom:0;left:8px;width:1px;background:var(--color-archive-accent);';
+
+  const dot = document.createElement('span');
+  dot.style.cssText =
+    'position:absolute;inset:6px;background:var(--color-archive-accent);';
+
+  marker.append(horizontal, vertical, dot);
+
+  return marker;
+}
+
+/**
+ * The map surface: flat, archival, and — when given a handler — a place to put
+ * a guess. It owns no game state; the point comes in as a prop and goes out
+ * through the callback.
+ */
+export function GameMap({ guess = null, onGuessLocation }: GameMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const markerRef = useRef<maplibregl.Marker | null>(null);
+  // The click listener is registered once, for the life of the map, and reads
+  // the current callback through a ref. Putting the callback in the effect's
+  // dependencies would rebuild the map — and its WebGL context — on every
+  // render, because callers pass an inline arrow.
+  const onGuessRef = useRef<((lat: number, lon: number) => void) | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
   useEffect(() => {
@@ -61,34 +109,92 @@ export function GameMap() {
       return;
     }
 
+    mapRef.current = map;
     map.touchZoomRotate.disableRotation();
     map.keyboard.disableRotation();
+
+    const onClick = (event: maplibregl.MapMouseEvent): void => {
+      const handler = onGuessRef.current;
+
+      if (handler === null) {
+        return;
+      }
+
+      handler(event.lngLat.lat, event.lngLat.lng);
+    };
 
     // v6 reports a missing WebGL2 context and tile failures through this event;
     // typed from the event map rather than a hand-written shape, which the
     // listener overloads do not accept.
-    const onError = (event: maplibregl.MapEventType['error']) => {
+    const onError = (event: maplibregl.MapEventType['error']): void => {
       console.error('[map]', event.error);
     };
 
+    map.on('click', onClick);
     map.on('error', onError);
 
     // StrictMode mounts effects twice in development: without this the first
     // map keeps its WebGL context and its tile requests alive.
     return () => {
+      map.off('click', onClick);
       map.off('error', onError);
+      markerRef.current?.remove();
+      markerRef.current = null;
+      mapRef.current = null;
       map.remove();
     };
   }, []);
 
+  // Keep the listener's view of the callback current, and show the picking
+  // cursor only while the map is actually accepting a guess.
+  useEffect(() => {
+    onGuessRef.current = onGuessLocation ?? null;
+
+    const canvas = mapRef.current?.getCanvas();
+
+    if (canvas !== undefined) {
+      canvas.style.cursor = onGuessLocation === undefined ? '' : 'crosshair';
+    }
+  }, [onGuessLocation]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+
+    if (map === null) {
+      return;
+    }
+
+    if (guess === null) {
+      if (markerRef.current !== null) {
+        markerRef.current.remove();
+        markerRef.current = null;
+      }
+
+      return;
+    }
+
+    if (markerRef.current === null) {
+      markerRef.current = new maplibregl.Marker({
+        element: createGuessMarker(),
+        anchor: 'center',
+      })
+        .setLngLat([guess.lon, guess.lat])
+        .addTo(map);
+
+      return;
+    }
+
+    markerRef.current.setLngLat([guess.lon, guess.lat]);
+  }, [guess]);
+
   return (
-    <div className="fixed inset-0 bg-archive-paper">
+    <div className="absolute inset-0 bg-archive-paper">
       {/*
        * Sizing wrapper, deliberately not the map element: maplibre-gl.css sets
        * `.maplibregl-map { position: relative }` on whatever container it is
        * given, which overrides `absolute inset-0` and leaves the box 0px tall —
        * the map then quietly renders at its 400x300 fallback. So the outer div
-       * owns the viewport and the map fills it with height: 100%.
+       * owns the box and the map fills it with height: 100%.
        */}
       <div className="absolute inset-0">
         <div ref={containerRef} className="h-full w-full" />
