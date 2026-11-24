@@ -20,3 +20,10 @@ binding = "DB"
 database_name = "historical-exploration-game"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
+
+# Served plates, metadata-stripped. `heg-media` is a placeholder until
+# `wrangler r2 bucket create heg-media`; local R2 needs nothing created, and
+# `r2 object put --local` writes to the same store the binding reads.
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "heg-media"

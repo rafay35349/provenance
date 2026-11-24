@@ -11,6 +11,12 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
+    proxy: {
+      // Challenge media is addressed as a relative `/api/media/...` path so the
+      // deployed app needs no origin. In dev the Worker is on another port, so
+      // forward the API rather than teaching the client a second base URL.
+      '/api': 'http://127.0.0.1:8787',
+    },
   },
   optimizeDeps: {
     // MapLibre v6 resolves its worker relative to its own module. Pre-bundling

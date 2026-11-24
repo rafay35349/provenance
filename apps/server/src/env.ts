@@ -21,6 +21,12 @@ export interface Env {
   readonly DB: D1Database;
 
   /**
+   * Metadata-stripped plates, keyed `challenges/{challengeId}.webp`. Written by
+   * `scripts/process-images.ts` and served by `/api/media/:filename`.
+   */
+  readonly MEDIA_BUCKET: R2Bucket;
+
+  /**
    * Round length override in milliseconds. Set only for smoke tests, which
    * cannot wait 90 seconds per round; production uses the built-in default.
    */

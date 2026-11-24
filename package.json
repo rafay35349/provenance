@@ -16,11 +16,13 @@
     "typecheck:scripts": "tsc --noEmit -p scripts/tsconfig.json",
     "import:met": "tsx scripts/import-met.ts",
     "seed:d1": "tsx scripts/seed-d1.ts",
+    "process:images": "tsx scripts/process-images.ts",
     "test": "npm run test --workspaces --if-present",
     "verify": "npm run typecheck && npm run test"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "sharp": "^0.35.5",
     "tsx": "^4.20.0",
     "typescript": "^7.0.2"
   }
