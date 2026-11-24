@@ -1,18 +1,27 @@
-import type { RoomState } from '@heg/game-core';
+import type { ClientMessage, RoomState } from '@heg/game-core';
 
 interface FinalScoreViewProps {
   readonly state: RoomState;
   readonly sessionId: string;
+  readonly onSend: (message: ClientMessage) => boolean;
 }
 
 /**
  * The last page of the dossier: every seat, ranked, with the winner named.
  *
- * "Return to register" reloads the page, which re-enters the same room — still
- * in FINAL_SCORE — so it is a way back to the front desk, not a rematch. A real
- * rematch needs a reset action on the authority.
+ * "Return to register" asks the authority to reset the room rather than
+ * reloading the page: a reload re-enters the same room, still in FINAL_SCORE,
+ * which is a way back to the front desk and not a rematch. Scores stay on the
+ * sheet until the host actually starts the next game.
  */
-export function FinalScoreView({ state, sessionId }: FinalScoreViewProps) {
+export function FinalScoreView({
+  state,
+  sessionId,
+  onSend,
+}: FinalScoreViewProps) {
+  const me = state.players[sessionId];
+  const isHost = me?.isHost === true;
+
   const rankings = Object.values(state.players).sort(
     (left, right) => right.score - left.score || left.seat - right.seat,
   );
@@ -69,15 +78,21 @@ export function FinalScoreView({ state, sessionId }: FinalScoreViewProps) {
         </ol>
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={() => {
-              window.location.reload();
-            }}
-            className="border border-archive-ink px-5 py-2 font-archive-mono text-[0.6875rem] uppercase tracking-[0.2em] transition-colors hover:bg-archive-ink hover:text-archive-paper"
-          >
-            Return to register
-          </button>
+          {isHost ? (
+            <button
+              type="button"
+              onClick={() => {
+                onSend({ type: 'RESET_ROOM' });
+              }}
+              className="border border-archive-ink px-5 py-2 font-archive-mono text-[0.6875rem] uppercase tracking-[0.2em] transition-colors hover:bg-archive-ink hover:text-archive-paper"
+            >
+              Return to register
+            </button>
+          ) : (
+            <p className="font-archive-mono text-[0.5625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
+              Waiting for the host…
+            </p>
+          )}
 
           <p className="font-archive-mono text-[0.5625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
             This room has finished

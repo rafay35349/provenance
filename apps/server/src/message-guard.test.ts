@@ -77,6 +77,10 @@ describe('parseClientMessage payload-free events', () => {
     expect(accept({ type: 'NEXT_ROUND' })).toEqual({ type: 'NEXT_ROUND' });
   });
 
+  it('accepts RESET_ROOM', () => {
+    expect(accept({ type: 'RESET_ROOM' })).toEqual({ type: 'RESET_ROOM' });
+  });
+
   it('drops unrecognised fields instead of forwarding them', () => {
     const message = accept({
       type: 'NEXT_ROUND',
@@ -85,6 +89,11 @@ describe('parseClientMessage payload-free events', () => {
     });
 
     expect(message).toEqual({ type: 'NEXT_ROUND' });
+
+    // A reset is total: a client-supplied target state would be a way in.
+    expect(
+      accept({ type: 'RESET_ROOM', phase: 'FINAL_SCORE', players: {} }),
+    ).toEqual({ type: 'RESET_ROOM' });
   });
 });
 

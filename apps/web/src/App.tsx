@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import { FinalScoreView } from './components/FinalScoreView';
-import { GameMap, type GuessPoint } from './components/GameMap';
 import { Lobby } from './components/Lobby';
 import { RevealView } from './components/RevealView';
 import { RoundView } from './components/RoundView';
@@ -20,41 +19,10 @@ const STATUS_TEXT = {
 export default function App() {
   const [sessionId] = useState(getSessionId);
   const [displayName, setDisplayName] = useState('');
-  const [showMap, setShowMap] = useState(false);
-  const [testPoint, setTestPoint] = useState<GuessPoint | null>(null);
   const { state, status, error, reveal, sendMessage } = useGameSocket();
 
   const name = displayName.trim();
   const seated = state !== null && state.players[sessionId] !== undefined;
-
-  // Temporary verification route for Phase 5C-1: the map on its own, with no
-  // round around it. Removed when the round view lands.
-  if (showMap) {
-    return (
-      <>
-        {/* Wrapped because the map fills its positioned parent: here, the
-            viewport. The test route keeps its own point and never sends. */}
-        <div className="fixed inset-0">
-          <GameMap
-            guess={testPoint}
-            onGuessLocation={(lat, lon) => {
-              setTestPoint({ lat, lon });
-            }}
-          />
-        </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            setShowMap(false);
-          }}
-          className="fixed left-4 top-4 z-10 border border-archive-ink bg-archive-paper px-4 py-2 font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] transition-colors hover:bg-archive-ink hover:text-archive-paper"
-        >
-          Return to register
-        </button>
-      </>
-    );
-  }
 
   return (
     <main className="flex min-h-dvh items-start justify-center px-6 py-16">
@@ -74,7 +42,11 @@ export default function App() {
               onSend={sendMessage}
             />
           ) : state.phase === 'FINAL_SCORE' ? (
-            <FinalScoreView state={state} sessionId={sessionId} />
+            <FinalScoreView
+              state={state}
+              sessionId={sessionId}
+              onSend={sendMessage}
+            />
           ) : (
           <Lobby
             roomId={ROOM_ID}
@@ -162,18 +134,7 @@ export default function App() {
             </span>
             {STATUS_TEXT[status]}
           </span>
-          <span className="flex items-center gap-4">
-            <span>Room {ROOM_ID}</span>
-            <button
-              type="button"
-              onClick={() => {
-                setShowMap(true);
-              }}
-              className="underline decoration-dotted underline-offset-4 transition-colors hover:text-archive-ink"
-            >
-              Test map
-            </button>
-          </span>
+          <span>Room {ROOM_ID}</span>
         </p>
       </div>
     </main>

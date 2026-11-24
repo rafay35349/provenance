@@ -47,6 +47,14 @@ export type ClientMessage =
        * the game). Host-only: the reveal is a shared beat, not a race.
        */
       readonly type: 'NEXT_ROUND';
+    }
+  | {
+      /**
+       * Send the room back to the lobby for a rematch: scores and seats stay,
+       * the deck and the round in progress do not. Host-only, and refused while
+       * a round is live.
+       */
+      readonly type: 'RESET_ROOM';
     };
 
 /** The true location and year of a challenge. Released only after the lock. */

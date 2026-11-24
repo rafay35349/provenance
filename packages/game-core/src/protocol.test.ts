@@ -11,7 +11,7 @@ import type { RoomState } from './room';
 import type { Guess, Player, PlayerId, RoomPhase } from './types';
 
 describe('wire protocol', () => {
-  it('keeps ClientMessage as exactly the five client events', () => {
+  it('keeps ClientMessage as exactly the six client events', () => {
     expectTypeOf<ClientMessage>().toEqualTypeOf<
       | {
           readonly type: 'JOIN';
@@ -26,6 +26,7 @@ describe('wire protocol', () => {
           readonly guess: Guess;
         }
       | { readonly type: 'NEXT_ROUND' }
+      | { readonly type: 'RESET_ROOM' }
     >();
   });
 
@@ -54,7 +55,12 @@ describe('wire protocol', () => {
 
   it('exposes the discriminators clients switch on', () => {
     expectTypeOf<ClientMessage['type']>().toEqualTypeOf<
-      'JOIN' | 'TOGGLE_READY' | 'START_GAME' | 'SUBMIT_GUESS' | 'NEXT_ROUND'
+      | 'JOIN'
+      | 'TOGGLE_READY'
+      | 'START_GAME'
+      | 'SUBMIT_GUESS'
+      | 'NEXT_ROUND'
+      | 'RESET_ROOM'
     >();
 
     expectTypeOf<ServerMessage['type']>().toEqualTypeOf<
@@ -89,6 +95,14 @@ describe('wire protocol', () => {
   it('carries no payload on NEXT_ROUND, so the host cannot choose the round', () => {
     expectTypeOf<Extract<ClientMessage, { type: 'NEXT_ROUND' }>>().toEqualTypeOf<{
       readonly type: 'NEXT_ROUND';
+    }>();
+  });
+
+  it('carries no payload on RESET_ROOM, so the client cannot choose the state', () => {
+    expectTypeOf<
+      Extract<ClientMessage, { type: 'RESET_ROOM' }>
+    >().toEqualTypeOf<{
+      readonly type: 'RESET_ROOM';
     }>();
   });
 
@@ -156,6 +170,8 @@ describe('wire protocol', () => {
 
     const nextRound = { type: 'NEXT_ROUND' } as const satisfies ClientMessage;
 
+    const reset = { type: 'RESET_ROOM' } as const satisfies ClientMessage;
+
     const started = {
       type: 'ROUND_STARTED',
       roundIndex: 0,
@@ -178,6 +194,7 @@ describe('wire protocol', () => {
     } as const satisfies ServerMessage;
 
     expect(nextRound.type).toBe('NEXT_ROUND');
+    expect(reset.type).toBe('RESET_ROOM');
     expect(join.displayName).toBe('Ada');
     expect(submit.guess.year).toBe(1905);
     expect(started.endsAt).toBe(1_764_000_000_000);

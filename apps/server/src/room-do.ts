@@ -225,6 +225,10 @@ export class RoomDurableObject extends DurableObject<Env> {
       case 'NEXT_ROUND':
         await this.handleNextRound(ws, playerId);
         return;
+
+      case 'RESET_ROOM':
+        await this.handleReset(ws, playerId);
+        return;
     }
   }
 
@@ -409,6 +413,46 @@ export class RoomDurableObject extends DurableObject<Env> {
 
     this.state = next;
     await this.persist();
+    this.broadcastState();
+  }
+
+  /**
+   * Sends the room back to the lobby for a rematch.
+   *
+   * Scores and seats survive; the deck, the round index and every guess do not.
+   * The alarm is cleared first: a reset room has no deadline, and a stray
+   * alarm firing against an empty deck would have nothing to reveal.
+   */
+  private async handleReset(
+    ws: WebSocket,
+    playerId: PlayerId,
+  ): Promise<void> {
+    const player = this.state.players[playerId];
+
+    if (player === undefined || !player.isHost) {
+      this.sendError(ws, 'not_host');
+      return;
+    }
+
+    // Checked before the reducer so the client gets a specific error rather
+    // than a generic refusal: a live round is a deliberate no.
+    if (this.state.phase === 'ROUND_ACTIVE') {
+      this.sendError(ws, 'reset_not_allowed');
+      return;
+    }
+
+    const next = roomReducer(this.state, { type: 'RESET_ROOM' });
+
+    if (next === this.state) {
+      this.sendError(ws, 'reset_not_allowed');
+      return;
+    }
+
+    this.state = next;
+
+    await this.ctx.storage.deleteAlarm();
+    await this.persist();
+
     this.broadcastState();
   }
 

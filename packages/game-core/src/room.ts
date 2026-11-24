@@ -26,7 +26,8 @@ export type Action =
       readonly scores: Readonly<Record<PlayerId, number>>;
     }
   | { readonly type: 'NEXT_ROUND' }
-  | { readonly type: 'END_GAME' };
+  | { readonly type: 'END_GAME' }
+  | { readonly type: 'RESET_ROOM' };
 
 /** Everything the room authority needs to know, and nothing it can derive. */
 export interface RoomState {
@@ -66,6 +67,9 @@ export function roomReducer(state: RoomState, action: Action): RoomState {
 
     case 'END_GAME':
       return endGame(state);
+
+    case 'RESET_ROOM':
+      return resetRoom(state);
 
     default: {
       // `action` is `never` here only while every union member is handled, so
@@ -140,9 +144,18 @@ function startGame(state: RoomState, deck: readonly ChallengeId[]): RoomState {
     return state;
   }
 
+  const players: Record<PlayerId, Player> = {};
+
+  for (const [playerId, player] of Object.entries(state.players)) {
+    // A rematch starts from nothing. RESET_ROOM deliberately leaves the last
+    // totals on the lobby sheet, so this is the moment they are cleared.
+    players[playerId] = player.score === 0 ? player : { ...player, score: 0 };
+  }
+
   return {
     ...state,
     phase: 'ROUND_ACTIVE',
+    players,
     // Copied so a caller mutating its own array cannot reach into room state.
     deck: [...deck],
     currentRoundIndex: 0,
@@ -227,4 +240,29 @@ function endGame(state: RoomState): RoomState {
 
   // A host must be able to abandon a room, whether or not it ever started.
   return { ...state, phase: 'FINAL_SCORE' };
+}
+
+function resetRoom(state: RoomState): RoomState {
+  // A live round is never voided: a guess already filed is a commitment, and
+  // the reveal is the room's shared beat. The host ends the game first.
+  if (state.phase === 'ROUND_ACTIVE') {
+    return state;
+  }
+
+  const players: Record<PlayerId, Player> = {};
+
+  for (const [playerId, player] of Object.entries(state.players)) {
+    // Seats and totals stay: the register is the room's record. Readiness does
+    // not, because a new game needs a fresh, deliberate "ready" from everyone.
+    players[playerId] = player.isReady ? { ...player, isReady: false } : player;
+  }
+
+  return {
+    ...state,
+    phase: 'LOBBY',
+    players,
+    deck: [],
+    currentRoundIndex: 0,
+    guesses: {},
+  };
 }

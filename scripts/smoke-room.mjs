@@ -128,6 +128,32 @@ class Client {
     );
   }
 
+  /**
+   * Like `waitFor`, but ignores anything received before `sinceAt`.
+   *
+   * Needed once the room has been through the same phase twice: a state that
+   * recurs (a lobby, a live round) cannot be identified by shape alone.
+   */
+  async waitForAfter(sinceAt, predicate, label) {
+    const deadline = Date.now() + TIMEOUT_MS;
+
+    while (Date.now() < deadline) {
+      const match = this.entries.find(
+        (entry) => entry.at >= sinceAt && predicate(entry.message),
+      );
+
+      if (match !== undefined) {
+        return match;
+      }
+
+      await sleep(20);
+    }
+
+    throw new Error(
+      `${this.label}: timed out waiting for ${label}. Received: ${JSON.stringify(this.messages)}`,
+    );
+  }
+
   latest(predicate) {
     return [...this.messages].reverse().find(predicate);
   }
@@ -449,6 +475,91 @@ async function main() {
       'the final totals are the sum of the reveals',
       ended.message.state.players['p1'].score === scores0['p1'] + scores2['p1'] &&
         ended.message.state.players['p2'].score === scores0['p2'],
+    );
+
+    // --- Reset: a rematch, not a reload -----------------------------
+    const finalP1 = ended.message.state.players['p1'].score;
+    const finalP2 = ended.message.state.players['p2'].score;
+
+    // A guest cannot reset the room, even with the game over.
+    p2.send({ type: 'RESET_ROOM' });
+    const resetNotHost = await p2.waitFor(
+      (m) => m.type === 'ERROR' && m.message === 'not_host',
+      'not_host rejection for RESET_ROOM',
+    );
+
+    check(
+      'a non-host cannot reset the room',
+      resetNotHost.message.message === 'not_host',
+    );
+
+    const resetSentAt = Date.now();
+    p1.send({ type: 'RESET_ROOM' });
+
+    const resetState = await p2.waitForAfter(
+      resetSentAt,
+      (m) => isChanged(m) && m.state.phase === 'LOBBY',
+      'room reset to the lobby',
+    );
+    const resetRoom = resetState.message.state;
+
+    check('the room returns to the lobby', resetRoom.phase === 'LOBBY');
+    check('the deck is cleared', resetRoom.deck.length === 0);
+    check('the round index is back to zero', resetRoom.currentRoundIndex === 0);
+    check(
+      'every guess is cleared',
+      Object.keys(resetRoom.guesses).length === 0,
+    );
+    check(
+      'both seats survive the reset',
+      Object.keys(resetRoom.players).length === 2 &&
+        resetRoom.players['p1']?.isHost === true,
+    );
+    check(
+      'the final totals survive the reset',
+      resetRoom.players['p1'].score === finalP1 &&
+        resetRoom.players['p2'].score === finalP2,
+    );
+    check(
+      'readiness is cleared for everyone',
+      resetRoom.players['p1'].isReady === false &&
+        resetRoom.players['p2'].isReady === false,
+    );
+
+    // --- Rematch starts from zero ----------------------------------
+    p1.send({ type: 'TOGGLE_READY' });
+    p2.send({ type: 'TOGGLE_READY' });
+
+    await p2.waitForAfter(
+      resetSentAt,
+      (m) =>
+        isChanged(m) &&
+        m.state.players['p1']?.isReady === true &&
+        m.state.players['p2']?.isReady === true,
+      'both players ready again',
+    );
+
+    const rematchSentAt = Date.now();
+    p1.send({ type: 'START_GAME', config: { roundCount: 1 } });
+
+    const rematchStart = await p2.waitForNth('ROUND_STARTED', 4, 'rematch started');
+
+    check(
+      'the host can start a fresh game after the reset',
+      rematchStart.message.roundIndex === 0 &&
+        rematchStart.message.challengeId === 'challenge-1',
+    );
+
+    const rematchState = await p2.waitForAfter(
+      rematchSentAt,
+      (m) => isChanged(m) && m.state.phase === 'ROUND_ACTIVE',
+      'rematch round active',
+    );
+
+    check(
+      'a rematch starts from zero, not from the previous totals',
+      rematchState.message.state.players['p1'].score === 0 &&
+        rematchState.message.state.players['p2'].score === 0,
     );
 
     console.log('\nRESULT: all smoke assertions passed');

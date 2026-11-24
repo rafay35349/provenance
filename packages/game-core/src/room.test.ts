@@ -223,6 +223,31 @@ describe('roomReducer', () => {
 
       expect(started.deck).toEqual([...DECK]);
     });
+
+    it('zeroes totals carried over from the previous game', () => {
+      const finished = makeState({
+        phase: 'FINAL_SCORE',
+        deck: DECK,
+        players: {
+          alice: makePlayer('alice', { seat: 0, isHost: true, score: 4200 }),
+          bob: makePlayer('bob', { seat: 1, isReady: true, score: 800 }),
+        },
+      });
+
+      const lobby = roomReducer(finished, { type: 'RESET_ROOM' });
+      // The reset clears readiness, so the guest has to say ready again.
+      const ready = roomReducer(lobby, {
+        type: 'TOGGLE_READY',
+        playerId: 'bob',
+      });
+      const restarted = roomReducer(ready, { type: 'START_GAME', deck: DECK });
+
+      // A rematch is a new game: the lobby may show the old sheet, the round
+      // must not inherit it.
+      expect(restarted.phase).toBe('ROUND_ACTIVE');
+      expect(scoreOf(restarted, 'alice')).toBe(0);
+      expect(scoreOf(restarted, 'bob')).toBe(0);
+    });
   });
 
   describe('LOCK_IN_GUESS', () => {
@@ -474,6 +499,92 @@ describe('roomReducer', () => {
       expect(
         roomReducer(started, { type: 'TOGGLE_READY', playerId: 'alice' }),
       ).toBe(started);
+    });
+  });
+
+  describe('RESET_ROOM', () => {
+    /** A finished game: totals on the sheet, and a guess left in the state. */
+    function makeFinishedGame(): RoomState {
+      const started = roomReducer(makeLobby(), {
+        type: 'START_GAME',
+        deck: DECK,
+      });
+
+      const revealed = roomReducer(
+        roomReducer(started, {
+          type: 'LOCK_IN_GUESS',
+          playerId: 'alice',
+          guess: { lat: 48.8566, lon: 2.3522, year: 1905 },
+        }),
+        { type: 'REVEAL_ROUND', scores: { alice: 4200, bob: 800 } },
+      );
+
+      return roomReducer(revealed, { type: 'END_GAME' });
+    }
+
+    it('returns the room to a clean lobby', () => {
+      const reset = roomReducer(makeFinishedGame(), { type: 'RESET_ROOM' });
+
+      expect(reset.phase).toBe('LOBBY');
+      expect(reset.deck).toEqual([]);
+      expect(reset.currentRoundIndex).toBe(0);
+      expect(reset.guesses).toStrictEqual({});
+    });
+
+    it('keeps every seat and total', () => {
+      const finished = makeFinishedGame();
+      const reset = roomReducer(finished, { type: 'RESET_ROOM' });
+
+      expect(Object.keys(reset.players)).toEqual(['alice', 'bob']);
+      expect(scoreOf(reset, 'alice')).toBe(4200);
+      expect(scoreOf(reset, 'bob')).toBe(800);
+      expect(reset.players['alice']?.isHost).toBe(true);
+      expect(reset.players['alice']?.seat).toBe(0);
+      expect(reset.players['bob']?.seat).toBe(1);
+
+      // A player who was already unready keeps their identity: no cloning.
+      expect(reset.players['alice']).toBe(finished.players['alice']);
+    });
+
+    it('clears readiness so the next game needs a fresh commitment', () => {
+      const finished = makeFinishedGame();
+
+      expect(finished.players['bob']?.isReady).toBe(true);
+
+      const reset = roomReducer(finished, { type: 'RESET_ROOM' });
+
+      expect(reset.players['bob']?.isReady).toBe(false);
+      expect(reset.players['alice']?.isReady).toBe(false);
+    });
+
+    it('is refused while a round is live, returning the same state', () => {
+      const playing = roomReducer(makeLobby(), {
+        type: 'START_GAME',
+        deck: DECK,
+      });
+
+      expect(roomReducer(playing, { type: 'RESET_ROOM' })).toBe(playing);
+    });
+
+    it('is accepted from the reveal, where the round is already scored', () => {
+      const finished = makeFinishedGame();
+      const revealed: RoomState = { ...finished, phase: 'REVEAL' };
+
+      expect(roomReducer(revealed, { type: 'RESET_ROOM' }).phase).toBe('LOBBY');
+    });
+
+    it('starts the next game from zero after a reset', () => {
+      const reset = roomReducer(makeFinishedGame(), { type: 'RESET_ROOM' });
+      const ready = roomReducer(reset, {
+        type: 'TOGGLE_READY',
+        playerId: 'bob',
+      });
+      const restarted = roomReducer(ready, { type: 'START_GAME', deck: DECK });
+
+      expect(restarted.phase).toBe('ROUND_ACTIVE');
+      expect(restarted.currentRoundIndex).toBe(0);
+      expect(scoreOf(restarted, 'alice')).toBe(0);
+      expect(scoreOf(restarted, 'bob')).toBe(0);
     });
   });
 
