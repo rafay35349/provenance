@@ -1,0 +1,988 @@
+/**
+ * Offline Rijksmuseum importer.
+ *
+ * Runs on a developer machine, never in a Worker. It walks public-domain
+ * objects from the Rijksmuseum Data Services API, maps them onto the
+ * @heg/content `Challenge` schema, validates each one, and writes a corpus.
+ *
+ * Three facts about the API shape everything below:
+ *
+ * 1. `/search/collection` is keyless and returns 100 Linked Art identifiers per
+ *    page, with the next page URL in `next.id`. Object records are resolved
+ *    separately, so a full scan costs one request per object.
+ * 2. The API carries **no numeric coordinates**. An object's place is an inline
+ *    reference under `produced_by.part[].took_place_at[]`, and that place
+ *    entity has `defined_by: null` — only a name and `equivalent` links to
+ *    Getty TGN and Wikidata. So the location is taken one hop further: the
+ *    place's Wikidata Q-id supplies the P625 claim. An object whose place has
+ *    no Wikidata link is skipped, because the location is the answer the player
+ *    is guessing and we never invent one.
+ * 3. `_profile=dc` is accepted on **object records only** (`400 Unsupported
+ *    query parameter` on search). It is a flat Dublin Core document — title,
+ *    creator, date, description, rights, IIIF image — which is far cheaper to
+ *    parse than the full ~25 KB Linked Art record, and it also names the
+ *    licence we must filter on.
+ *
+ * Usage:
+ *   npm run import:rijks -- --target 50
+ *   npm run import:rijks -- --type painting --target 20 --max-scan 200
+ *
+ * Options:
+ *   --target <n>     challenges to import before stopping (default 50)
+ *   --max-scan <n>   hard cap on objects inspected (default 500)
+ *   --type <text>    extra `type=` search filter (e.g. painting, print)
+ *   --out <path>     corpus file (default scripts/data/rijks-challenges.json)
+ */
+
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { validateChallenge } from '@heg/content';
+import type {
+  Challenge,
+  ChallengeMedia,
+  ChallengeSource,
+  Difficulty,
+  LicenceCode,
+} from '@heg/content';
+
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
+
+const SEARCH_URL = 'https://data.rijksmuseum.nl/search/collection';
+const WIKIDATA_API = 'https://www.wikidata.org/w/api.php';
+const USER_AGENT =
+  'historical-exploration-game-importer/0.0.0 (offline content curation)';
+
+/** Politeness delay between *every* HTTP request, including the search pages. */
+const RATE_LIMIT_MS = 500;
+const MAX_RETRIES = 2;
+
+/** Wikidata accepts up to 50 ids per `wbgetentities` call. */
+const WIKIDATA_BATCH = 50;
+
+/** Wikidata's "earth" globe. Any other globe is not a place on our map. */
+const EARTH_GLOBE = 'http://www.wikidata.org/entity/Q2';
+
+/** Getty AAT terms used to pick the right field out of `identified_by`. */
+const AAT_OBJECT_NUMBER = 'http://vocab.getty.edu/aat/300312355';
+const AAT_TITLE = 'http://vocab.getty.edu/aat/300417200';
+
+/** Rights statements that let us serve the plate. */
+const PD_MARK = /creativecommons\.org\/publicdomain\/mark\/1\.0/;
+const CC0_DEDICATION = /creativecommons\.org\/publicdomain\/zero\/1\.0/;
+
+const DEFAULT_TARGET = 50;
+const DEFAULT_MAX_SCAN = 500;
+const DEFAULT_TOLERANCE_YEARS = 10;
+const DEFAULT_DIFFICULTY: Difficulty = 3;
+
+const MIN_PRECISION_KM = 5;
+const MAX_PRECISION_KM = 200;
+const KM_PER_DEGREE = 111;
+
+/** Century buckets start at year 1, matching how the museum dates records. */
+const MIN_YEAR = 900;
+const MAX_YEAR = 2100;
+
+const USAGE = `Rijksmuseum importer
+
+  npm run import:rijks -- [options]
+
+  --target <n>     challenges to import before stopping (default ${DEFAULT_TARGET})
+  --max-scan <n>   hard cap on objects inspected (default ${DEFAULT_MAX_SCAN})
+  --type <text>    extra \`type=\` search filter (e.g. painting, print)
+  --out <path>     corpus file (default scripts/data/rijks-challenges.json)`;
+
+interface CliOptions {
+  readonly target: number;
+  readonly maxScan: number;
+  readonly type: string;
+  readonly outPath: string;
+}
+
+type Json = Record<string, unknown>;
+
+type MapOutcome =
+  | { readonly ok: true; readonly challenge: Challenge }
+  | {
+      readonly ok: false;
+      readonly reason: string;
+      /** Validation errors, empty for a skip that never reached the validator. */
+      readonly errors: readonly string[];
+    };
+
+interface PlaceRef {
+  readonly name: string;
+  readonly wikidataId: string;
+}
+
+interface Coordinate {
+  readonly lat: number;
+  readonly lon: number;
+  /** Wikidata's precision in degrees; a city is ~0.01. */
+  readonly precision: number;
+  readonly label: string;
+}
+
+interface DublinCore {
+  readonly objectNumber: string;
+  readonly title: string;
+  readonly creator: string;
+  readonly date: string;
+  readonly imageUrl: string;
+  /** `null` when the rights statement is neither PD Mark nor CC0. */
+  readonly licence: LicenceCode | null;
+}
+
+interface Candidate {
+  readonly objectUrl: string;
+  readonly record: Json;
+  readonly dc: DublinCore;
+  readonly place: PlaceRef;
+}
+
+// --- small helpers ---------------------------------------------------------
+
+const sleep = (ms: number): Promise<void> =>
+  new Promise((resolveSleep) => {
+    setTimeout(resolveSleep, ms);
+  });
+
+function isRecord(value: unknown): value is Json {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function describe(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function tally(counts: Record<string, number>, key: string): void {
+  counts[key] = (counts[key] ?? 0) + 1;
+}
+
+/** Linked Art repeats plenty of whitespace, and DC descriptions embed newlines. */
+function normalize(value: string): string {
+  return value.replace(/\s+/g, ' ').trim();
+}
+
+/** A single-valued field may still arrive as a one-item array. */
+function asList(value: unknown): readonly unknown[] {
+  if (Array.isArray(value)) {
+    return value;
+  }
+
+  return value === undefined || value === null ? [] : [value];
+}
+
+function readText(source: Json, key: string): string {
+  const value = source[key];
+  return typeof value === 'string' ? normalize(value) : '';
+}
+
+function readNumber(source: Json, key: string): number | null {
+  const value = source[key];
+
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return value;
+  }
+
+  if (typeof value === 'string' && value.trim() !== '') {
+    const parsed = Number.parseFloat(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  return null;
+}
+
+/**
+ * A reference's URI.
+ *
+ * Linked Art uses `id` on references inside a record and `@id` on plain
+ * JSON-LD nodes such as the Dublin Core document.
+ */
+function readRefId(value: unknown): string {
+  if (typeof value === 'string') {
+    return value;
+  }
+
+  if (!isRecord(value)) {
+    return '';
+  }
+
+  const id = value['id'] ?? value['@id'];
+  return typeof id === 'string' ? id : '';
+}
+
+/** Reads a `{"@language","@value"}` value, preferring the given languages. */
+function readLanguageTagged(
+  value: unknown,
+  preferred: readonly string[],
+): string {
+  let fallback = '';
+
+  for (const entry of asList(value)) {
+    if (!isRecord(entry)) {
+      continue;
+    }
+
+    const raw = entry['@value'];
+    const text = typeof raw === 'string' ? normalize(raw) : '';
+
+    if (text === '') {
+      continue;
+    }
+
+    const language = typeof entry['@language'] === 'string' ? entry['@language'] : '';
+
+    if (preferred.includes(language)) {
+      return text;
+    }
+
+    if (fallback === '') {
+      fallback = text;
+    }
+  }
+
+  return fallback;
+}
+
+// --- HTTP ------------------------------------------------------------------
+
+let lastRequestAt = 0;
+let requestCount = 0;
+
+/** One paced request, with a bounded retry for throttling and 5xx. */
+async function pacedFetch(url: string): Promise<Response> {
+  for (let attempt = 0; ; attempt += 1) {
+    const wait = RATE_LIMIT_MS - (Date.now() - lastRequestAt);
+
+    if (wait > 0) {
+      await sleep(wait);
+    }
+
+    lastRequestAt = Date.now();
+    requestCount += 1;
+
+    const response = await fetch(url, {
+      headers: { 'user-agent': USER_AGENT, accept: 'application/ld+json' },
+    });
+
+    const retryable = response.status === 429 || response.status >= 500;
+
+    if (retryable && attempt < MAX_RETRIES) {
+      await sleep(1_000 * (attempt + 1));
+      continue;
+    }
+
+    return response;
+  }
+}
+
+async function fetchJson(url: string): Promise<unknown> {
+  try {
+    const response = await pacedFetch(url);
+
+    if (!response.ok) {
+      console.warn(`  HTTP ${response.status} for ${url}`);
+      return null;
+    }
+
+    const body: unknown = await response.json();
+    return body;
+  } catch (error) {
+    console.warn(`  request failed for ${url}: ${describe(error)}`);
+    return null;
+  }
+}
+
+// --- search ----------------------------------------------------------------
+
+function searchUrl(type: string): string {
+  const params = new URLSearchParams({ imageAvailable: 'true' });
+
+  if (type !== '') {
+    params.set('type', type);
+  }
+
+  return `${SEARCH_URL}?${params.toString()}`;
+}
+
+function readOrderedItemIds(page: unknown): readonly string[] {
+  if (!isRecord(page)) {
+    return [];
+  }
+
+  return asList(page['orderedItems'])
+    .map(readRefId)
+    .filter((id) => id !== '');
+}
+
+function readNextPageUrl(page: unknown): string | null {
+  if (!isRecord(page)) {
+    return null;
+  }
+
+  const next = readRefId(page['next']);
+  return next === '' ? null : next;
+}
+
+// --- object extraction -----------------------------------------------------
+
+function readObjectNumber(record: Json): string {
+  for (const entry of asList(record['identified_by'])) {
+    if (!isRecord(entry) || readText(entry, 'type') !== 'Identifier') {
+      continue;
+    }
+
+    const classes = asList(entry['classified_as']).map(readRefId);
+
+    if (!classes.includes(AAT_OBJECT_NUMBER)) {
+      continue;
+    }
+
+    const content = readText(entry, 'content');
+
+    if (content !== '') {
+      return content;
+    }
+  }
+
+  return '';
+}
+
+/** Prefers the title-typed name, then any name the record carries. */
+function readTitle(record: Json): string {
+  let fallback = '';
+
+  for (const entry of asList(record['identified_by'])) {
+    if (!isRecord(entry) || readText(entry, 'type') !== 'Name') {
+      continue;
+    }
+
+    const content = readText(entry, 'content');
+
+    if (content === '') {
+      continue;
+    }
+
+    const classes = asList(entry['classified_as']).map(readRefId);
+
+    if (classes.includes(AAT_TITLE)) {
+      return content;
+    }
+
+    if (fallback === '') {
+      fallback = content;
+    }
+  }
+
+  return fallback;
+}
+
+function readCategory(record: Json): string {
+  for (const entry of asList(record['classified_as'])) {
+    if (!isRecord(entry)) {
+      continue;
+    }
+
+    const label = readLanguageTagged(entry['notation'], ['en']);
+
+    if (label !== '') {
+      return label;
+    }
+  }
+
+  return 'Unclassified';
+}
+
+/**
+ * The place the object was made at, which is the location a topographical
+ * work depicts often enough to be the game's answer.
+ */
+function readPlace(record: Json): PlaceRef | null {
+  const produced = record['produced_by'];
+
+  if (!isRecord(produced)) {
+    return null;
+  }
+
+  for (const part of asList(produced['part'])) {
+    if (!isRecord(part)) {
+      continue;
+    }
+
+    for (const place of asList(part['took_place_at'])) {
+      if (!isRecord(place)) {
+        continue;
+      }
+
+      const name = readLanguageTagged(place['notation'], ['en', 'nl']);
+      const wikidataId =
+        asList(place['equivalent'])
+          .map(readRefId)
+          .map((id) => /wikidata\.org\/entity\/(Q\d+)$/.exec(id)?.[1] ?? '')
+          .find((id) => id !== '') ?? '';
+
+      return { name, wikidataId };
+    }
+  }
+
+  return null;
+}
+
+function readDublinCore(raw: unknown): DublinCore | null {
+  if (!isRecord(raw)) {
+    return null;
+  }
+
+  const rights = readRefId(raw['rights']);
+  const licence: LicenceCode | null = PD_MARK.test(rights)
+    ? 'PD'
+    : CC0_DEDICATION.test(rights)
+      ? 'CC0-1.0'
+      : null;
+
+  const imageUrl =
+    asList(raw['relation'])
+      .map(readRefId)
+      .find((id) => id !== '') ?? '';
+
+  const creatorRaw = raw['creator'];
+  const creator =
+    typeof creatorRaw === 'string'
+      ? normalize(creatorRaw)
+      : isRecord(creatorRaw)
+        ? readText(creatorRaw, 'title')
+        : '';
+
+  return {
+    objectNumber: readText(raw, 'identifier'),
+    title: readText(raw, 'title'),
+    creator,
+    date: readText(raw, 'date'),
+    imageUrl,
+    licence,
+  };
+}
+
+// --- coordinates via Wikidata ----------------------------------------------
+
+function readCoordinate(entity: unknown): Coordinate | null {
+  if (!isRecord(entity)) {
+    return null;
+  }
+
+  const claims = entity['claims'];
+
+  if (!isRecord(claims)) {
+    return null;
+  }
+
+  const statements = asList(claims['P625']).filter(isRecord);
+  const statement =
+    statements.find((entry) => entry['rank'] === 'preferred') ??
+    statements[0];
+
+  if (statement === undefined) {
+    return null;
+  }
+
+  const snak = statement['mainsnak'];
+
+  if (!isRecord(snak)) {
+    return null;
+  }
+
+  const datavalue = snak['datavalue'];
+
+  if (!isRecord(datavalue)) {
+    return null;
+  }
+
+  const value = datavalue['value'];
+
+  if (!isRecord(value)) {
+    return null;
+  }
+
+  const globe = typeof value['globe'] === 'string' ? value['globe'] : '';
+
+  // A coordinate off Earth cannot be drawn on the player's map.
+  if (globe !== '' && globe !== EARTH_GLOBE) {
+    return null;
+  }
+
+  const lat = readNumber(value, 'latitude');
+  const lon = readNumber(value, 'longitude');
+
+  if (lat === null || lon === null) {
+    return null;
+  }
+
+  const precision = readNumber(value, 'precision') ?? 0.01;
+  const labels = entity['labels'];
+  const label = isRecord(labels)
+    ? readLanguageTagged(asList(labels['en'])[0], ['en'])
+    : '';
+
+  return { lat, lon, precision, label };
+}
+
+/** Fills the cache for every id it has not resolved yet, 50 at a time. */
+async function resolveCoordinates(
+  ids: readonly string[],
+  cache: Map<string, Coordinate | null>,
+): Promise<void> {
+  const missing = [...new Set(ids)].filter((id) => !cache.has(id));
+
+  for (let index = 0; index < missing.length; index += WIKIDATA_BATCH) {
+    const batch = missing.slice(index, index + WIKIDATA_BATCH);
+    const params = new URLSearchParams({
+      action: 'wbgetentities',
+      ids: batch.join('|'),
+      props: 'claims|labels',
+      languages: 'en|nl',
+      format: 'json',
+    });
+
+    const body = await fetchJson(`${WIKIDATA_API}?${params.toString()}`);
+    const entities =
+      isRecord(body) && isRecord(body['entities']) ? body['entities'] : {};
+
+    for (const id of batch) {
+      // Cached as null: a place with no usable claim must not be retried.
+      cache.set(id, readCoordinate(entities[id]));
+    }
+  }
+}
+
+// --- mapping ---------------------------------------------------------------
+
+function ordinalSuffix(value: number): string {
+  const lastTwo = value % 100;
+
+  if (lastTwo >= 11 && lastTwo <= 13) {
+    return 'th';
+  }
+
+  switch (value % 10) {
+    case 1:
+      return 'st';
+    case 2:
+      return 'nd';
+    case 3:
+      return 'rd';
+    default:
+      return 'th';
+  }
+}
+
+function centuryLabel(year: number): string {
+  const magnitude = Math.abs(year);
+  const century = Math.floor((magnitude - 1) / 100) + 1;
+  const era = year < 0 ? ' BCE' : '';
+
+  return `${century}${ordinalSuffix(century)} century${era}`;
+}
+
+/**
+ * The museum's own date string as a year range.
+ *
+ * The API writes `1620`, `1863 - 1900` and `ca. 1650`; anything without a
+ * four-figure year (a bare `17th century`) is refused rather than guessed.
+ */
+function parseDateRange(
+  raw: string,
+): { readonly earliest: number; readonly latest: number } | null {
+  const matches = raw.match(/\d{3,4}/g);
+
+  if (matches === null) {
+    return null;
+  }
+
+  const years = matches
+    .map((value) => Number.parseInt(value, 10))
+    .filter((year) => Number.isInteger(year) && year >= MIN_YEAR && year <= MAX_YEAR);
+
+  if (years.length === 0) {
+    return null;
+  }
+
+  return { earliest: Math.min(...years), latest: Math.max(...years) };
+}
+
+/**
+ * Asks IIIF for a bounded plate.
+ *
+ * `/full/max/` returns the archival scan; 1600 px is what the image pipeline
+ * downscales to anyway, so the download should not start at full size.
+ */
+function imageForPipeline(url: string): string {
+  return url.replace('/full/max/', '/full/1600,/');
+}
+
+function placePrecisionKm(precision: number): number {
+  const radius = Math.round(precision * KM_PER_DEGREE);
+
+  return Math.min(Math.max(radius, MIN_PRECISION_KM), MAX_PRECISION_KM);
+}
+
+function mapChallenge(
+  candidate: Candidate,
+  coordinate: Coordinate,
+): MapOutcome {
+  const skip = (reason: string): MapOutcome => ({
+    ok: false,
+    reason,
+    errors: [],
+  });
+
+  const pid = candidate.objectUrl.split('/').pop() ?? '';
+
+  if (pid === '') {
+    return skip('no_object_id');
+  }
+
+  const dates = parseDateRange(candidate.dc.date);
+
+  if (dates === null) {
+    return skip('no_date');
+  }
+
+  const title = candidate.dc.title || readTitle(candidate.record);
+
+  if (title === '') {
+    return skip('no_title');
+  }
+
+  const placeDisplay = candidate.place.name || coordinate.label;
+
+  if (placeDisplay === '') {
+    return skip('no_place');
+  }
+
+  const licence = candidate.dc.licence;
+
+  if (licence === null) {
+    return skip('not_public_domain');
+  }
+
+  const objectNumber = candidate.dc.objectNumber || readObjectNumber(candidate.record);
+  const collectionUrl =
+    objectNumber === ''
+      ? candidate.objectUrl
+      : `https://www.rijksmuseum.nl/en/collection/${encodeURIComponent(objectNumber)}`;
+
+  const creator = candidate.dc.creator || 'Unidentified maker';
+  const category = readCategory(candidate.record);
+  const dateReasoning = `Dated by the Rijksmuseum ("${candidate.dc.date}").`;
+
+  // Placeholder copy for Phase 8 to curate: the validator needs both fields
+  // non-empty, and inventing a reading of the image would be a lie.
+  const explanation = 'Held in the Rijksmuseum collection, Amsterdam.';
+  const description =
+    category === 'Unclassified'
+      ? 'An object from the Rijksmuseum collection.'
+      : `A ${category} from the Rijksmuseum collection.`;
+
+  const licenceText = licence === 'PD' ? 'Public domain.' : 'CC0 1.0.';
+
+  const media: ChallengeMedia = {
+    url: imageForPipeline(candidate.dc.imageUrl),
+    sourceUrl: collectionUrl,
+    licenceCode: licence,
+    creator,
+    displayCredit: [
+      `${title}.`,
+      `${creator}${candidate.dc.date === '' ? '' : `, ${candidate.dc.date}`}.`,
+      'Rijksmuseum, Amsterdam.',
+      licenceText,
+    ].join(' '),
+  };
+
+  const sources: readonly ChallengeSource[] = [
+    { label: 'Rijksmuseum collection record', url: collectionUrl },
+    {
+      label: `Wikidata ${candidate.place.wikidataId}`,
+      url: `https://www.wikidata.org/wiki/${candidate.place.wikidataId}`,
+    },
+  ];
+
+  const challenge: Challenge = {
+    id: `rijks-${pid}`,
+    title,
+    description,
+    year: dates.earliest,
+    yearEarliest: dates.earliest,
+    yearLatest: dates.latest,
+    toleranceYears: DEFAULT_TOLERANCE_YEARS,
+    lat: coordinate.lat,
+    lon: coordinate.lon,
+    placeDisplay,
+    placePrecisionKm: placePrecisionKm(coordinate.precision),
+    explanation,
+    dateReasoning,
+    difficulty: DEFAULT_DIFFICULTY,
+    category,
+    eraBucket: centuryLabel(dates.earliest),
+    media: [media],
+    sources,
+  };
+
+  const validation = validateChallenge(challenge);
+
+  if (!validation.valid) {
+    return { ok: false, reason: 'invalid', errors: validation.errors };
+  }
+
+  return { ok: true, challenge };
+}
+
+// --- CLI -------------------------------------------------------------------
+
+function parseCount(raw: string, fallback: number, label: string): number {
+  if (raw.trim() === '') {
+    return fallback;
+  }
+
+  const parsed = Number.parseInt(raw, 10);
+
+  if (!Number.isInteger(parsed) || parsed <= 0) {
+    throw new Error(`${label} must be a positive integer, got "${raw}"`);
+  }
+
+  return parsed;
+}
+
+function parseArgs(argv: readonly string[]): CliOptions {
+  let target = DEFAULT_TARGET;
+  let maxScan = DEFAULT_MAX_SCAN;
+  let type = '';
+  let outPath = resolve(SCRIPT_DIR, 'data/rijks-challenges.json');
+
+  for (let index = 0; index < argv.length; index += 1) {
+    const argument = argv[index] ?? '';
+    const separator = argument.indexOf('=');
+    const flag = separator === -1 ? argument : argument.slice(0, separator);
+    const inline = separator === -1 ? undefined : argument.slice(separator + 1);
+
+    const takeValue = (): string => {
+      if (inline !== undefined) {
+        return inline;
+      }
+
+      index += 1;
+      return argv[index] ?? '';
+    };
+
+    switch (flag) {
+      case '--target':
+        target = parseCount(takeValue(), DEFAULT_TARGET, '--target');
+        break;
+
+      case '--max-scan':
+        maxScan = parseCount(takeValue(), DEFAULT_MAX_SCAN, '--max-scan');
+        break;
+
+      case '--type':
+        type = takeValue().trim();
+        break;
+
+      case '--out':
+        outPath = resolve(process.cwd(), takeValue());
+        break;
+
+      default:
+        throw new Error(`unknown option "${argument}" (pass --help)`);
+    }
+  }
+
+  return { target, maxScan, type, outPath };
+}
+
+// --- run -------------------------------------------------------------------
+
+async function writeCorpus(
+  path: string,
+  challenges: readonly Challenge[],
+): Promise<void> {
+  await mkdir(dirname(path), { recursive: true });
+
+  // No timestamp: a re-run over the same records must produce the same file,
+  // so a diff only ever shows a real content change.
+  const payload = {
+    source: 'rijksmuseum-data-services',
+    generator: 'scripts/import-rijks.ts',
+    coordinateSource: 'Wikidata P625 via each place entity',
+    challenges,
+  };
+
+  await writeFile(path, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+}
+
+function printReport(
+  challenges: readonly Challenge[],
+  skipped: Readonly<Record<string, number>>,
+  options: CliOptions,
+): void {
+  console.log('\n--- report ---');
+  console.log(`  requests:  ${requestCount}`);
+  console.log(`  imported:  ${challenges.length} / target ${options.target}`);
+
+  for (const [reason, count] of Object.entries(skipped).sort(
+    (left, right) => right[1] - left[1],
+  )) {
+    console.log(`  skipped ${reason}: ${count}`);
+  }
+
+  console.log(`  corpus:    ${options.outPath}`);
+
+  if (challenges.length < options.target) {
+    console.log(
+      `\n  NOTE: stopped below target. Only objects whose place links a Wikidata` +
+        `\n  entity can be placed on the map, so raise --max-scan or add a type filter.`,
+    );
+  }
+}
+
+async function main(): Promise<void> {
+  const argv = process.argv.slice(2);
+
+  if (argv.includes('--help') || argv.includes('-h')) {
+    console.log(USAGE);
+    return;
+  }
+
+  const options = parseArgs(argv);
+
+  console.log('Rijksmuseum importer');
+  console.log(`  target:   ${options.target}`);
+  console.log(`  max scan: ${options.maxScan}`);
+  console.log(`  type:     ${options.type === '' ? '(any)' : options.type}`);
+
+  const skipped: Record<string, number> = {};
+  const challenges: Challenge[] = [];
+  const cache = new Map<string, Coordinate | null>();
+  const seen = new Set<string>();
+
+  let scanned = 0;
+  let pageUrl: string | null = searchUrl(options.type);
+  let page = 0;
+
+  while (
+    pageUrl !== null &&
+    challenges.length < options.target &&
+    scanned < options.maxScan
+  ) {
+    page += 1;
+
+    const body = await fetchJson(pageUrl);
+    const ids = readOrderedItemIds(body);
+
+    if (ids.length === 0) {
+      console.log(`\n[page ${page}] no identifiers returned; stopping`);
+      break;
+    }
+
+    console.log(`\n[page ${page}] ${ids.length} identifiers`);
+    const candidates: Candidate[] = [];
+
+    for (const objectUrl of ids) {
+      if (challenges.length >= options.target || scanned >= options.maxScan) {
+        break;
+      }
+
+      if (seen.has(objectUrl)) {
+        continue;
+      }
+
+      seen.add(objectUrl);
+      scanned += 1;
+
+      // Dublin Core first: it is ~1 KB against the full record's ~25 KB, and it
+      // settles the licence and the image before the expensive request.
+      const dc = readDublinCore(await fetchJson(`${objectUrl}?_profile=dc`));
+
+      if (dc === null) {
+        tally(skipped, 'unavailable');
+        continue;
+      }
+
+      if (dc.licence === null) {
+        tally(skipped, 'not_public_domain');
+        continue;
+      }
+
+      if (dc.imageUrl === '') {
+        tally(skipped, 'no_image');
+        continue;
+      }
+
+      const record = await fetchJson(objectUrl);
+
+      if (!isRecord(record)) {
+        tally(skipped, 'unavailable');
+        continue;
+      }
+
+      const place = readPlace(record);
+
+      if (place === null || place.wikidataId === '') {
+        tally(skipped, 'no_coordinates');
+        continue;
+      }
+
+      candidates.push({ objectUrl, record, dc, place });
+    }
+
+    await resolveCoordinates(
+      candidates.map((candidate) => candidate.place.wikidataId),
+      cache,
+    );
+
+    for (const candidate of candidates) {
+      if (challenges.length >= options.target) {
+        break;
+      }
+
+      const coordinate = cache.get(candidate.place.wikidataId) ?? null;
+
+      if (coordinate === null) {
+        tally(skipped, 'no_coordinates');
+        continue;
+      }
+
+      // The category reader needs the DC document for its fallback label.
+      const outcome = mapChallenge(candidate, coordinate);
+
+      if (!outcome.ok) {
+        tally(skipped, outcome.reason);
+        console.log(`  SKIP ${candidate.objectUrl} (${outcome.reason})`);
+
+        for (const error of outcome.errors) {
+          console.log(`       ${error}`);
+        }
+
+        continue;
+      }
+
+      challenges.push(outcome.challenge);
+      console.log(
+        `  ADD  ${outcome.challenge.id}  ${outcome.challenge.title}  [${outcome.challenge.eraBucket}]  ${outcome.challenge.placeDisplay}`,
+      );
+    }
+
+    pageUrl = readNextPageUrl(body);
+  }
+
+  challenges.sort((left, right) => left.id.localeCompare(right.id));
+
+  await writeCorpus(options.outPath, challenges);
+  printReport(challenges, skipped, options);
+}
+
+main().catch((error: unknown) => {
+  console.error(`\nimport failed: ${describe(error)}`);
+  process.exitCode = 1;
+});
