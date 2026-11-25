@@ -22,7 +22,7 @@
       "eraBucket": "17th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/owHmZ/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-20010000.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2550",
           "licenceCode": "PD",
           "creator": "Adriaen Matham",
@@ -59,7 +59,7 @@
       "eraBucket": "19th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/NVgFC/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100000.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-4280",
           "licenceCode": "PD",
           "creator": "Unidentified maker",
@@ -96,7 +96,7 @@
       "eraBucket": "19th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/PPxWZ/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100001.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1956",
           "licenceCode": "PD",
           "creator": "Wolfgang Lauer",
@@ -133,7 +133,7 @@
       "eraBucket": "19th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/HFQqR/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100005.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1959",
           "licenceCode": "PD",
           "creator": "Salomon de Vries",
@@ -170,7 +170,7 @@
       "eraBucket": "19th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/xswee/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100006.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1960",
           "licenceCode": "PD",
           "creator": "Wolfgang Lauer",
@@ -207,7 +207,7 @@
       "eraBucket": "18th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/rARok/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100007.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1961",
           "licenceCode": "PD",
           "creator": "Unidentified maker",
@@ -244,7 +244,7 @@
       "eraBucket": "17th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/uXJlQ/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-20010001.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2551",
           "licenceCode": "PD",
           "creator": "Adriaen Matham",
@@ -281,7 +281,7 @@
       "eraBucket": "18th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/MlrCi/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100011.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1964",
           "licenceCode": "PD",
           "creator": "Theodorus Victor van Berckel",
@@ -318,7 +318,7 @@
       "eraBucket": "17th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/DYgkP/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100013.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1966",
           "licenceCode": "PD",
           "creator": "Unidentified maker",
@@ -355,7 +355,7 @@
       "eraBucket": "19th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/zxvEg/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100016.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1969",
           "licenceCode": "PD",
           "creator": "Christofle",
@@ -392,7 +392,7 @@
       "eraBucket": "17th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/IFjeF/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-20010002.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2552",
           "licenceCode": "PD",
           "creator": "Adriaen Matham",
@@ -429,7 +429,7 @@
       "eraBucket": "19th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/TTTrn/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100020.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1972",
           "licenceCode": "PD",
           "creator": "John Ottley",
@@ -466,7 +466,7 @@
       "eraBucket": "19th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/gsUfQ/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100028.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1974",
           "licenceCode": "PD",
           "creator": "Unidentified maker",
@@ -503,7 +503,7 @@
       "eraBucket": "17th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/DFbXB/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-20010003.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2553",
           "licenceCode": "PD",
           "creator": "Adriaen Matham",
@@ -540,7 +540,7 @@
       "eraBucket": "18th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/dAmxy/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100033.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1978",
           "licenceCode": "PD",
           "creator": "Johan George Holtzhey",
@@ -577,7 +577,7 @@
       "eraBucket": "18th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/wtOnO/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100034.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1979",
           "licenceCode": "PD",
           "creator": "Joseph John Powell",
@@ -614,7 +614,7 @@
       "eraBucket": "17th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/GAQvQ/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-20010004.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2554",
           "licenceCode": "PD",
           "creator": "Adriaen Matham",
@@ -651,7 +651,7 @@
       "eraBucket": "18th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/kiBVW/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100043.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1985",
           "licenceCode": "PD",
           "creator": "Simcox, George & Timmins",
@@ -688,7 +688,7 @@
       "eraBucket": "17th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/NXclZ/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-20010005.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2555",
           "licenceCode": "PD",
           "creator": "Adriaen Matham",
@@ -725,7 +725,7 @@
       "eraBucket": "17th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/sbiLI/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-20010006.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2556",
           "licenceCode": "PD",
           "creator": "Adriaen Matham",
@@ -762,7 +762,7 @@
       "eraBucket": "19th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/jIYZd/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100065.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-4094B",
           "licenceCode": "PD",
           "creator": "Unidentified maker",
@@ -799,7 +799,7 @@
       "eraBucket": "19th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/nkMEe/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100066.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-4094C",
           "licenceCode": "PD",
           "creator": "Unidentified maker",
@@ -836,7 +836,7 @@
       "eraBucket": "17th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/iudiN/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-20010007.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2557",
           "licenceCode": "PD",
           "creator": "Adriaen Matham",
@@ -873,7 +873,7 @@
       "eraBucket": "19th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/sFGMW/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100072.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-4103A",
           "licenceCode": "PD",
           "creator": "Unidentified maker",
@@ -910,7 +910,7 @@
       "eraBucket": "20th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/HXafd/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100073.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5974",
           "licenceCode": "PD",
           "creator": "Unidentified maker",
@@ -947,7 +947,7 @@
       "eraBucket": "20th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/sCNtr/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100074.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5973",
           "licenceCode": "PD",
           "creator": "Unidentified maker",
@@ -984,7 +984,7 @@
       "eraBucket": "19th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/ITPYe/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100075.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-4103B",
           "licenceCode": "PD",
           "creator": "Unidentified maker",
@@ -1021,7 +1021,7 @@
       "eraBucket": "20th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/iEQrp/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100076.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5975",
           "licenceCode": "PD",
           "creator": "Unidentified maker",
@@ -1058,7 +1058,7 @@
       "eraBucket": "17th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/BUXWc/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-20010008.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2558",
           "licenceCode": "PD",
           "creator": "Adriaen Matham",
@@ -1095,7 +1095,7 @@
       "eraBucket": "19th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/hjmvH/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100085.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-4711",
           "licenceCode": "PD",
           "creator": "Bataafse Republiek",
@@ -1132,7 +1132,7 @@
       "eraBucket": "18th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/nVfXl/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100088.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2179A",
           "licenceCode": "PD",
           "creator": "Bataafse Republiek",
@@ -1169,7 +1169,7 @@
       "eraBucket": "19th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/yzUTT/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100089.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2179B",
           "licenceCode": "PD",
           "creator": "Bataafse Republiek",
@@ -1206,7 +1206,7 @@
       "eraBucket": "17th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/LqMDX/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-20010009.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2559",
           "licenceCode": "PD",
           "creator": "Adriaen Matham",
@@ -1243,7 +1243,7 @@
       "eraBucket": "18th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/DeIgV/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100090.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2176A",
           "licenceCode": "PD",
           "creator": "Bataafse Republiek",
@@ -1280,7 +1280,7 @@
       "eraBucket": "18th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/PJghU/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100092.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2176C",
           "licenceCode": "PD",
           "creator": "Bataafse Republiek",
@@ -1317,7 +1317,7 @@
       "eraBucket": "18th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/dfLWa/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100093.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2178",
           "licenceCode": "PD",
           "creator": "Bataafse Republiek",
@@ -1354,7 +1354,7 @@
       "eraBucket": "18th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/BUEuA/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100094.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2178A",
           "licenceCode": "PD",
           "creator": "Bataafse Republiek",
@@ -1391,7 +1391,7 @@
       "eraBucket": "18th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/KwJBk/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100095.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2178B",
           "licenceCode": "PD",
           "creator": "Bataafse Republiek",
@@ -1428,7 +1428,7 @@
       "eraBucket": "18th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/caUrP/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100096.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2178C",
           "licenceCode": "PD",
           "creator": "Bataafse Republiek",
@@ -1465,7 +1465,7 @@
       "eraBucket": "17th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/OFmvl/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-20010010.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2560",
           "licenceCode": "PD",
           "creator": "Adriaen Matham",
@@ -1502,7 +1502,7 @@
       "eraBucket": "17th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/wVxmx/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-20010011.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2561",
           "licenceCode": "PD",
           "creator": "Adriaen Matham",
@@ -1539,7 +1539,7 @@
       "eraBucket": "16th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/KQlLx/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100119.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-3462A",
           "licenceCode": "PD",
           "creator": "Unidentified maker",
@@ -1576,7 +1576,7 @@
       "eraBucket": "17th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/Gwxvw/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-20010012.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2562",
           "licenceCode": "PD",
           "creator": "Adriaen Matham",
@@ -1613,7 +1613,7 @@
       "eraBucket": "19th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/BoiDS/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100123.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5049",
           "licenceCode": "PD",
           "creator": "Unidentified maker",
@@ -1650,7 +1650,7 @@
       "eraBucket": "19th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/tpaRN/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100124.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5044",
           "licenceCode": "PD",
           "creator": "Unidentified maker",
@@ -1687,7 +1687,7 @@
       "eraBucket": "19th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/NjGtf/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100125.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5050",
           "licenceCode": "PD",
           "creator": "Unidentified maker",
@@ -1724,7 +1724,7 @@
       "eraBucket": "19th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/QsUhe/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100126.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5050A",
           "licenceCode": "PD",
           "creator": "Unidentified maker",
@@ -1761,7 +1761,7 @@
       "eraBucket": "19th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/PvTAM/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100127.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5051",
           "licenceCode": "PD",
           "creator": "Unidentified maker",
@@ -1798,7 +1798,7 @@
       "eraBucket": "19th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/AtiHf/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-200100128.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5051A",
           "licenceCode": "PD",
           "creator": "Unidentified maker",
@@ -1835,7 +1835,7 @@
       "eraBucket": "17th century",
       "media": [
         {
-          "url": "https://iiif.micr.io/iCTjZ/full/1600,/0/default.jpg",
+          "url": "/api/media/rijks-20010013.webp",
           "sourceUrl": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2563",
           "licenceCode": "PD",
           "creator": "Adriaen Matham",
