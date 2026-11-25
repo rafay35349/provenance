@@ -13,11 +13,13 @@ import { parseServerMessage } from '../lib/server-message';
 
 export type ConnectionStatus = 'connecting' | 'open' | 'closed';
 
-/** The live deadline for the round in progress. Owned by ROUND_STARTED. */
+/** The live round in progress. Owned by ROUND_STARTED. */
 export interface ActiveRound {
   readonly roundIndex: number;
   readonly challengeId: string;
   readonly endsAt: number;
+  /** The plate to study; `null` when the authority had no media for the round. */
+  readonly mediaUrl: string | null;
 }
 
 /** The dossier for the round just closed. Owned by ROUND_REVEALED. */
@@ -106,6 +108,7 @@ export function useGameSocket(roomId: string = ROOM_ID): GameSocket {
             roundIndex: message.roundIndex,
             challengeId: message.challengeId,
             endsAt: message.endsAt,
+            mediaUrl: message.mediaUrl,
           });
           setReveal(null);
           break;

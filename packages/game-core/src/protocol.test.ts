@@ -39,6 +39,7 @@ describe('wire protocol', () => {
           readonly roundIndex: number;
           readonly challengeId: string;
           readonly endsAt: number;
+          readonly mediaUrl: string | null;
         }
       | { readonly type: 'PLAYER_LOCKED'; readonly playerId: PlayerId }
       | {
@@ -120,6 +121,7 @@ describe('wire protocol', () => {
       readonly roundIndex: number;
       readonly challengeId: string;
       readonly endsAt: number;
+      readonly mediaUrl: string | null;
     }>();
   });
 
@@ -177,6 +179,7 @@ describe('wire protocol', () => {
       roundIndex: 0,
       challengeId: 'met-nyc-1905-fifth-avenue',
       endsAt: 1_764_000_000_000,
+      mediaUrl: '/api/media/met-nyc-1905-fifth-avenue.webp',
     } as const satisfies ServerMessage;
 
     const revealed = {

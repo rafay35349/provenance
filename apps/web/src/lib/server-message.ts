@@ -152,6 +152,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
       const roundIndex = parsed['roundIndex'];
       const challengeId = parsed['challengeId'];
       const endsAt = parsed['endsAt'];
+      const mediaUrl = parsed['mediaUrl'];
 
       if (
         !isFiniteNumber(roundIndex) ||
@@ -162,7 +163,15 @@ export function parseServerMessage(raw: string): ServerMessage | null {
         return null;
       }
 
-      return { type: 'ROUND_STARTED', roundIndex, challengeId, endsAt };
+      // A missing or malformed plate degrades to the stand-in rather than
+      // dropping the frame: the deadline in it is what keeps the round playable.
+      return {
+        type: 'ROUND_STARTED',
+        roundIndex,
+        challengeId,
+        endsAt,
+        mediaUrl: isNonEmptyString(mediaUrl) ? mediaUrl : null,
+      };
     }
 
     case 'PLAYER_LOCKED': {

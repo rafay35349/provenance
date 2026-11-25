@@ -1,15 +1,16 @@
 import type { ClientMessage, RoomState } from '@heg/game-core';
 import { useState } from 'react';
 
+import type { ActiveRound } from '../hooks/useGameSocket';
 import { GameMap, type GuessPoint } from './GameMap';
 
 /**
- * The plate shown while the round is live.
+ * The stand-in plate.
  *
- * Served by this project's own Worker (`/api/media/:filename` -> R2), never by
- * the archive, so the client does not hotlink a third party. The round's own
- * image arrives with the reveal evidence; the live frame stays on this stand-in
- * until round media ships with ROUND_STARTED.
+ * Only reached when ROUND_STARTED carried no media: the round's own image
+ * normally arrives with that message, before the lock, which is what makes the
+ * guess possible. Either way it is served by this project's own Worker
+ * (`/api/media/:filename` -> R2), never hotlinked from the archive.
  */
 const PLACEHOLDER_IMAGE = '/api/media/fallback-commons-1905.webp';
 
@@ -29,6 +30,7 @@ const BUTTON_CLASS =
 interface RoundViewProps {
   readonly state: RoomState;
   readonly sessionId: string;
+  readonly round: ActiveRound | null;
   readonly onSend: (message: ClientMessage) => boolean;
 }
 
@@ -40,13 +42,20 @@ interface RoundViewProps {
  * from a local flag: the projection sends a player their own guess back during
  * an active round, so a reload lands on the same answer.
  */
-export function RoundView({ state, sessionId, onSend }: RoundViewProps) {
+export function RoundView({
+  state,
+  sessionId,
+  round,
+  onSend,
+}: RoundViewProps) {
   const [point, setPoint] = useState<GuessPoint | null>(null);
   const [yearText, setYearText] = useState('');
   const [sendFailed, setSendFailed] = useState(false);
 
   const ownGuess = state.guesses[sessionId];
   const locked = ownGuess !== undefined;
+  const plateUrl = round?.mediaUrl ?? PLACEHOLDER_IMAGE;
+  const plateNumber = String(state.currentRoundIndex + 1).padStart(3, '0');
 
   const year = Number.parseInt(yearText, 10);
   const yearValid =
@@ -84,16 +93,16 @@ export function RoundView({ state, sessionId, onSend }: RoundViewProps) {
             Round {String(state.currentRoundIndex + 1).padStart(2, '0')}
           </p>
           <p className="font-archive-mono text-[0.5625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
-            Plate 001
+            Plate {plateNumber}
           </p>
         </header>
 
         <figure className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-2">
           <div className="relative min-h-0 overflow-hidden border border-archive-rule bg-archive-paper-deep/40 p-2">
             <img
-              src={PLACEHOLDER_IMAGE}
+              src={plateUrl}
               alt="The plate for this round"
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
             />
           </div>
 

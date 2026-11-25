@@ -99,6 +99,14 @@ export type ServerMessage =
       readonly challengeId: ChallengeId;
       /** Epoch ms on the server clock at which the round closes. */
       readonly endsAt: number;
+      /**
+       * The plate to study while the round is live.
+       *
+       * Media only: the answer (`lat`, `lon`, `year`) and the dossier's prose
+       * still wait for ROUND_REVEALED, and the credit line is withheld because
+       * it names the work and the place with it.
+       */
+      readonly mediaUrl: string | null;
     }
   | {
       /** One player committed an answer; drives the "3/5 locked" indicator. */

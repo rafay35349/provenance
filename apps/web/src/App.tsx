@@ -19,7 +19,7 @@ const STATUS_TEXT = {
 export default function App() {
   const [sessionId] = useState(getSessionId);
   const [displayName, setDisplayName] = useState('');
-  const { state, status, error, reveal, sendMessage } = useGameSocket();
+  const { state, status, error, round, reveal, sendMessage } = useGameSocket();
 
   const name = displayName.trim();
   const seated = state !== null && state.players[sessionId] !== undefined;
@@ -32,6 +32,7 @@ export default function App() {
             <RoundView
               state={state}
               sessionId={sessionId}
+              round={round}
               onSend={sendMessage}
             />
           ) : state.phase === 'REVEAL' ? (

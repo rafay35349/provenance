@@ -68,6 +68,16 @@ const MAX_MESSAGE_BYTES = 4_096;
  * `mediaUrl` is whatever the row carries: the pipeline rewrites it to the
  * same-origin `/api/media/...` key, so the client never hotlinks an archive.
  */
+/**
+ * The plate a live round shows.
+ *
+ * Only the image: the credit line names the work (and often the place), and
+ * `title`, `lat`, `lon` and `year` are the answer.
+ */
+function plateUrlFor(challenge: Challenge): string | null {
+  return challenge.media[0]?.url ?? null;
+}
+
 function evidenceFor(challenge: Challenge): RevealEvidence {
   const media = challenge.media[0];
 
@@ -270,6 +280,25 @@ export class RoomDurableObject extends DurableObject<Env> {
     ws.serializeAttachment({ playerId } satisfies SocketAttachment);
 
     this.send(ws, { type: 'ROOM_SNAPSHOT', state: this.projectFor(playerId) });
+
+    // A socket that joins mid-round missed ROUND_STARTED, and that message owns
+    // the deadline and the plate. Without the re-send a reload lands on a
+    // round with no image and no clock.
+    if (this.state.phase === 'ROUND_ACTIVE') {
+      const challenge = await this.currentChallenge();
+      const endsAt = await this.ctx.storage.getAlarm();
+
+      if (challenge !== null && endsAt !== null) {
+        this.send(ws, {
+          type: 'ROUND_STARTED',
+          roundIndex: this.state.currentRoundIndex,
+          challengeId: challenge.id,
+          endsAt,
+          mediaUrl: plateUrlFor(challenge),
+        });
+      }
+    }
+
     this.broadcastState(playerId);
   }
 
@@ -503,6 +532,7 @@ export class RoomDurableObject extends DurableObject<Env> {
       roundIndex,
       challengeId: challenge.id,
       endsAt,
+      mediaUrl: plateUrlFor(challenge),
     });
 
     return true;
