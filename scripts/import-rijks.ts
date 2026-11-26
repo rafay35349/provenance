@@ -240,6 +240,25 @@ function readRefId(value: unknown): string {
 }
 
 /**
+ * An ISO-639-shaped key, as in `{ "en": "Haarlem", "nl": "Haarlem" }`.
+ *
+ * The test is deliberately narrow: Wikidata's `{ language, value }` pairs and
+ * JSON-LD nodes are records too, and treating those as a language map would
+ * hand back `"language"` itself as the text.
+ */
+const LANGUAGE_KEY = /^[a-z]{2,3}(-[a-z0-9]{1,8})?$/i;
+
+function isLanguageMap(value: unknown): value is Record<string, string> {
+  return (
+    isRecord(value) &&
+    Object.keys(value).length > 0 &&
+    Object.entries(value).every(
+      ([key, raw]) => LANGUAGE_KEY.test(key) && typeof raw === 'string',
+    )
+  );
+}
+
+/**
  * The language a Linked Art `language` reference names, as `en`/`nl`/…
  *
  * Records carry it either as an AAT pointer (`language: [{ id: …/300388256 }]`)
@@ -283,7 +302,7 @@ function readLanguageTagged(
     if (text !== '') {
       candidates.push({ language: '', text });
     }
-  } else if (isRecord(value) && !('@value' in value)) {
+  } else if (isLanguageMap(value)) {
     for (const [language, raw] of Object.entries(value)) {
       const text = typeof raw === 'string' ? normalize(raw) : '';
 
@@ -591,9 +610,13 @@ function readCoordinate(entity: unknown): Coordinate | null {
 
   const precision = readNumber(value, 'precision') ?? 0.01;
   const labels = entity['labels'];
-  const label = isRecord(labels)
-    ? readLanguageTagged(asList(labels['en'])[0], ['en'])
-    : '';
+  // Wikidata labels are `{ "en": { language: "en", value: "Cairo" } }`, not the
+  // JSON-LD `@value` shape, so the English one is read field by field.
+  const englishLabel = isRecord(labels) ? labels['en'] : undefined;
+  const label =
+    isRecord(englishLabel) && typeof englishLabel['value'] === 'string'
+      ? normalize(englishLabel['value'])
+      : '';
 
   return { lat, lon, precision, label };
 }
@@ -727,7 +750,10 @@ function mapChallenge(
     return skip('no_title');
   }
 
-  const placeDisplay = candidate.place.name || coordinate.label;
+  // The museum's own place notation is often Dutch-only ("Caïro (stad)",
+  // "Neurenberg"); Wikidata's English label for the same entity is the better
+  // display name, and the notation is the fallback when Wikidata has none.
+  const placeDisplay = coordinate.label || candidate.place.name;
 
   if (placeDisplay === '') {
     return skip('no_place');
