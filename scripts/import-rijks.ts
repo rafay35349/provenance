@@ -22,6 +22,11 @@
  *    creator, date, description, rights, IIIF image — which is far cheaper to
  *    parse than the full ~25 KB Linked Art record, and it also names the
  *    licence we must filter on.
+ * 4. The museum publishes no English titles for these objects: every
+ *    `identified_by` Name is tagged Dutch (Getty AAT 300388256), and the DC
+ *    `title` is a bare string with no language at all. So titles prefer an
+ *    English name whenever a record carries one, and otherwise fall back to
+ *    `data/rijks-titles-en.json`, a hand-made translation keyed by id.
  *
  * Usage:
  *   npm run import:rijks -- --target 50
@@ -34,7 +39,7 @@
  *   --out <path>     corpus file (default scripts/data/rijks-challenges.json)
  */
 
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -67,6 +72,26 @@ const EARTH_GLOBE = 'http://www.wikidata.org/entity/Q2';
 /** Getty AAT terms used to pick the right field out of `identified_by`. */
 const AAT_OBJECT_NUMBER = 'http://vocab.getty.edu/aat/300312355';
 const AAT_TITLE = 'http://vocab.getty.edu/aat/300417200';
+
+/**
+ * Getty AAT language codes, as a record's `language` references spell them.
+ *
+ * Linked Art tags a name by pointing at a language entity rather than writing a
+ * bare `nl`/`en`, so the code has to be resolved before any preference can be
+ * applied to it.
+ */
+const AAT_LANGUAGE: Readonly<Record<string, string>> = {
+  '300388277': 'en',
+  '300388256': 'nl',
+};
+
+/**
+ * Curated English titles, keyed by challenge id, next to the corpus.
+ *
+ * The only source of English titles this API can offer; an id missing from the
+ * file keeps the title the museum gave it.
+ */
+const OVERRIDE_FILE = 'data/rijks-titles-en.json';
 
 /** Rights statements that let us serve the plate. */
 const PD_MARK = /creativecommons\.org\/publicdomain\/mark\/1\.0/;
@@ -214,37 +239,82 @@ function readRefId(value: unknown): string {
   return typeof id === 'string' ? id : '';
 }
 
-/** Reads a `{"@language","@value"}` value, preferring the given languages. */
+/**
+ * The language a Linked Art `language` reference names, as `en`/`nl`/…
+ *
+ * Records carry it either as an AAT pointer (`language: [{ id: …/300388256 }]`)
+ * or inline (`@language: "nl"`). Anything unrecognised is reported as '' so a
+ * caller's preference simply never matches it.
+ */
+function readLanguageCode(entry: Json): string {
+  for (const reference of asList(entry['language'])) {
+    const tail = readRefId(reference).split('/').pop() ?? '';
+
+    if (AAT_LANGUAGE[tail] !== undefined) {
+      return AAT_LANGUAGE[tail];
+    }
+
+    if (tail === 'en' || tail === 'nl') {
+      return tail;
+    }
+  }
+
+  const inline = entry['@language'];
+  return typeof inline === 'string' ? inline.toLowerCase() : '';
+}
+
+/**
+ * Reads a language-tagged value, preferring the given languages in order.
+ *
+ * Three shapes occur: the JSON-LD array
+ * (`[{ "@language": "en", "@value": "print" }, …]`), a plain language-keyed
+ * object (`{ "en": "Haarlem", "nl": "Haarlem" }`), and a bare string. All of
+ * them fall back to the first value when no preferred language is present.
+ */
 function readLanguageTagged(
   value: unknown,
   preferred: readonly string[],
 ): string {
-  let fallback = '';
+  const candidates: { language: string; text: string }[] = [];
 
-  for (const entry of asList(value)) {
-    if (!isRecord(entry)) {
-      continue;
+  if (typeof value === 'string') {
+    const text = normalize(value);
+
+    if (text !== '') {
+      candidates.push({ language: '', text });
     }
+  } else if (isRecord(value) && !('@value' in value)) {
+    for (const [language, raw] of Object.entries(value)) {
+      const text = typeof raw === 'string' ? normalize(raw) : '';
 
-    const raw = entry['@value'];
-    const text = typeof raw === 'string' ? normalize(raw) : '';
-
-    if (text === '') {
-      continue;
+      if (text !== '') {
+        candidates.push({ language: language.toLowerCase(), text });
+      }
     }
+  } else {
+    for (const entry of asList(value)) {
+      if (!isRecord(entry)) {
+        continue;
+      }
 
-    const language = typeof entry['@language'] === 'string' ? entry['@language'] : '';
+      const raw = entry['@value'];
+      const text = typeof raw === 'string' ? normalize(raw) : '';
 
-    if (preferred.includes(language)) {
-      return text;
-    }
-
-    if (fallback === '') {
-      fallback = text;
+      if (text !== '') {
+        candidates.push({ language: readLanguageCode(entry), text });
+      }
     }
   }
 
-  return fallback;
+  for (const language of preferred) {
+    const match = candidates.find((candidate) => candidate.language === language);
+
+    if (match !== undefined) {
+      return match.text;
+    }
+  }
+
+  return candidates[0]?.text ?? '';
 }
 
 // --- HTTP ------------------------------------------------------------------
@@ -351,33 +421,32 @@ function readObjectNumber(record: Json): string {
   return '';
 }
 
-/** Prefers the title-typed name, then any name the record carries. */
+/**
+ * The object's name, preferring English, then a title-classified name.
+ *
+ * Order of preference: an English title-typed name, an English name, a
+ * title-typed name in any language, then the first name on the record. In
+ * practice these records only carry Dutch names, so the last two rules do the
+ * work here and the English rules exist for the records that do tag one.
+ */
 function readTitle(record: Json): string {
-  let fallback = '';
+  const names = asList(record['identified_by'])
+    .filter(isRecord)
+    .filter((entry) => readText(entry, 'type') === 'Name')
+    .map((entry) => ({
+      text: readText(entry, 'content'),
+      language: readLanguageCode(entry),
+      isTitle: asList(entry['classified_as']).map(readRefId).includes(AAT_TITLE),
+    }))
+    .filter((name) => name.text !== '');
 
-  for (const entry of asList(record['identified_by'])) {
-    if (!isRecord(entry) || readText(entry, 'type') !== 'Name') {
-      continue;
-    }
-
-    const content = readText(entry, 'content');
-
-    if (content === '') {
-      continue;
-    }
-
-    const classes = asList(entry['classified_as']).map(readRefId);
-
-    if (classes.includes(AAT_TITLE)) {
-      return content;
-    }
-
-    if (fallback === '') {
-      fallback = content;
-    }
-  }
-
-  return fallback;
+  return (
+    names.find((name) => name.language === 'en' && name.isTitle)?.text ??
+    names.find((name) => name.language === 'en')?.text ??
+    names.find((name) => name.isTitle)?.text ??
+    names[0]?.text ??
+    ''
+  );
 }
 
 function readCategory(record: Json): string {
@@ -650,7 +719,9 @@ function mapChallenge(
     return skip('no_date');
   }
 
-  const title = candidate.dc.title || readTitle(candidate.record);
+  // The record's language-tagged names outrank the DC title, which is a bare
+  // Dutch string with no language at all.
+  const title = readTitle(candidate.record) || candidate.dc.title;
 
   if (title === '') {
     return skip('no_title');
@@ -737,6 +808,63 @@ function mapChallenge(
   }
 
   return { ok: true, challenge };
+}
+
+// --- curated titles --------------------------------------------------------
+
+/**
+ * Swaps in an English title, including where it leads the credit line: the two
+ * are the same sentence, so they must not drift apart.
+ */
+function withEnglishTitle(challenge: Challenge, title: string): Challenge {
+  const [media, ...rest] = challenge.media;
+
+  if (media === undefined) {
+    return { ...challenge, title };
+  }
+
+  const prefix = `${challenge.title}.`;
+  const displayCredit = media.displayCredit.startsWith(prefix)
+    ? `${title}.${media.displayCredit.slice(prefix.length)}`
+    : media.displayCredit;
+
+  return {
+    ...challenge,
+    title,
+    media: [{ ...media, displayCredit }, ...rest],
+  };
+}
+
+/** Reads the curated title file; a missing file simply means no overrides. */
+async function loadTitleOverrides(
+  path: string,
+): Promise<ReadonlyMap<string, string>> {
+  const overrides = new Map<string, string>();
+
+  let raw: string;
+
+  try {
+    raw = await readFile(path, 'utf8');
+  } catch {
+    return overrides;
+  }
+
+  const parsed: unknown = JSON.parse(raw);
+  const titles = isRecord(parsed) ? parsed['titles'] : undefined;
+
+  if (!isRecord(titles)) {
+    return overrides;
+  }
+
+  for (const [id, value] of Object.entries(titles)) {
+    const text = typeof value === 'string' ? normalize(value) : '';
+
+    if (text !== '') {
+      overrides.set(id, text);
+    }
+  }
+
+  return overrides;
 }
 
 // --- CLI -------------------------------------------------------------------
@@ -865,6 +993,7 @@ async function main(): Promise<void> {
   const challenges: Challenge[] = [];
   const cache = new Map<string, Coordinate | null>();
   const seen = new Set<string>();
+  const overrides = await loadTitleOverrides(resolve(SCRIPT_DIR, OVERRIDE_FILE));
 
   let scanned = 0;
   let pageUrl: string | null = searchUrl(options.type);
@@ -967,9 +1096,15 @@ async function main(): Promise<void> {
         continue;
       }
 
-      challenges.push(outcome.challenge);
+      const englishTitle = overrides.get(outcome.challenge.id);
+      const challenge =
+        englishTitle === undefined
+          ? outcome.challenge
+          : withEnglishTitle(outcome.challenge, englishTitle);
+
+      challenges.push(challenge);
       console.log(
-        `  ADD  ${outcome.challenge.id}  ${outcome.challenge.title}  [${outcome.challenge.eraBucket}]  ${outcome.challenge.placeDisplay}`,
+        `  ADD  ${challenge.id}  ${challenge.title}  [${challenge.eraBucket}]  ${challenge.placeDisplay}`,
       );
     }
 
@@ -977,6 +1112,20 @@ async function main(): Promise<void> {
   }
 
   challenges.sort((left, right) => left.id.localeCompare(right.id));
+
+  if (overrides.size > 0) {
+    const imported = new Set(challenges.map((challenge) => challenge.id));
+    const applied = [...overrides.keys()].filter((id) => imported.has(id));
+    const unused = [...overrides.keys()].filter((id) => !imported.has(id));
+
+    console.log(
+      `\n  titles:    ${applied.length} English override(s) applied, ${unused.length} unused`,
+    );
+
+    for (const id of unused) {
+      console.log(`  UNUSED override ${id} (object not in this run)`);
+    }
+  }
 
   await writeCorpus(options.outPath, challenges);
   printReport(challenges, skipped, options);
