@@ -1,0 +1,4447 @@
+{
+  "source": "rijks-challenges.json",
+  "generator": "scripts/merge-challenges.ts",
+  "rule": "rarest place first, at most 6 challenge(s) per place name",
+  "challenges": [
+    {
+      "id": "rijks-20010000",
+      "title": "Portrait of Dirk I, Count of Holland",
+      "description": "A print from the Rijksmuseum collection.",
+      "year": 1620,
+      "yearEarliest": 1620,
+      "yearLatest": 1620,
+      "toleranceYears": 10,
+      "lat": 52.381388888888885,
+      "lon": 4.635555555555555,
+      "placeDisplay": "Haarlem",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1620\").",
+      "difficulty": 3,
+      "category": "print",
+      "eraBucket": "17th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-20010000.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2550",
+          "licenceCode": "PD",
+          "creator": "Adriaen Matham",
+          "displayCredit": "Portrait of Dirk I, Count of Holland. Adriaen Matham, 1620. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2550"
+        },
+        {
+          "label": "Wikidata Q9920",
+          "url": "https://www.wikidata.org/wiki/Q9920"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100000",
+      "title": "Peso or eight reales of the Republic of Mexico, 1863, struck at Real de Catorce, with five sinograms stamped on the obverse and six on the reverse in China",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1863,
+      "yearEarliest": 1863,
+      "yearLatest": 1900,
+      "toleranceYears": 10,
+      "lat": 23.69,
+      "lon": -100.88611111111112,
+      "placeDisplay": "Real de Catorce",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1863 - 1900\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100000.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-4280",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Peso or eight reales of the Republic of Mexico, 1863, struck at Real de Catorce, with five sinograms stamped on the obverse and six on the reverse in China. Unidentified maker, 1863 - 1900. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-4280"
+        },
+        {
+          "label": "Wikidata Q1027749",
+          "url": "https://www.wikidata.org/wiki/Q1027749"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100001",
+      "title": "Wilhelmina, Queen of the Netherlands",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1890,
+      "yearEarliest": 1890,
+      "yearLatest": 1898,
+      "toleranceYears": 10,
+      "lat": 49.45388888888889,
+      "lon": 11.0775,
+      "placeDisplay": "Nuremberg",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1890 - 1898\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100001.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1956",
+          "licenceCode": "PD",
+          "creator": "Wolfgang Lauer",
+          "displayCredit": "Wilhelmina, Queen of the Netherlands. Wolfgang Lauer, 1890 - 1898. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1956"
+        },
+        {
+          "label": "Wikidata Q2090",
+          "url": "https://www.wikidata.org/wiki/Q2090"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100005",
+      "title": "King William III in the Franco-Prussian War, 1870",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1870,
+      "yearEarliest": 1870,
+      "yearLatest": 1871,
+      "toleranceYears": 10,
+      "lat": 52.08,
+      "lon": 4.31,
+      "placeDisplay": "The Hague",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1870 - 1871\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100005.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1959",
+          "licenceCode": "PD",
+          "creator": "Salomon de Vries",
+          "displayCredit": "King William III in the Franco-Prussian War, 1870. Salomon de Vries, 1870 - 1871. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1959"
+        },
+        {
+          "label": "Wikidata Q36600",
+          "url": "https://www.wikidata.org/wiki/Q36600"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100006",
+      "title": "Wilhelmina, Queen of the Netherlands",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1890,
+      "yearEarliest": 1890,
+      "yearLatest": 1898,
+      "toleranceYears": 10,
+      "lat": 49.45388888888889,
+      "lon": 11.0775,
+      "placeDisplay": "Nuremberg",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1890 - 1898\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100006.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1960",
+          "licenceCode": "PD",
+          "creator": "Wolfgang Lauer",
+          "displayCredit": "Wilhelmina, Queen of the Netherlands. Wolfgang Lauer, 1890 - 1898. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1960"
+        },
+        {
+          "label": "Wikidata Q2090",
+          "url": "https://www.wikidata.org/wiki/Q2090"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100007",
+      "title": "German love token",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1800,
+      "yearEarliest": 1800,
+      "yearLatest": 1850,
+      "toleranceYears": 10,
+      "lat": 51,
+      "lon": 10,
+      "placeDisplay": "Germany",
+      "placePrecisionKm": 111,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"ca. 1800 - ca. 1850\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100007.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1961",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "German love token. Unidentified maker, ca. 1800 - ca. 1850. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1961"
+        },
+        {
+          "label": "Wikidata Q183",
+          "url": "https://www.wikidata.org/wiki/Q183"
+        }
+      ]
+    },
+    {
+      "id": "rijks-20010001",
+      "title": "Portrait of Dirk II, Count of Holland",
+      "description": "A print from the Rijksmuseum collection.",
+      "year": 1620,
+      "yearEarliest": 1620,
+      "yearLatest": 1620,
+      "toleranceYears": 10,
+      "lat": 52.381388888888885,
+      "lon": 4.635555555555555,
+      "placeDisplay": "Haarlem",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1620\").",
+      "difficulty": 3,
+      "category": "print",
+      "eraBucket": "17th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-20010001.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2551",
+          "licenceCode": "PD",
+          "creator": "Adriaen Matham",
+          "displayCredit": "Portrait of Dirk II, Count of Holland. Adriaen Matham, 1620. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2551"
+        },
+        {
+          "label": "Wikidata Q9920",
+          "url": "https://www.wikidata.org/wiki/Q9920"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100011",
+      "title": "Demarcation of the border at Ypres, 1777",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1777,
+      "yearEarliest": 1777,
+      "yearLatest": 1777,
+      "toleranceYears": 10,
+      "lat": 50.846666666666664,
+      "lon": 4.351666666666667,
+      "placeDisplay": "Brussels",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1777\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100011.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1964",
+          "licenceCode": "PD",
+          "creator": "Theodorus Victor van Berckel",
+          "displayCredit": "Demarcation of the border at Ypres, 1777. Theodorus Victor van Berckel, 1777. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1964"
+        },
+        {
+          "label": "Wikidata Q239",
+          "url": "https://www.wikidata.org/wiki/Q239"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100013",
+      "title": "Fire-engine token of Amsterdam, district 7, number D4",
+      "description": "A medal from the Rijksmuseum collection.",
+      "year": 1675,
+      "yearEarliest": 1675,
+      "yearLatest": 1800,
+      "toleranceYears": 10,
+      "lat": 52.36666666666667,
+      "lon": 4.883333333333333,
+      "placeDisplay": "Amsterdam",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"ca. 1675 - ca. 1800\").",
+      "difficulty": 3,
+      "category": "medal",
+      "eraBucket": "17th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100013.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1966",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Fire-engine token of Amsterdam, district 7, number D4. Unidentified maker, ca. 1675 - ca. 1800. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1966"
+        },
+        {
+          "label": "Wikidata Q727",
+          "url": "https://www.wikidata.org/wiki/Q727"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100016",
+      "title": "French button for jurors on an unidentified occasion, 1900",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1900,
+      "yearEarliest": 1900,
+      "yearLatest": 1900,
+      "toleranceYears": 10,
+      "lat": 48.85666666666667,
+      "lon": 2.352222222222222,
+      "placeDisplay": "Paris",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1900\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100016.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1969",
+          "licenceCode": "PD",
+          "creator": "Christofle",
+          "displayCredit": "French button for jurors on an unidentified occasion, 1900. Christofle, 1900. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1969"
+        },
+        {
+          "label": "Wikidata Q90",
+          "url": "https://www.wikidata.org/wiki/Q90"
+        }
+      ]
+    },
+    {
+      "id": "rijks-20010002",
+      "title": "Portrait of Arnulf, Count of Holland",
+      "description": "A print from the Rijksmuseum collection.",
+      "year": 1620,
+      "yearEarliest": 1620,
+      "yearLatest": 1620,
+      "toleranceYears": 10,
+      "lat": 52.381388888888885,
+      "lon": 4.635555555555555,
+      "placeDisplay": "Haarlem",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1620\").",
+      "difficulty": 3,
+      "category": "print",
+      "eraBucket": "17th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-20010002.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2552",
+          "licenceCode": "PD",
+          "creator": "Adriaen Matham",
+          "displayCredit": "Portrait of Arnulf, Count of Holland. Adriaen Matham, 1620. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2552"
+        },
+        {
+          "label": "Wikidata Q9920",
+          "url": "https://www.wikidata.org/wiki/Q9920"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100020",
+      "title": "English medal on the marriage of the Prince of Wales to Alexandra of Denmark, 1863",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1863,
+      "yearEarliest": 1863,
+      "yearLatest": 1863,
+      "toleranceYears": 10,
+      "lat": 52.48,
+      "lon": -1.9025,
+      "placeDisplay": "Birmingham",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1863\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100020.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1972",
+          "licenceCode": "PD",
+          "creator": "John Ottley",
+          "displayCredit": "English medal on the marriage of the Prince of Wales to Alexandra of Denmark, 1863. John Ottley, 1863. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1972"
+        },
+        {
+          "label": "Wikidata Q2256",
+          "url": "https://www.wikidata.org/wiki/Q2256"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100028",
+      "title": "Medal on Prince William Frederick",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1816,
+      "yearEarliest": 1816,
+      "yearLatest": 1834,
+      "toleranceYears": 10,
+      "lat": 50.846666666666664,
+      "lon": 4.351666666666667,
+      "placeDisplay": "Brussels",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1816 - 1834\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100028.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1974",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Medal on Prince William Frederick. Unidentified maker, 1816 - 1834. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1974"
+        },
+        {
+          "label": "Wikidata Q239",
+          "url": "https://www.wikidata.org/wiki/Q239"
+        }
+      ]
+    },
+    {
+      "id": "rijks-20010003",
+      "title": "Portrait of Dirk III, Count of Holland",
+      "description": "A print from the Rijksmuseum collection.",
+      "year": 1620,
+      "yearEarliest": 1620,
+      "yearLatest": 1620,
+      "toleranceYears": 10,
+      "lat": 52.381388888888885,
+      "lon": 4.635555555555555,
+      "placeDisplay": "Haarlem",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1620\").",
+      "difficulty": 3,
+      "category": "print",
+      "eraBucket": "17th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-20010003.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2553",
+          "licenceCode": "PD",
+          "creator": "Adriaen Matham",
+          "displayCredit": "Portrait of Dirk III, Count of Holland. Adriaen Matham, 1620. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2553"
+        },
+        {
+          "label": "Wikidata Q9920",
+          "url": "https://www.wikidata.org/wiki/Q9920"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100033",
+      "title": "Inauguration of Stadtholder William V, 1747",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1766,
+      "yearEarliest": 1766,
+      "yearLatest": 1766,
+      "toleranceYears": 10,
+      "lat": 52.36666666666667,
+      "lon": 4.883333333333333,
+      "placeDisplay": "Amsterdam",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1766\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100033.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1978",
+          "licenceCode": "PD",
+          "creator": "Johan George Holtzhey",
+          "displayCredit": "Inauguration of Stadtholder William V, 1747. Johan George Holtzhey, 1766. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1978"
+        },
+        {
+          "label": "Wikidata Q727",
+          "url": "https://www.wikidata.org/wiki/Q727"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100034",
+      "title": "English calendar medal, 1766",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1766,
+      "yearEarliest": 1766,
+      "yearLatest": 1766,
+      "toleranceYears": 10,
+      "lat": 52.48,
+      "lon": -1.9025,
+      "placeDisplay": "Birmingham",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1766\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100034.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1979",
+          "licenceCode": "PD",
+          "creator": "Joseph John Powell",
+          "displayCredit": "English calendar medal, 1766. Joseph John Powell, 1766. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1979"
+        },
+        {
+          "label": "Wikidata Q2256",
+          "url": "https://www.wikidata.org/wiki/Q2256"
+        }
+      ]
+    },
+    {
+      "id": "rijks-20010004",
+      "title": "Portrait of Dirk IV, Count of Holland",
+      "description": "A print from the Rijksmuseum collection.",
+      "year": 1620,
+      "yearEarliest": 1620,
+      "yearLatest": 1620,
+      "toleranceYears": 10,
+      "lat": 52.381388888888885,
+      "lon": 4.635555555555555,
+      "placeDisplay": "Haarlem",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1620\").",
+      "difficulty": 3,
+      "category": "print",
+      "eraBucket": "17th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-20010004.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2554",
+          "licenceCode": "PD",
+          "creator": "Adriaen Matham",
+          "displayCredit": "Portrait of Dirk IV, Count of Holland. Adriaen Matham, 1620. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/RP-P-1906-2554"
+        },
+        {
+          "label": "Wikidata Q9920",
+          "url": "https://www.wikidata.org/wiki/Q9920"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100043",
+      "title": "English gaming counter, spade guinea type, 1800, S&T",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1800,
+      "yearEarliest": 1800,
+      "yearLatest": 1800,
+      "toleranceYears": 10,
+      "lat": 52.48,
+      "lon": -1.9025,
+      "placeDisplay": "Birmingham",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"ca. 1800 - 18\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100043.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1985",
+          "licenceCode": "PD",
+          "creator": "Simcox, George & Timmins",
+          "displayCredit": "English gaming counter, spade guinea type, 1800, S&T. Simcox, George & Timmins, ca. 1800 - 18. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1985"
+        },
+        {
+          "label": "Wikidata Q2256",
+          "url": "https://www.wikidata.org/wiki/Q2256"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100065",
+      "title": "10 cents of Hong Kong, Queen Victoria, 1890",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1890,
+      "yearEarliest": 1890,
+      "yearLatest": 1890,
+      "toleranceYears": 10,
+      "lat": 52.48,
+      "lon": -1.9025,
+      "placeDisplay": "Birmingham",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1890\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100065.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-4094B",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "10 cents of Hong Kong, Queen Victoria, 1890. Unidentified maker, 1890. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-4094B"
+        },
+        {
+          "label": "Wikidata Q2256",
+          "url": "https://www.wikidata.org/wiki/Q2256"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100066",
+      "title": "5 cents of Hong Kong, Queen Victoria, 1892",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1892,
+      "yearEarliest": 1892,
+      "yearLatest": 1892,
+      "toleranceYears": 10,
+      "lat": 52.48,
+      "lon": -1.9025,
+      "placeDisplay": "Birmingham",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1892\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100066.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-4094C",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "5 cents of Hong Kong, Queen Victoria, 1892. Unidentified maker, 1892. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-4094C"
+        },
+        {
+          "label": "Wikidata Q2256",
+          "url": "https://www.wikidata.org/wiki/Q2256"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100072",
+      "title": "20 centimes of French Indochina, 1885",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1885,
+      "yearEarliest": 1885,
+      "yearLatest": 1885,
+      "toleranceYears": 10,
+      "lat": 48.85666666666667,
+      "lon": 2.352222222222222,
+      "placeDisplay": "Paris",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1885\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100072.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-4103A",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "20 centimes of French Indochina, 1885. Unidentified maker, 1885. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-4103A"
+        },
+        {
+          "label": "Wikidata Q90",
+          "url": "https://www.wikidata.org/wiki/Q90"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100073",
+      "title": "10 centimes of French Indochina, 1901",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1901,
+      "yearEarliest": 1901,
+      "yearLatest": 1901,
+      "toleranceYears": 10,
+      "lat": 48.85666666666667,
+      "lon": 2.352222222222222,
+      "placeDisplay": "Paris",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1901\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "20th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100073.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5974",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "10 centimes of French Indochina, 1901. Unidentified maker, 1901. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5974"
+        },
+        {
+          "label": "Wikidata Q90",
+          "url": "https://www.wikidata.org/wiki/Q90"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100074",
+      "title": "Piastre of French Indochina, 1910",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1910,
+      "yearEarliest": 1910,
+      "yearLatest": 1910,
+      "toleranceYears": 10,
+      "lat": 48.85666666666667,
+      "lon": 2.352222222222222,
+      "placeDisplay": "Paris",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1910\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "20th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100074.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5973",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Piastre of French Indochina, 1910. Unidentified maker, 1910. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5973"
+        },
+        {
+          "label": "Wikidata Q90",
+          "url": "https://www.wikidata.org/wiki/Q90"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100075",
+      "title": "Centime of French Indochina, 1892",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1892,
+      "yearEarliest": 1892,
+      "yearLatest": 1892,
+      "toleranceYears": 10,
+      "lat": 48.85666666666667,
+      "lon": 2.352222222222222,
+      "placeDisplay": "Paris",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1892\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100075.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-4103B",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Centime of French Indochina, 1892. Unidentified maker, 1892. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-4103B"
+        },
+        {
+          "label": "Wikidata Q90",
+          "url": "https://www.wikidata.org/wiki/Q90"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100085",
+      "title": "Guilder for the Dutch East Indies, 1802",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1802,
+      "yearEarliest": 1802,
+      "yearLatest": 1802,
+      "toleranceYears": 10,
+      "lat": 52.7,
+      "lon": 5.2833333333333,
+      "placeDisplay": "Enkhuizen",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1802\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100085.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-4711",
+          "licenceCode": "PD",
+          "creator": "Bataafse Republiek",
+          "displayCredit": "Guilder for the Dutch East Indies, 1802. Bataafse Republiek, 1802. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-4711"
+        },
+        {
+          "label": "Wikidata Q9918",
+          "url": "https://www.wikidata.org/wiki/Q9918"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100088",
+      "title": "Ducat of the Batavian Republic in the name of Utrecht, 1800",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1800,
+      "yearEarliest": 1800,
+      "yearLatest": 1800,
+      "toleranceYears": 10,
+      "lat": 52.090833333333336,
+      "lon": 5.121666666666667,
+      "placeDisplay": "Utrecht",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1800\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100088.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2179A",
+          "licenceCode": "PD",
+          "creator": "Bataafse Republiek",
+          "displayCredit": "Ducat of the Batavian Republic in the name of Utrecht, 1800. Bataafse Republiek, 1800. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2179A"
+        },
+        {
+          "label": "Wikidata Q803",
+          "url": "https://www.wikidata.org/wiki/Q803"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100089",
+      "title": "Ducat of the Batavian Republic in the name of Holland, 1802",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1802,
+      "yearEarliest": 1802,
+      "yearLatest": 1802,
+      "toleranceYears": 10,
+      "lat": 51.795833333333334,
+      "lon": 4.678333333333334,
+      "placeDisplay": "Dordrecht",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1802\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100089.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2179B",
+          "licenceCode": "PD",
+          "creator": "Bataafse Republiek",
+          "displayCredit": "Ducat of the Batavian Republic in the name of Holland, 1802. Bataafse Republiek, 1802. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2179B"
+        },
+        {
+          "label": "Wikidata Q26421",
+          "url": "https://www.wikidata.org/wiki/Q26421"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100090",
+      "title": "Silver ducat of the Batavian Republic in the name of Zeeland, 1795",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1795,
+      "yearEarliest": 1795,
+      "yearLatest": 1795,
+      "toleranceYears": 10,
+      "lat": 51.499722222222,
+      "lon": 3.6136111111111,
+      "placeDisplay": "Middelburg",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1795\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100090.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2176A",
+          "licenceCode": "PD",
+          "creator": "Bataafse Republiek",
+          "displayCredit": "Silver ducat of the Batavian Republic in the name of Zeeland, 1795. Bataafse Republiek, 1795. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2176A"
+        },
+        {
+          "label": "Wikidata Q52101",
+          "url": "https://www.wikidata.org/wiki/Q52101"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100092",
+      "title": "Three guilders of the Batavian Republic in the name of Utrecht, 1795",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1795,
+      "yearEarliest": 1795,
+      "yearLatest": 1795,
+      "toleranceYears": 10,
+      "lat": 52.090833333333336,
+      "lon": 5.121666666666667,
+      "placeDisplay": "Utrecht",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1795\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100092.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2176C",
+          "licenceCode": "PD",
+          "creator": "Bataafse Republiek",
+          "displayCredit": "Three guilders of the Batavian Republic in the name of Utrecht, 1795. Bataafse Republiek, 1795. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2176C"
+        },
+        {
+          "label": "Wikidata Q803",
+          "url": "https://www.wikidata.org/wiki/Q803"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100093",
+      "title": "Duit of the Batavian Republic in the name of Zeeland, 1796",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1796,
+      "yearEarliest": 1796,
+      "yearLatest": 1796,
+      "toleranceYears": 10,
+      "lat": 51.499722222222,
+      "lon": 3.6136111111111,
+      "placeDisplay": "Middelburg",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1796\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100093.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2178",
+          "licenceCode": "PD",
+          "creator": "Bataafse Republiek",
+          "displayCredit": "Duit of the Batavian Republic in the name of Zeeland, 1796. Bataafse Republiek, 1796. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2178"
+        },
+        {
+          "label": "Wikidata Q52101",
+          "url": "https://www.wikidata.org/wiki/Q52101"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100094",
+      "title": "Duit of the Batavian Republic in the name of Zeeland, 1796",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1796,
+      "yearEarliest": 1796,
+      "yearLatest": 1796,
+      "toleranceYears": 10,
+      "lat": 51.499722222222,
+      "lon": 3.6136111111111,
+      "placeDisplay": "Middelburg",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1796\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100094.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2178A",
+          "licenceCode": "PD",
+          "creator": "Bataafse Republiek",
+          "displayCredit": "Duit of the Batavian Republic in the name of Zeeland, 1796. Bataafse Republiek, 1796. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2178A"
+        },
+        {
+          "label": "Wikidata Q52101",
+          "url": "https://www.wikidata.org/wiki/Q52101"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100095",
+      "title": "Duit of the Batavian Republic in the name of Zeeland, 1796, mint error",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1796,
+      "yearEarliest": 1796,
+      "yearLatest": 1796,
+      "toleranceYears": 10,
+      "lat": 51.499722222222,
+      "lon": 3.6136111111111,
+      "placeDisplay": "Middelburg",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1796\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100095.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2178B",
+          "licenceCode": "PD",
+          "creator": "Bataafse Republiek",
+          "displayCredit": "Duit of the Batavian Republic in the name of Zeeland, 1796, mint error. Bataafse Republiek, 1796. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2178B"
+        },
+        {
+          "label": "Wikidata Q52101",
+          "url": "https://www.wikidata.org/wiki/Q52101"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100096",
+      "title": "Duit of the Batavian Republic in the name of Zeeland, 1797",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1797,
+      "yearEarliest": 1797,
+      "yearLatest": 1797,
+      "toleranceYears": 10,
+      "lat": 51.499722222222,
+      "lon": 3.6136111111111,
+      "placeDisplay": "Middelburg",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1797\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100096.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2178C",
+          "licenceCode": "PD",
+          "creator": "Bataafse Republiek",
+          "displayCredit": "Duit of the Batavian Republic in the name of Zeeland, 1797. Bataafse Republiek, 1797. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2178C"
+        },
+        {
+          "label": "Wikidata Q52101",
+          "url": "https://www.wikidata.org/wiki/Q52101"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100119",
+      "title": "Escudo of Spain of Joanna and Charles (V)",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1506,
+      "yearEarliest": 1506,
+      "yearLatest": 1516,
+      "toleranceYears": 10,
+      "lat": 37.38861111111111,
+      "lon": -5.995,
+      "placeDisplay": "Seville",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1506 - 1516\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "16th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100119.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-3462A",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Escudo of Spain of Joanna and Charles (V). Unidentified maker, 1506 - 1516. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-3462A"
+        },
+        {
+          "label": "Wikidata Q8717",
+          "url": "https://www.wikidata.org/wiki/Q8717"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100123",
+      "title": "5 para of Egypt, Ottoman Sultan Abdulmejid, 1268 [=1851]",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1851,
+      "yearEarliest": 1851,
+      "yearLatest": 1851,
+      "toleranceYears": 10,
+      "lat": 30.044444444444444,
+      "lon": 31.235833333333332,
+      "placeDisplay": "Cairo",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1851\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100123.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5049",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "5 para of Egypt, Ottoman Sultan Abdulmejid, 1268 [=1851]. Unidentified maker, 1851. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5049"
+        },
+        {
+          "label": "Wikidata Q85",
+          "url": "https://www.wikidata.org/wiki/Q85"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100124",
+      "title": "Qirsh of Egypt, Ottoman Sultan Mahmud II, 1254 [=1838]",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1838,
+      "yearEarliest": 1838,
+      "yearLatest": 1838,
+      "toleranceYears": 10,
+      "lat": 30.044444444444444,
+      "lon": 31.235833333333332,
+      "placeDisplay": "Cairo",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1838\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100124.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5044",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Qirsh of Egypt, Ottoman Sultan Mahmud II, 1254 [=1838]. Unidentified maker, 1838. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5044"
+        },
+        {
+          "label": "Wikidata Q85",
+          "url": "https://www.wikidata.org/wiki/Q85"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100125",
+      "title": "10 para of Egypt, Ottoman Sultan Abdulmejid, 1269 [=1852]",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1851,
+      "yearEarliest": 1851,
+      "yearLatest": 1851,
+      "toleranceYears": 10,
+      "lat": 30.044444444444444,
+      "lon": 31.235833333333332,
+      "placeDisplay": "Cairo",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1851\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100125.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5050",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "10 para of Egypt, Ottoman Sultan Abdulmejid, 1269 [=1852]. Unidentified maker, 1851. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5050"
+        },
+        {
+          "label": "Wikidata Q85",
+          "url": "https://www.wikidata.org/wiki/Q85"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100126",
+      "title": "20 para of Egypt, Ottoman Sultan Abdulaziz, 1285 [=1869]",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1869,
+      "yearEarliest": 1869,
+      "yearLatest": 1869,
+      "toleranceYears": 10,
+      "lat": 30.044444444444444,
+      "lon": 31.235833333333332,
+      "placeDisplay": "Cairo",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1869\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100126.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5050A",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "20 para of Egypt, Ottoman Sultan Abdulaziz, 1285 [=1869]. Unidentified maker, 1869. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5050A"
+        },
+        {
+          "label": "Wikidata Q85",
+          "url": "https://www.wikidata.org/wiki/Q85"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100127",
+      "title": "10 para of Egypt, Ottoman Sultan Abdulaziz, 1285 [=1869]",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1869,
+      "yearEarliest": 1869,
+      "yearLatest": 1869,
+      "toleranceYears": 10,
+      "lat": 30.044444444444444,
+      "lon": 31.235833333333332,
+      "placeDisplay": "Cairo",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1869\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100127.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5051",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "10 para of Egypt, Ottoman Sultan Abdulaziz, 1285 [=1869]. Unidentified maker, 1869. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5051"
+        },
+        {
+          "label": "Wikidata Q85",
+          "url": "https://www.wikidata.org/wiki/Q85"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100138",
+      "title": "Stadhouder Willem V",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1766,
+      "yearEarliest": 1766,
+      "yearLatest": 1795,
+      "toleranceYears": 10,
+      "lat": 53,
+      "lon": -1,
+      "placeDisplay": "England",
+      "placePrecisionKm": 111,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1766 - 1795\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100138.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1999",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Stadhouder Willem V. Unidentified maker, 1766 - 1795. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-1999"
+        },
+        {
+          "label": "Wikidata Q21",
+          "url": "https://www.wikidata.org/wiki/Q21"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100142",
+      "title": "Vijftigjarig bestaan van de loge La Vertu te Leiden 1807 memorerende de buskruitramp, afdruk in karton",
+      "description": "A medal from the Rijksmuseum collection.",
+      "year": 1807,
+      "yearEarliest": 1807,
+      "yearLatest": 1807,
+      "toleranceYears": 10,
+      "lat": 52.16,
+      "lon": 4.49,
+      "placeDisplay": "Leiden",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"ca. 1807\").",
+      "difficulty": 3,
+      "category": "medal",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100142.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-2003",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Vijftigjarig bestaan van de loge La Vertu te Leiden 1807 memorerende de buskruitramp, afdruk in karton. Unidentified maker, ca. 1807. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-2003"
+        },
+        {
+          "label": "Wikidata Q43631",
+          "url": "https://www.wikidata.org/wiki/Q43631"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100144",
+      "title": "Koninklijke beloningspenning voor het toedienen van de meeste kosteloze koepok-vaccinaties, op naam van C. Pastoor 1822",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1822,
+      "yearEarliest": 1822,
+      "yearLatest": 1822,
+      "toleranceYears": 10,
+      "lat": 52.090833333333336,
+      "lon": 5.121666666666667,
+      "placeDisplay": "Utrecht",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1822\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100144.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-2005",
+          "licenceCode": "PD",
+          "creator": "'s Rijks Munt",
+          "displayCredit": "Koninklijke beloningspenning voor het toedienen van de meeste kosteloze koepok-vaccinaties, op naam van C. Pastoor 1822. 's Rijks Munt, 1822. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-2005"
+        },
+        {
+          "label": "Wikidata Q803",
+          "url": "https://www.wikidata.org/wiki/Q803"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100151",
+      "title": "Armenpenning van Sint Catherina te Antwerpen 1563",
+      "description": "A medal from the Rijksmuseum collection.",
+      "year": 1563,
+      "yearEarliest": 1563,
+      "yearLatest": 1563,
+      "toleranceYears": 10,
+      "lat": 51.221111111111114,
+      "lon": 4.3997222222222225,
+      "placeDisplay": "Antwerp",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1563\").",
+      "difficulty": 3,
+      "category": "medal",
+      "eraBucket": "16th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100151.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-2012",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Armenpenning van Sint Catherina te Antwerpen 1563. Unidentified maker, 1563. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-2012"
+        },
+        {
+          "label": "Wikidata Q12892",
+          "url": "https://www.wikidata.org/wiki/Q12892"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100154",
+      "title": "Penning over de honderdjarige herdenking van de Vrede van Munster",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1748,
+      "yearEarliest": 1748,
+      "yearLatest": 1748,
+      "toleranceYears": 10,
+      "lat": 52.36666666666667,
+      "lon": 4.883333333333333,
+      "placeDisplay": "Amsterdam",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1748\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100154.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-2015",
+          "licenceCode": "PD",
+          "creator": "Martinus Holtzhey",
+          "displayCredit": "Penning over de honderdjarige herdenking van de Vrede van Munster. Martinus Holtzhey, 1748. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-2015"
+        },
+        {
+          "label": "Wikidata Q727",
+          "url": "https://www.wikidata.org/wiki/Q727"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100169",
+      "title": "Bruiloftskaart voor de bruidegom 'Den Heere Gerard.s Ad.s Haentjens'",
+      "description": "A print from the Rijksmuseum collection.",
+      "year": 1783,
+      "yearEarliest": 1783,
+      "yearLatest": 1783,
+      "toleranceYears": 10,
+      "lat": 52.316666666667,
+      "lon": 5.55,
+      "placeDisplay": "Netherlands",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1783\").",
+      "difficulty": 3,
+      "category": "print",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100169.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-ZG-1-19-90",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Bruiloftskaart voor de bruidegom 'Den Heere Gerard.s Ad.s Haentjens'. Unidentified maker, 1783. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-ZG-1-19-90"
+        },
+        {
+          "label": "Wikidata Q55",
+          "url": "https://www.wikidata.org/wiki/Q55"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100191",
+      "title": "20 para uit Turkije van sultan Mohammed V, regeringsjaar 3 [=1911]",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1911,
+      "yearEarliest": 1911,
+      "yearLatest": 1911,
+      "toleranceYears": 10,
+      "lat": 41.01224,
+      "lon": 28.976018,
+      "placeDisplay": "Constantinople",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1911\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "20th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100191.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-3758B",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "20 para uit Turkije van sultan Mohammed V, regeringsjaar 3 [=1911]. Unidentified maker, 1911. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-3758B"
+        },
+        {
+          "label": "Wikidata Q16869",
+          "url": "https://www.wikidata.org/wiki/Q16869"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100197",
+      "title": "Piastre of kurush uit Tunesië van de Ottomaanse sultan Mahmud II, 1246 [=1831]",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1831,
+      "yearEarliest": 1831,
+      "yearLatest": 1831,
+      "toleranceYears": 10,
+      "lat": 36.800833333333,
+      "lon": 10.18,
+      "placeDisplay": "Tunis",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1831\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100197.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5075",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Piastre of kurush uit Tunesië van de Ottomaanse sultan Mahmud II, 1246 [=1831]. Unidentified maker, 1831. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5075"
+        },
+        {
+          "label": "Wikidata Q3572",
+          "url": "https://www.wikidata.org/wiki/Q3572"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100198",
+      "title": "Tien piaster uit Tunesië van de Ottomaanse sultan Abdul-Aziz onder de bey Mohammed al-Sadiq, 1281 [=1864]",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1864,
+      "yearEarliest": 1864,
+      "yearLatest": 1864,
+      "toleranceYears": 10,
+      "lat": 36.800833333333,
+      "lon": 10.18,
+      "placeDisplay": "Tunis",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1864\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100198.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5079",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Tien piaster uit Tunesië van de Ottomaanse sultan Abdul-Aziz onder de bey Mohammed al-Sadiq, 1281 [=1864]. Unidentified maker, 1864. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5079"
+        },
+        {
+          "label": "Wikidata Q3572",
+          "url": "https://www.wikidata.org/wiki/Q3572"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100199",
+      "title": "8 kharub uit Tunesië van de Ottomaanse sultan Abdul-Aziz onder de bey Mohammed al-Sadiq, 1281 [=1864]",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1864,
+      "yearEarliest": 1864,
+      "yearLatest": 1864,
+      "toleranceYears": 10,
+      "lat": 52.48,
+      "lon": -1.9025,
+      "placeDisplay": "Birmingham",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1864\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100199.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5079A",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "8 kharub uit Tunesië van de Ottomaanse sultan Abdul-Aziz onder de bey Mohammed al-Sadiq, 1281 [=1864]. Unidentified maker, 1864. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5079A"
+        },
+        {
+          "label": "Wikidata Q2256",
+          "url": "https://www.wikidata.org/wiki/Q2256"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100201",
+      "title": "½ sultani uit Algerije van de Ottomaanse sultan Mahmud I, 1143 [=1730]",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1730,
+      "yearEarliest": 1730,
+      "yearLatest": 1730,
+      "toleranceYears": 10,
+      "lat": 36.776388888889,
+      "lon": 3.0586111111111,
+      "placeDisplay": "Algiers",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1730\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100201.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5080",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "½ sultani uit Algerije van de Ottomaanse sultan Mahmud I, 1143 [=1730]. Unidentified maker, 1730. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5080"
+        },
+        {
+          "label": "Wikidata Q3561",
+          "url": "https://www.wikidata.org/wiki/Q3561"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100202",
+      "title": "1/4 budju uit Algerije van de Ottomaanse sultan Mustafa III, 1186[=1773]",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1773,
+      "yearEarliest": 1773,
+      "yearLatest": 1773,
+      "toleranceYears": 10,
+      "lat": 36.776388888889,
+      "lon": 3.0586111111111,
+      "placeDisplay": "Algiers",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1773\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100202.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5081",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "1/4 budju uit Algerije van de Ottomaanse sultan Mustafa III, 1186[=1773]. Unidentified maker, 1773. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5081"
+        },
+        {
+          "label": "Wikidata Q3561",
+          "url": "https://www.wikidata.org/wiki/Q3561"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100203",
+      "title": "5 asper uit Algerije van de Ottomaanse sultan Mahmud II, 1240[=1824]",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1824,
+      "yearEarliest": 1824,
+      "yearLatest": 1824,
+      "toleranceYears": 10,
+      "lat": 36.776388888889,
+      "lon": 3.0586111111111,
+      "placeDisplay": "Algiers",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1824\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100203.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5083",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "5 asper uit Algerije van de Ottomaanse sultan Mahmud II, 1240[=1824]. Unidentified maker, 1824. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5083"
+        },
+        {
+          "label": "Wikidata Q3561",
+          "url": "https://www.wikidata.org/wiki/Q3561"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100211",
+      "title": "10 mazunas uit Marokko, 1320 [=1902]",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1902,
+      "yearEarliest": 1902,
+      "yearLatest": 1902,
+      "toleranceYears": 10,
+      "lat": 52.516666666667,
+      "lon": 13.383333333333,
+      "placeDisplay": "Berlin",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1902\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "20th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100211.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5977",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "10 mazunas uit Marokko, 1320 [=1902]. Unidentified maker, 1902. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5977"
+        },
+        {
+          "label": "Wikidata Q64",
+          "url": "https://www.wikidata.org/wiki/Q64"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100242",
+      "title": "Lira uit Italië van koning Vittorio Emanuele III, 1923",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1923,
+      "yearEarliest": 1923,
+      "yearLatest": 1923,
+      "toleranceYears": 10,
+      "lat": 41.893055555556,
+      "lon": 12.482777777778,
+      "placeDisplay": "Rome",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1923\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "20th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100242.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5981",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Lira uit Italië van koning Vittorio Emanuele III, 1923. Unidentified maker, 1923. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5981"
+        },
+        {
+          "label": "Wikidata Q220",
+          "url": "https://www.wikidata.org/wiki/Q220"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100243",
+      "title": "Lira uit Italië van koning Vittorio Emanuele III, 1928",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1928,
+      "yearEarliest": 1928,
+      "yearLatest": 1928,
+      "toleranceYears": 10,
+      "lat": 41.893055555556,
+      "lon": 12.482777777778,
+      "placeDisplay": "Rome",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1928\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "20th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100243.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5982",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Lira uit Italië van koning Vittorio Emanuele III, 1928. Unidentified maker, 1928. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5982"
+        },
+        {
+          "label": "Wikidata Q220",
+          "url": "https://www.wikidata.org/wiki/Q220"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100244",
+      "title": "20 centesimi uit Italië van koning Vittorio Emanuele III, 1919",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1919,
+      "yearEarliest": 1919,
+      "yearLatest": 1919,
+      "toleranceYears": 10,
+      "lat": 41.893055555556,
+      "lon": 12.482777777778,
+      "placeDisplay": "Rome",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1919\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "20th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100244.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5983",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "20 centesimi uit Italië van koning Vittorio Emanuele III, 1919. Unidentified maker, 1919. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5983"
+        },
+        {
+          "label": "Wikidata Q220",
+          "url": "https://www.wikidata.org/wiki/Q220"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100245",
+      "title": "20 centesimi uit Italië van koning Vittorio Emanuele III, 1911",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1911,
+      "yearEarliest": 1911,
+      "yearLatest": 1911,
+      "toleranceYears": 10,
+      "lat": 41.893055555556,
+      "lon": 12.482777777778,
+      "placeDisplay": "Rome",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1911\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "20th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100245.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5984",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "20 centesimi uit Italië van koning Vittorio Emanuele III, 1911. Unidentified maker, 1911. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5984"
+        },
+        {
+          "label": "Wikidata Q220",
+          "url": "https://www.wikidata.org/wiki/Q220"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100246",
+      "title": "20 centesimi uit Italië van koning Vittorio Emanuele III, 1912",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1912,
+      "yearEarliest": 1912,
+      "yearLatest": 1912,
+      "toleranceYears": 10,
+      "lat": 41.893055555556,
+      "lon": 12.482777777778,
+      "placeDisplay": "Rome",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1912\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "20th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100246.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5985",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "20 centesimi uit Italië van koning Vittorio Emanuele III, 1912. Unidentified maker, 1912. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5985"
+        },
+        {
+          "label": "Wikidata Q220",
+          "url": "https://www.wikidata.org/wiki/Q220"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100247",
+      "title": "20 centesimi uit Italië van koning Vittorio Emanuele III, 1922",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1922,
+      "yearEarliest": 1922,
+      "yearLatest": 1922,
+      "toleranceYears": 10,
+      "lat": 41.893055555556,
+      "lon": 12.482777777778,
+      "placeDisplay": "Rome",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1922\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "20th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100247.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5986",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "20 centesimi uit Italië van koning Vittorio Emanuele III, 1922. Unidentified maker, 1922. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5986"
+        },
+        {
+          "label": "Wikidata Q220",
+          "url": "https://www.wikidata.org/wiki/Q220"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100250",
+      "title": "Para uit Tunesië van Sultan Ahmed VI Mohammed Khan",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1750,
+      "yearEarliest": 1750,
+      "yearLatest": 1850,
+      "toleranceYears": 10,
+      "lat": 34,
+      "lon": 10,
+      "placeDisplay": "Tunisia",
+      "placePrecisionKm": 111,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"ca. 1750 - ca. 1850\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100250.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5072B",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Para uit Tunesië van Sultan Ahmed VI Mohammed Khan. Unidentified maker, ca. 1750 - ca. 1850. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5072B"
+        },
+        {
+          "label": "Wikidata Q948",
+          "url": "https://www.wikidata.org/wiki/Q948"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100251",
+      "title": "Para uit Tunesië van Sultan Ahmed VI Mohammed Khan",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1750,
+      "yearEarliest": 1750,
+      "yearLatest": 1850,
+      "toleranceYears": 10,
+      "lat": 34,
+      "lon": 10,
+      "placeDisplay": "Tunisia",
+      "placePrecisionKm": 111,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"ca. 1750 - ca. 1850\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100251.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5072C",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Para uit Tunesië van Sultan Ahmed VI Mohammed Khan. Unidentified maker, ca. 1750 - ca. 1850. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5072C"
+        },
+        {
+          "label": "Wikidata Q948",
+          "url": "https://www.wikidata.org/wiki/Q948"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100252",
+      "title": "Holland, zilveren rijder, 1673",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1673,
+      "yearEarliest": 1673,
+      "yearLatest": 1673,
+      "toleranceYears": 10,
+      "lat": 51.795833333333334,
+      "lon": 4.678333333333334,
+      "placeDisplay": "Dordrecht",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1673\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "17th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100252.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-1560G",
+          "licenceCode": "PD",
+          "creator": "Provincie Holland",
+          "displayCredit": "Holland, zilveren rijder, 1673. Provincie Holland, 1673. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-1560G"
+        },
+        {
+          "label": "Wikidata Q26421",
+          "url": "https://www.wikidata.org/wiki/Q26421"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100253",
+      "title": "Hollandse leeuwendaalder, 1576",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1576,
+      "yearEarliest": 1576,
+      "yearLatest": 1576,
+      "toleranceYears": 10,
+      "lat": 51.795833333333334,
+      "lon": 4.678333333333334,
+      "placeDisplay": "Dordrecht",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1576\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "16th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100253.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-1551A",
+          "licenceCode": "PD",
+          "creator": "Provincie Holland",
+          "displayCredit": "Hollandse leeuwendaalder, 1576. Provincie Holland, 1576. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-1551A"
+        },
+        {
+          "label": "Wikidata Q26421",
+          "url": "https://www.wikidata.org/wiki/Q26421"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100254",
+      "title": "Hollandse zilveren dukaat, 1673",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1673,
+      "yearEarliest": 1673,
+      "yearLatest": 1673,
+      "toleranceYears": 10,
+      "lat": 51.795833333333334,
+      "lon": 4.678333333333334,
+      "placeDisplay": "Dordrecht",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1673\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "17th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100254.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-1560H",
+          "licenceCode": "PD",
+          "creator": "Provincie Holland",
+          "displayCredit": "Hollandse zilveren dukaat, 1673. Provincie Holland, 1673. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-1560H"
+        },
+        {
+          "label": "Wikidata Q26421",
+          "url": "https://www.wikidata.org/wiki/Q26421"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100255",
+      "title": "Hollandse dukaat, 1738",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1738,
+      "yearEarliest": 1738,
+      "yearLatest": 1738,
+      "toleranceYears": 10,
+      "lat": 51.795833333333334,
+      "lon": 4.678333333333334,
+      "placeDisplay": "Dordrecht",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1738\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100255.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-1588A",
+          "licenceCode": "PD",
+          "creator": "Provincie Holland",
+          "displayCredit": "Hollandse dukaat, 1738. Provincie Holland, 1738. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-1588A"
+        },
+        {
+          "label": "Wikidata Q26421",
+          "url": "https://www.wikidata.org/wiki/Q26421"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100257",
+      "title": "Hollandse gulden, 1793",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1793,
+      "yearEarliest": 1793,
+      "yearLatest": 1793,
+      "toleranceYears": 10,
+      "lat": 51.795833333333334,
+      "lon": 4.678333333333334,
+      "placeDisplay": "Dordrecht",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1793\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100257.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-1619A",
+          "licenceCode": "PD",
+          "creator": "Provincie Holland",
+          "displayCredit": "Hollandse gulden, 1793. Provincie Holland, 1793. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-1619A"
+        },
+        {
+          "label": "Wikidata Q26421",
+          "url": "https://www.wikidata.org/wiki/Q26421"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100261",
+      "title": "Nederlandse 2½ gulden, 1847",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1847,
+      "yearEarliest": 1847,
+      "yearLatest": 1847,
+      "toleranceYears": 10,
+      "lat": 52.090833333333336,
+      "lon": 5.121666666666667,
+      "placeDisplay": "Utrecht",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1847\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100261.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2262A",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Nederlandse 2½ gulden, 1847. Unidentified maker, 1847. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2262A"
+        },
+        {
+          "label": "Wikidata Q803",
+          "url": "https://www.wikidata.org/wiki/Q803"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100262",
+      "title": "Nederlandse gulden, 1848",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1848,
+      "yearEarliest": 1848,
+      "yearLatest": 1848,
+      "toleranceYears": 10,
+      "lat": 52.090833333333336,
+      "lon": 5.121666666666667,
+      "placeDisplay": "Utrecht",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1848\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100262.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2267A",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Nederlandse gulden, 1848. Unidentified maker, 1848. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2267A"
+        },
+        {
+          "label": "Wikidata Q803",
+          "url": "https://www.wikidata.org/wiki/Q803"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100269",
+      "title": "Nederlandse 2½ gulden voor Nederlands-Indië, 1943",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1943,
+      "yearEarliest": 1943,
+      "yearLatest": 1943,
+      "toleranceYears": 10,
+      "lat": 39.739166666667,
+      "lon": -104.98472222222,
+      "placeDisplay": "Denver",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1943\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "20th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100269.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5990",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Nederlandse 2½ gulden voor Nederlands-Indië, 1943. Unidentified maker, 1943. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5990"
+        },
+        {
+          "label": "Wikidata Q16554",
+          "url": "https://www.wikidata.org/wiki/Q16554"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100271",
+      "title": "Nederlandse gulden voor Nederlands-Indië, 1943",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1943,
+      "yearEarliest": 1943,
+      "yearLatest": 1943,
+      "toleranceYears": 10,
+      "lat": 39.739166666667,
+      "lon": -104.98472222222,
+      "placeDisplay": "Denver",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1943\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "20th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100271.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5992",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Nederlandse gulden voor Nederlands-Indië, 1943. Unidentified maker, 1943. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5992"
+        },
+        {
+          "label": "Wikidata Q16554",
+          "url": "https://www.wikidata.org/wiki/Q16554"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100274",
+      "title": "Nederlandse 10 cent voor West-Indië, 1942",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1942,
+      "yearEarliest": 1942,
+      "yearLatest": 1942,
+      "toleranceYears": 10,
+      "lat": 39.952777777778,
+      "lon": -75.163611111111,
+      "placeDisplay": "Philadelphia",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1942\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "20th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100274.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5995",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Nederlandse 10 cent voor West-Indië, 1942. Unidentified maker, 1942. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5995"
+        },
+        {
+          "label": "Wikidata Q1345",
+          "url": "https://www.wikidata.org/wiki/Q1345"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100275",
+      "title": "Nederlandse 10 cent, 1944",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1944,
+      "yearEarliest": 1944,
+      "yearLatest": 1944,
+      "toleranceYears": 10,
+      "lat": 37.775,
+      "lon": -122.41944444444445,
+      "placeDisplay": "San Francisco",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1944\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "20th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100275.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5996",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Nederlandse 10 cent, 1944. Unidentified maker, 1944. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5996"
+        },
+        {
+          "label": "Wikidata Q62",
+          "url": "https://www.wikidata.org/wiki/Q62"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100279",
+      "title": "Gulden van Curacao, 1944",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1944,
+      "yearEarliest": 1944,
+      "yearLatest": 1944,
+      "toleranceYears": 10,
+      "lat": 39.739166666667,
+      "lon": -104.98472222222,
+      "placeDisplay": "Denver",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1944\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "20th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100279.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-6000",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Gulden van Curacao, 1944. Unidentified maker, 1944. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-6000"
+        },
+        {
+          "label": "Wikidata Q16554",
+          "url": "https://www.wikidata.org/wiki/Q16554"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100314",
+      "title": "Concours van de Koninklijke Liedertafel \"Kunst en Vriendschap\" te Amsterdam 1876",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1876,
+      "yearEarliest": 1876,
+      "yearLatest": 1876,
+      "toleranceYears": 10,
+      "lat": 52.36666666666667,
+      "lon": 4.883333333333333,
+      "placeDisplay": "Amsterdam",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1876\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100314.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-0295",
+          "licenceCode": "PD",
+          "creator": "Jacob Samuel Cohen Elion",
+          "displayCredit": "Concours van de Koninklijke Liedertafel \"Kunst en Vriendschap\" te Amsterdam 1876. Jacob Samuel Cohen Elion, 1876. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-0295"
+        },
+        {
+          "label": "Wikidata Q727",
+          "url": "https://www.wikidata.org/wiki/Q727"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100320",
+      "title": "Sol, noodmunt uit Luxemburg van Frans II, 1796",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1796,
+      "yearEarliest": 1796,
+      "yearLatest": 1796,
+      "toleranceYears": 10,
+      "lat": 49.61138888888889,
+      "lon": 6.13,
+      "placeDisplay": "Luxembourg",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1796\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100320.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2743",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Sol, noodmunt uit Luxemburg van Frans II, 1796. Unidentified maker, 1796. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2743"
+        },
+        {
+          "label": "Wikidata Q1842",
+          "url": "https://www.wikidata.org/wiki/Q1842"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100321",
+      "title": "Twintig stuiver, noodmunt uit Rijsel (Lille), 1708",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1708,
+      "yearEarliest": 1708,
+      "yearLatest": 1708,
+      "toleranceYears": 10,
+      "lat": 50.631944444444,
+      "lon": 3.0575,
+      "placeDisplay": "Lille",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1708\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100321.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-3436",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Twintig stuiver, noodmunt uit Rijsel (Lille), 1708. Unidentified maker, 1708. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-3436"
+        },
+        {
+          "label": "Wikidata Q648",
+          "url": "https://www.wikidata.org/wiki/Q648"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100331",
+      "title": "Duit van Suriname, 1764",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1764,
+      "yearEarliest": 1764,
+      "yearLatest": 1764,
+      "toleranceYears": 10,
+      "lat": 52.7,
+      "lon": 5.2833333333333,
+      "placeDisplay": "Enkhuizen",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1764\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100331.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5295",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Duit van Suriname, 1764. Unidentified maker, 1764. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5295"
+        },
+        {
+          "label": "Wikidata Q9918",
+          "url": "https://www.wikidata.org/wiki/Q9918"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100335",
+      "title": "3 pence van Zuid-Afrika, de Zuidafrikaansche Republiek (Z.A.R.), 1892",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1892,
+      "yearEarliest": 1892,
+      "yearLatest": 1892,
+      "toleranceYears": 10,
+      "lat": -25.746388888889,
+      "lon": 28.188055555556,
+      "placeDisplay": "Pretoria",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1892\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100335.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5131",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "3 pence van Zuid-Afrika, de Zuidafrikaansche Republiek (Z.A.R.), 1892. Unidentified maker, 1892. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5131"
+        },
+        {
+          "label": "Wikidata Q3926",
+          "url": "https://www.wikidata.org/wiki/Q3926"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100347",
+      "title": "Landdagpenning van Friesland op naam van prinses Carolina van Nassau-Weilburg 1765",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1765,
+      "yearEarliest": 1765,
+      "yearLatest": 1765,
+      "toleranceYears": 10,
+      "lat": 52.36666666666667,
+      "lon": 4.883333333333333,
+      "placeDisplay": "Amsterdam",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1765\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100347.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-0106",
+          "licenceCode": "PD",
+          "creator": "Johan George Holtzhey",
+          "displayCredit": "Landdagpenning van Friesland op naam van prinses Carolina van Nassau-Weilburg 1765. Johan George Holtzhey, 1765. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-2-0106"
+        },
+        {
+          "label": "Wikidata Q727",
+          "url": "https://www.wikidata.org/wiki/Q727"
+        }
+      ]
+    },
+    {
+      "id": "rijks-20010036",
+      "title": "Philips de Schone, hertog van Bourgondië, ingehuldigd als graaf van Holland, rekenpenning van de rekenkamer van Holland",
+      "description": "A medal from the Rijksmuseum collection.",
+      "year": 1497,
+      "yearEarliest": 1497,
+      "yearLatest": 1497,
+      "toleranceYears": 10,
+      "lat": 52.25,
+      "lon": 4.667,
+      "placeDisplay": "Holland",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1497\").",
+      "difficulty": 3,
+      "category": "medal",
+      "eraBucket": "15th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-20010036.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/NG-VG-3-47",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Philips de Schone, hertog van Bourgondië, ingehuldigd als graaf van Holland, rekenpenning van de rekenkamer van Holland. Unidentified maker, 1497. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/NG-VG-3-47"
+        },
+        {
+          "label": "Wikidata Q102911",
+          "url": "https://www.wikidata.org/wiki/Q102911"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100366",
+      "title": "Tien centimes, noodmunt uit Antwerpen op naam van Napoleon, 1814",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1814,
+      "yearEarliest": 1814,
+      "yearLatest": 1814,
+      "toleranceYears": 10,
+      "lat": 51.221111111111114,
+      "lon": 4.3997222222222225,
+      "placeDisplay": "Antwerp",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1814\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100366.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2720",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Tien centimes, noodmunt uit Antwerpen op naam van Napoleon, 1814. Unidentified maker, 1814. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2720"
+        },
+        {
+          "label": "Wikidata Q12892",
+          "url": "https://www.wikidata.org/wiki/Q12892"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100367",
+      "title": "Tien centimes, noodmunt uit Antwerpen op naam van koning Lodewijk XVIII, 1814",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1814,
+      "yearEarliest": 1814,
+      "yearLatest": 1814,
+      "toleranceYears": 10,
+      "lat": 51.221111111111114,
+      "lon": 4.3997222222222225,
+      "placeDisplay": "Antwerp",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1814\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100367.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2721",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Tien centimes, noodmunt uit Antwerpen op naam van koning Lodewijk XVIII, 1814. Unidentified maker, 1814. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2721"
+        },
+        {
+          "label": "Wikidata Q12892",
+          "url": "https://www.wikidata.org/wiki/Q12892"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100368",
+      "title": "Vijf centimes, noodmunt uit Antwerpen op naam van Lodewijk XVIII, 1814",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1814,
+      "yearEarliest": 1814,
+      "yearLatest": 1814,
+      "toleranceYears": 10,
+      "lat": 51.221111111111114,
+      "lon": 4.3997222222222225,
+      "placeDisplay": "Antwerp",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1814\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100368.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2722",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Vijf centimes, noodmunt uit Antwerpen op naam van Lodewijk XVIII, 1814. Unidentified maker, 1814. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-2722"
+        },
+        {
+          "label": "Wikidata Q12892",
+          "url": "https://www.wikidata.org/wiki/Q12892"
+        }
+      ]
+    },
+    {
+      "id": "rijks-20010037",
+      "title": "Filips de Schone, hertog van Bourgondie, ingehuldigd als graaf van Holland, rekenpenning van de rekenkamer van Holland",
+      "description": "A jeton from the Rijksmuseum collection.",
+      "year": 1497,
+      "yearEarliest": 1497,
+      "yearLatest": 1497,
+      "toleranceYears": 10,
+      "lat": 52.25,
+      "lon": 4.667,
+      "placeDisplay": "Holland",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1497\").",
+      "difficulty": 3,
+      "category": "jeton",
+      "eraBucket": "15th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-20010037.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/NG-VG-3-48",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Filips de Schone, hertog van Bourgondie, ingehuldigd als graaf van Holland, rekenpenning van de rekenkamer van Holland. Unidentified maker, 1497. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/NG-VG-3-48"
+        },
+        {
+          "label": "Wikidata Q102911",
+          "url": "https://www.wikidata.org/wiki/Q102911"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100376",
+      "title": "6 pence van Zuid-Afrika, de Zuidafrikaansche Republiek (Z.A.R.), 1897",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1897,
+      "yearEarliest": 1897,
+      "yearLatest": 1897,
+      "toleranceYears": 10,
+      "lat": -25.746388888889,
+      "lon": 28.188055555556,
+      "placeDisplay": "Pretoria",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1897\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100376.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5131A",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "6 pence van Zuid-Afrika, de Zuidafrikaansche Republiek (Z.A.R.), 1897. Unidentified maker, 1897. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5131A"
+        },
+        {
+          "label": "Wikidata Q3926",
+          "url": "https://www.wikidata.org/wiki/Q3926"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100377",
+      "title": "2 shillings van Zuid-Afrika, de Zuidafrikaansche Republiek (Z.A.R.), 1896",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1896,
+      "yearEarliest": 1896,
+      "yearLatest": 1896,
+      "toleranceYears": 10,
+      "lat": -25.746388888889,
+      "lon": 28.188055555556,
+      "placeDisplay": "Pretoria",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1896\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100377.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5131C",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "2 shillings van Zuid-Afrika, de Zuidafrikaansche Republiek (Z.A.R.), 1896. Unidentified maker, 1896. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5131C"
+        },
+        {
+          "label": "Wikidata Q3926",
+          "url": "https://www.wikidata.org/wiki/Q3926"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100378",
+      "title": "Shilling van Zuid-Afrika, de Zuidafrikaansche Republiek (Z.A.R.), 1892",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1892,
+      "yearEarliest": 1892,
+      "yearLatest": 1892,
+      "toleranceYears": 10,
+      "lat": -25.746388888889,
+      "lon": 28.188055555556,
+      "placeDisplay": "Pretoria",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1892\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100378.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5131B",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Shilling van Zuid-Afrika, de Zuidafrikaansche Republiek (Z.A.R.), 1892. Unidentified maker, 1892. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5131B"
+        },
+        {
+          "label": "Wikidata Q3926",
+          "url": "https://www.wikidata.org/wiki/Q3926"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100379",
+      "title": "2½ shillings van Zuid-Afrika, de Zuidafrikaansche Republiek (Z.A.R.), 1897",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1897,
+      "yearEarliest": 1897,
+      "yearLatest": 1897,
+      "toleranceYears": 10,
+      "lat": -25.746388888889,
+      "lon": 28.188055555556,
+      "placeDisplay": "Pretoria",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1897\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100379.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5131D",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "2½ shillings van Zuid-Afrika, de Zuidafrikaansche Republiek (Z.A.R.), 1897. Unidentified maker, 1897. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-5131D"
+        },
+        {
+          "label": "Wikidata Q3926",
+          "url": "https://www.wikidata.org/wiki/Q3926"
+        }
+      ]
+    },
+    {
+      "id": "rijks-20010038",
+      "title": "Filips, erfprins van Spanje, ingehuldigd als graaf van Holland",
+      "description": "A jeton from the Rijksmuseum collection.",
+      "year": 1549,
+      "yearEarliest": 1549,
+      "yearLatest": 1549,
+      "toleranceYears": 10,
+      "lat": 51.221111111111114,
+      "lon": 4.3997222222222225,
+      "placeDisplay": "Antwerp",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1549\").",
+      "difficulty": 3,
+      "category": "jeton",
+      "eraBucket": "16th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-20010038.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/NG-VG-3-242",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Filips, erfprins van Spanje, ingehuldigd als graaf van Holland. Unidentified maker, 1549. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/NG-VG-3-242"
+        },
+        {
+          "label": "Wikidata Q12892",
+          "url": "https://www.wikidata.org/wiki/Q12892"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100384",
+      "title": "Cent van Curaçao, 1943",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1943,
+      "yearEarliest": 1943,
+      "yearLatest": 1943,
+      "toleranceYears": 10,
+      "lat": 39.952777777778,
+      "lon": -75.163611111111,
+      "placeDisplay": "Philadelphia",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1943\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "20th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100384.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-6197",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Cent van Curaçao, 1943. Unidentified maker, 1943. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-6197"
+        },
+        {
+          "label": "Wikidata Q1345",
+          "url": "https://www.wikidata.org/wiki/Q1345"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100385",
+      "title": "1/4 gulden van Curacao, 1944",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1944,
+      "yearEarliest": 1944,
+      "yearLatest": 1944,
+      "toleranceYears": 10,
+      "lat": 39.739166666667,
+      "lon": -104.98472222222,
+      "placeDisplay": "Denver",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1944\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "20th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100385.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-6198",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "1/4 gulden van Curacao, 1944. Unidentified maker, 1944. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-6198"
+        },
+        {
+          "label": "Wikidata Q16554",
+          "url": "https://www.wikidata.org/wiki/Q16554"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100386",
+      "title": "Cent van Curaçao, 1944",
+      "description": "A coin from the Rijksmuseum collection.",
+      "year": 1944,
+      "yearEarliest": 1944,
+      "yearLatest": 1944,
+      "toleranceYears": 10,
+      "lat": 39.739166666667,
+      "lon": -104.98472222222,
+      "placeDisplay": "Denver",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1944\").",
+      "difficulty": 3,
+      "category": "coin",
+      "eraBucket": "20th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100386.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-6199",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Cent van Curaçao, 1944. Unidentified maker, 1944. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-MP-1-6199"
+        },
+        {
+          "label": "Wikidata Q16554",
+          "url": "https://www.wikidata.org/wiki/Q16554"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100435",
+      "title": "Schutterspenning van Leiden",
+      "description": "A schutterspenning from the Rijksmuseum collection.",
+      "year": 1646,
+      "yearEarliest": 1646,
+      "yearLatest": 1646,
+      "toleranceYears": 10,
+      "lat": 52.16,
+      "lon": 4.49,
+      "placeDisplay": "Leiden",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1646\").",
+      "difficulty": 3,
+      "category": "schutterspenning",
+      "eraBucket": "17th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100435.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-6-1",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Schutterspenning van Leiden. Unidentified maker, 1646. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-6-1"
+        },
+        {
+          "label": "Wikidata Q43631",
+          "url": "https://www.wikidata.org/wiki/Q43631"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100436",
+      "title": "Schutterspenning van Leiden",
+      "description": "A schutterspenning from the Rijksmuseum collection.",
+      "year": 1650,
+      "yearEarliest": 1650,
+      "yearLatest": 1650,
+      "toleranceYears": 10,
+      "lat": 52.16,
+      "lon": 4.49,
+      "placeDisplay": "Leiden",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1650\").",
+      "difficulty": 3,
+      "category": "schutterspenning",
+      "eraBucket": "17th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100436.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-6-2",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Schutterspenning van Leiden. Unidentified maker, 1650. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-6-2"
+        },
+        {
+          "label": "Wikidata Q43631",
+          "url": "https://www.wikidata.org/wiki/Q43631"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100437",
+      "title": "Schutterspenning van Leiden",
+      "description": "A schutterspenning from the Rijksmuseum collection.",
+      "year": 1652,
+      "yearEarliest": 1652,
+      "yearLatest": 1652,
+      "toleranceYears": 10,
+      "lat": 52.16,
+      "lon": 4.49,
+      "placeDisplay": "Leiden",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1652\").",
+      "difficulty": 3,
+      "category": "schutterspenning",
+      "eraBucket": "17th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100437.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-6-3",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Schutterspenning van Leiden. Unidentified maker, 1652. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-6-3"
+        },
+        {
+          "label": "Wikidata Q43631",
+          "url": "https://www.wikidata.org/wiki/Q43631"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100438",
+      "title": "Schutterspenning van Leiden",
+      "description": "A schutterspenning from the Rijksmuseum collection.",
+      "year": 1653,
+      "yearEarliest": 1653,
+      "yearLatest": 1653,
+      "toleranceYears": 10,
+      "lat": 52.16,
+      "lon": 4.49,
+      "placeDisplay": "Leiden",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1653\").",
+      "difficulty": 3,
+      "category": "schutterspenning",
+      "eraBucket": "17th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100438.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-6-4",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Schutterspenning van Leiden. Unidentified maker, 1653. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-6-4"
+        },
+        {
+          "label": "Wikidata Q43631",
+          "url": "https://www.wikidata.org/wiki/Q43631"
+        }
+      ]
+    },
+    {
+      "id": "rijks-20010044",
+      "title": "Filips de Goede, hertog van Bourgondie, rekenpenning van het hertogdom Brabant",
+      "description": "A jeton from the Rijksmuseum collection.",
+      "year": 1430,
+      "yearEarliest": 1430,
+      "yearLatest": 1467,
+      "toleranceYears": 10,
+      "lat": 50.78333333,
+      "lon": 4.63333333,
+      "placeDisplay": "Province of Brabant",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1430 - 1467\").",
+      "difficulty": 3,
+      "category": "jeton",
+      "eraBucket": "15th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-20010044.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/NG-VG-3-8",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Filips de Goede, hertog van Bourgondie, rekenpenning van het hertogdom Brabant. Unidentified maker, 1430 - 1467. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/NG-VG-3-8"
+        },
+        {
+          "label": "Wikidata Q848831",
+          "url": "https://www.wikidata.org/wiki/Q848831"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100453",
+      "title": "Schutterspenning van Enkhuizen",
+      "description": "A schutterspenning from the Rijksmuseum collection.",
+      "year": 1688,
+      "yearEarliest": 1688,
+      "yearLatest": 1688,
+      "toleranceYears": 10,
+      "lat": 52.7,
+      "lon": 5.2833333333333,
+      "placeDisplay": "Enkhuizen",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1688\").",
+      "difficulty": 3,
+      "category": "schutterspenning",
+      "eraBucket": "17th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100453.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-9-1",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Schutterspenning van Enkhuizen. Unidentified maker, 1688. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-9-1"
+        },
+        {
+          "label": "Wikidata Q9918",
+          "url": "https://www.wikidata.org/wiki/Q9918"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100454",
+      "title": "Schutterspenning van Enkhuizen",
+      "description": "A schutterspenning from the Rijksmuseum collection.",
+      "year": 1688,
+      "yearEarliest": 1688,
+      "yearLatest": 1688,
+      "toleranceYears": 10,
+      "lat": 52.7,
+      "lon": 5.2833333333333,
+      "placeDisplay": "Enkhuizen",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1688\").",
+      "difficulty": 3,
+      "category": "schutterspenning",
+      "eraBucket": "17th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100454.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-9-2",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Schutterspenning van Enkhuizen. Unidentified maker, 1688. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-9-2"
+        },
+        {
+          "label": "Wikidata Q9918",
+          "url": "https://www.wikidata.org/wiki/Q9918"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100458",
+      "title": "Schutterspenning van Grootebroek 1689",
+      "description": "A schutterspenning from the Rijksmuseum collection.",
+      "year": 1689,
+      "yearEarliest": 1689,
+      "yearLatest": 1689,
+      "toleranceYears": 10,
+      "lat": 52.6989,
+      "lon": 5.2189,
+      "placeDisplay": "Grootebroek",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1689\").",
+      "difficulty": 3,
+      "category": "schutterspenning",
+      "eraBucket": "17th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100458.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-11",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Schutterspenning van Grootebroek 1689. Unidentified maker, 1689. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-11"
+        },
+        {
+          "label": "Wikidata Q429309",
+          "url": "https://www.wikidata.org/wiki/Q429309"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100467",
+      "title": "Plaatje met opschrift, uit een bom van de troepen van de Bisschop van Munster, binnen Groningen geworpen",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1672,
+      "yearEarliest": 1672,
+      "yearLatest": 1672,
+      "toleranceYears": 10,
+      "lat": 53.258055555556,
+      "lon": 6.7377777777778,
+      "placeDisplay": "Groningen",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"ca. 1672\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "17th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100467.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-16-1",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Plaatje met opschrift, uit een bom van de troepen van de Bisschop van Munster, binnen Groningen geworpen. Unidentified maker, ca. 1672. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-16-1"
+        },
+        {
+          "label": "Wikidata Q752",
+          "url": "https://www.wikidata.org/wiki/Q752"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100468",
+      "title": "Gedenkpenning voor de Groninger studenten die gedurende het beleg zich dapper onderscheidden",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1672,
+      "yearEarliest": 1672,
+      "yearLatest": 1672,
+      "toleranceYears": 10,
+      "lat": 53.258055555556,
+      "lon": 6.7377777777778,
+      "placeDisplay": "Groningen",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1672\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "17th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100468.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-16-2",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Gedenkpenning voor de Groninger studenten die gedurende het beleg zich dapper onderscheidden. Unidentified maker, 1672. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-16-2"
+        },
+        {
+          "label": "Wikidata Q752",
+          "url": "https://www.wikidata.org/wiki/Q752"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100469",
+      "title": "Gedenkpenning van het beleg en ontzet van Groningen en het stormenderhand veroveren van Coevorden",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1672,
+      "yearEarliest": 1672,
+      "yearLatest": 1672,
+      "toleranceYears": 10,
+      "lat": 53.258055555556,
+      "lon": 6.7377777777778,
+      "placeDisplay": "Groningen",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1672\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "17th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100469.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-17",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Gedenkpenning van het beleg en ontzet van Groningen en het stormenderhand veroveren van Coevorden. Unidentified maker, 1672. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-17"
+        },
+        {
+          "label": "Wikidata Q752",
+          "url": "https://www.wikidata.org/wiki/Q752"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100484",
+      "title": "Koningspenning der Ridderlijke Confrerie van de Handbussche te Delft",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1718,
+      "yearEarliest": 1718,
+      "yearLatest": 1792,
+      "toleranceYears": 10,
+      "lat": 52.01166666666666,
+      "lon": 4.359166666666667,
+      "placeDisplay": "Delft",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"ca. 1718 - ca. 1792\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100484.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-23-1-1",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Koningspenning der Ridderlijke Confrerie van de Handbussche te Delft. Unidentified maker, ca. 1718 - ca. 1792. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-23-1-1"
+        },
+        {
+          "label": "Wikidata Q690",
+          "url": "https://www.wikidata.org/wiki/Q690"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100525",
+      "title": "Ereprijs van het patriottisch wapengenootschap te Alkmaar",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1787,
+      "yearEarliest": 1787,
+      "yearLatest": 1787,
+      "toleranceYears": 10,
+      "lat": 52.6289,
+      "lon": 4.74403,
+      "placeDisplay": "Alkmaar",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1787\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100525.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-49-1",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Ereprijs van het patriottisch wapengenootschap te Alkmaar. Unidentified maker, 1787. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-49-1"
+        },
+        {
+          "label": "Wikidata Q972",
+          "url": "https://www.wikidata.org/wiki/Q972"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100591",
+      "title": "Huldepenning aan de schutterij te Rotterdam voor hun optreden tijdens de ongeregeldheden van 27 september tot 3 oktober 1889",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1889,
+      "yearEarliest": 1889,
+      "yearLatest": 1889,
+      "toleranceYears": 10,
+      "lat": 51.92,
+      "lon": 4.48,
+      "placeDisplay": "Rotterdam",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1889\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100591.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-81-1-1",
+          "licenceCode": "PD",
+          "creator": "Kempen, J.M. van (firma)",
+          "displayCredit": "Huldepenning aan de schutterij te Rotterdam voor hun optreden tijdens de ongeregeldheden van 27 september tot 3 oktober 1889. Kempen, J.M. van (firma), 1889. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-81-1-1"
+        },
+        {
+          "label": "Wikidata Q34370",
+          "url": "https://www.wikidata.org/wiki/Q34370"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100686",
+      "title": "Prijspenning van het Korps Koninklijke Scherpschutters Rotterdam",
+      "description": "A medal from the Rijksmuseum collection.",
+      "year": 1894,
+      "yearEarliest": 1894,
+      "yearLatest": 1894,
+      "toleranceYears": 10,
+      "lat": 51.92,
+      "lon": 4.48,
+      "placeDisplay": "Rotterdam",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1894\").",
+      "difficulty": 3,
+      "category": "medal",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100686.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-107-6",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Prijspenning van het Korps Koninklijke Scherpschutters Rotterdam. Unidentified maker, 1894. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-107-6"
+        },
+        {
+          "label": "Wikidata Q34370",
+          "url": "https://www.wikidata.org/wiki/Q34370"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100703",
+      "title": "Prijspenning van de Scherpschutters Vereeniging Gelria te Zutphen, 1891, tweede prijs voor schieten met flobert-patronen",
+      "description": "A medal from the Rijksmuseum collection.",
+      "year": 1891,
+      "yearEarliest": 1891,
+      "yearLatest": 1891,
+      "toleranceYears": 10,
+      "lat": 52.14,
+      "lon": 6.195,
+      "placeDisplay": "Zutphen",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1891\").",
+      "difficulty": 3,
+      "category": "medal",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100703.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-113",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Prijspenning van de Scherpschutters Vereeniging Gelria te Zutphen, 1891, tweede prijs voor schieten met flobert-patronen. Unidentified maker, 1891. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-113"
+        },
+        {
+          "label": "Wikidata Q109535",
+          "url": "https://www.wikidata.org/wiki/Q109535"
+        }
+      ]
+    },
+    {
+      "id": "rijks-20010072",
+      "title": "De Staten van het Kwartier van Nijmegen plechtig ingehuldigd in het Hooge bewind van het graafschap Kuilenburg, penning vereerd aan de afgevaardigde",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1720,
+      "yearEarliest": 1720,
+      "yearLatest": 1720,
+      "toleranceYears": 10,
+      "lat": 52.316666666667,
+      "lon": 5.55,
+      "placeDisplay": "Netherlands",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1720\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-20010072.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/NG-VG-1-2171",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "De Staten van het Kwartier van Nijmegen plechtig ingehuldigd in het Hooge bewind van het graafschap Kuilenburg, penning vereerd aan de afgevaardigde. Unidentified maker, 1720. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/NG-VG-1-2171"
+        },
+        {
+          "label": "Wikidata Q55",
+          "url": "https://www.wikidata.org/wiki/Q55"
+        }
+      ]
+    },
+    {
+      "id": "rijks-20010074",
+      "title": "Het Armenhuis te Rotterdam",
+      "description": "A print from the Rijksmuseum collection.",
+      "year": 1790,
+      "yearEarliest": 1790,
+      "yearLatest": 1800,
+      "toleranceYears": 10,
+      "lat": 52.316666666667,
+      "lon": 5.55,
+      "placeDisplay": "Netherlands",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1790 - 1800\").",
+      "difficulty": 3,
+      "category": "print",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-20010074.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-ZG-1-8-169",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Het Armenhuis te Rotterdam. Unidentified maker, 1790 - 1800. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-ZG-1-8-169"
+        },
+        {
+          "label": "Wikidata Q55",
+          "url": "https://www.wikidata.org/wiki/Q55"
+        }
+      ]
+    },
+    {
+      "id": "rijks-20010075",
+      "title": "Armenhuis aan het Spui, Den Haag",
+      "description": "A stereograph from the Rijksmuseum collection.",
+      "year": 1859,
+      "yearEarliest": 1859,
+      "yearLatest": 1865,
+      "toleranceYears": 10,
+      "lat": 52.08,
+      "lon": 4.31,
+      "placeDisplay": "The Hague",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1859 - 1865\").",
+      "difficulty": 3,
+      "category": "stereograph",
+      "eraBucket": "19th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-20010075.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/RP-F-F11947",
+          "licenceCode": "PD",
+          "creator": "Pieter Oosterhuis",
+          "displayCredit": "Armenhuis aan het Spui, Den Haag. Pieter Oosterhuis, 1859 - 1865. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/RP-F-F11947"
+        },
+        {
+          "label": "Wikidata Q36600",
+          "url": "https://www.wikidata.org/wiki/Q36600"
+        }
+      ]
+    },
+    {
+      "id": "rijks-20010076",
+      "title": "Inhuldiging van Frans II, Duits keizer als graaf van Henegouwen",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1792,
+      "yearEarliest": 1792,
+      "yearLatest": 1792,
+      "toleranceYears": 10,
+      "lat": 50.846666666666664,
+      "lon": 4.351666666666667,
+      "placeDisplay": "Brussels",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1792\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-20010076.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/NG-VG-1-3015",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Inhuldiging van Frans II, Duits keizer als graaf van Henegouwen. Unidentified maker, 1792. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/NG-VG-1-3015"
+        },
+        {
+          "label": "Wikidata Q239",
+          "url": "https://www.wikidata.org/wiki/Q239"
+        }
+      ]
+    },
+    {
+      "id": "rijks-20010077",
+      "title": "Inhuldiging van Frans II, Duits keizer als graaf van Henegouwen",
+      "description": "A history medal from the Rijksmuseum collection.",
+      "year": 1792,
+      "yearEarliest": 1792,
+      "yearLatest": 1792,
+      "toleranceYears": 10,
+      "lat": 50.846666666666664,
+      "lon": 4.351666666666667,
+      "placeDisplay": "Brussels",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1792\").",
+      "difficulty": 3,
+      "category": "history medal",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-20010077.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/NG-VG-1-3016",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Inhuldiging van Frans II, Duits keizer als graaf van Henegouwen. Unidentified maker, 1792. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/NG-VG-1-3016"
+        },
+        {
+          "label": "Wikidata Q239",
+          "url": "https://www.wikidata.org/wiki/Q239"
+        }
+      ]
+    },
+    {
+      "id": "rijks-20010078",
+      "title": "Hertogdom Henegouwen",
+      "description": "A jeton from the Rijksmuseum collection.",
+      "year": 1563,
+      "yearEarliest": 1563,
+      "yearLatest": 1563,
+      "toleranceYears": 10,
+      "lat": 50.641111111111,
+      "lon": 4.6680555555556,
+      "placeDisplay": "Belgium",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1563\").",
+      "difficulty": 3,
+      "category": "jeton",
+      "eraBucket": "16th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-20010078.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/NG-VG-3-380",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Hertogdom Henegouwen. Unidentified maker, 1563. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/NG-VG-3-380"
+        },
+        {
+          "label": "Wikidata Q31",
+          "url": "https://www.wikidata.org/wiki/Q31"
+        }
+      ]
+    },
+    {
+      "id": "rijks-20010079",
+      "title": "Hertogdom Henegouwen",
+      "description": "A jeton from the Rijksmuseum collection.",
+      "year": 1565,
+      "yearEarliest": 1565,
+      "yearLatest": 1565,
+      "toleranceYears": 10,
+      "lat": 50.641111111111,
+      "lon": 4.6680555555556,
+      "placeDisplay": "Belgium",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1565\").",
+      "difficulty": 3,
+      "category": "jeton",
+      "eraBucket": "16th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-20010079.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/NG-VG-3-380-A",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Hertogdom Henegouwen. Unidentified maker, 1565. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/NG-VG-3-380-A"
+        },
+        {
+          "label": "Wikidata Q31",
+          "url": "https://www.wikidata.org/wiki/Q31"
+        }
+      ]
+    },
+    {
+      "id": "rijks-20010080",
+      "title": "Graafschap Henegouwen",
+      "description": "A jeton from the Rijksmuseum collection.",
+      "year": 1581,
+      "yearEarliest": 1581,
+      "yearLatest": 1581,
+      "toleranceYears": 10,
+      "lat": 50.641111111111,
+      "lon": 4.6680555555556,
+      "placeDisplay": "Belgium",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1581\").",
+      "difficulty": 3,
+      "category": "jeton",
+      "eraBucket": "16th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-20010080.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/NG-VG-3-552",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Graafschap Henegouwen. Unidentified maker, 1581. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/NG-VG-3-552"
+        },
+        {
+          "label": "Wikidata Q31",
+          "url": "https://www.wikidata.org/wiki/Q31"
+        }
+      ]
+    },
+    {
+      "id": "rijks-20010081",
+      "title": "Henegouwen houdt vast aan de rooms-katholieke godsdienst",
+      "description": "A jeton from the Rijksmuseum collection.",
+      "year": 1582,
+      "yearEarliest": 1582,
+      "yearLatest": 1582,
+      "toleranceYears": 10,
+      "lat": 50.641111111111,
+      "lon": 4.6680555555556,
+      "placeDisplay": "Belgium",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1582\").",
+      "difficulty": 3,
+      "category": "jeton",
+      "eraBucket": "16th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-20010081.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/NG-VG-3-590",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Henegouwen houdt vast aan de rooms-katholieke godsdienst. Unidentified maker, 1582. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/NG-VG-3-590"
+        },
+        {
+          "label": "Wikidata Q31",
+          "url": "https://www.wikidata.org/wiki/Q31"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100811",
+      "title": "Presentiepenning Vrijwillige Burgerwacht Helmond, met nummer",
+      "description": "A medal from the Rijksmuseum collection.",
+      "year": 1918,
+      "yearEarliest": 1918,
+      "yearLatest": 1918,
+      "toleranceYears": 10,
+      "lat": 51.47968,
+      "lon": 5.65559,
+      "placeDisplay": "Helmond",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1918\").",
+      "difficulty": 3,
+      "category": "medal",
+      "eraBucket": "20th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100811.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-163",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Presentiepenning Vrijwillige Burgerwacht Helmond, met nummer. Unidentified maker, 1918. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-163"
+        },
+        {
+          "label": "Wikidata Q9844",
+          "url": "https://www.wikidata.org/wiki/Q9844"
+        }
+      ]
+    },
+    {
+      "id": "rijks-20010082",
+      "title": "Benarde toestand in Henegouwen",
+      "description": "A jeton from the Rijksmuseum collection.",
+      "year": 1582,
+      "yearEarliest": 1582,
+      "yearLatest": 1582,
+      "toleranceYears": 10,
+      "lat": 50.641111111111,
+      "lon": 4.6680555555556,
+      "placeDisplay": "Belgium",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"1582\").",
+      "difficulty": 3,
+      "category": "jeton",
+      "eraBucket": "16th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-20010082.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/NG-VG-3-591",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Benarde toestand in Henegouwen. Unidentified maker, 1582. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/NG-VG-3-591"
+        },
+        {
+          "label": "Wikidata Q31",
+          "url": "https://www.wikidata.org/wiki/Q31"
+        }
+      ]
+    },
+    {
+      "id": "rijks-200100820",
+      "title": "Schietprijs voor dienstdoende schutterij Leeuwarden",
+      "description": "A schutterspenning from the Rijksmuseum collection.",
+      "year": 1800,
+      "yearEarliest": 1800,
+      "yearLatest": 1920,
+      "toleranceYears": 10,
+      "lat": 53.2,
+      "lon": 5.7833333333333,
+      "placeDisplay": "Leeuwarden",
+      "placePrecisionKm": 5,
+      "explanation": "Held in the Rijksmuseum collection, Amsterdam.",
+      "dateReasoning": "Dated by the Rijksmuseum (\"ca. 1800 - ca. 1920\").",
+      "difficulty": 3,
+      "category": "schutterspenning",
+      "eraBucket": "18th century",
+      "media": [
+        {
+          "url": "/api/media/rijks-200100820.webp",
+          "sourceUrl": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-172",
+          "licenceCode": "PD",
+          "creator": "Unidentified maker",
+          "displayCredit": "Schietprijs voor dienstdoende schutterij Leeuwarden. Unidentified maker, ca. 1800 - ca. 1920. Rijksmuseum, Amsterdam. Public domain."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rijksmuseum collection record",
+          "url": "https://www.rijksmuseum.nl/en/collection/KOG-S-MP-172"
+        },
+        {
+          "label": "Wikidata Q25390",
+          "url": "https://www.wikidata.org/wiki/Q25390"
+        }
+      ]
+    }
+  ]
+}

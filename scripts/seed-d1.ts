@@ -164,6 +164,11 @@ function toValues(challenge: Challenge): string {
  *
  * Sorted by id and free of timestamps, so an unchanged corpus produces an
  * identical file and a diff only ever shows a real content change.
+ *
+ * The file clears the table first. `INSERT OR REPLACE` alone only adds and
+ * updates, so a corpus that loses a challenge (the merge drops them to buy
+ * variety) would leave the dropped row behind for ever — the database must be
+ * exactly the corpus, not the corpus plus history.
  */
 function renderSql(corpus: Corpus): string {
   const lines = [
@@ -174,6 +179,9 @@ function renderSql(corpus: Corpus): string {
     '--',
     '-- Generated file, do not edit. Re-run `npm run seed:d1` after changing the',
     '-- corpus; the rows are ordered by id so the file is stable.',
+    '',
+    '-- The corpus is the whole truth: anything it no longer lists is gone.',
+    'DELETE FROM challenges;',
     '',
   ];
 

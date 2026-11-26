@@ -17,6 +17,7 @@
     "import:met": "tsx scripts/import-met.ts",
     "import:rijks": "tsx scripts/import-rijks.ts",
     "seed:d1": "tsx scripts/seed-d1.ts",
+    "merge:challenges": "tsx scripts/merge-challenges.ts",
     "process:images": "tsx scripts/process-images.ts",
     "test": "npm run test --workspaces --if-present",
     "verify": "npm run typecheck && npm run test"

@@ -99,6 +99,16 @@ const CC0_DEDICATION = /creativecommons\.org\/publicdomain\/zero\/1\.0/;
 
 const DEFAULT_TARGET = 50;
 const DEFAULT_MAX_SCAN = 500;
+
+/**
+ * How many objects to inspect per challenge asked for, when `--max-scan` is
+ * not given.
+ *
+ * Roughly a quarter of the objects scanned survive the coordinate filter, so a
+ * fixed 500 would quietly undershoot any target above ~120. Scaling with the
+ * target keeps `--target 180` a one-number run.
+ */
+const SCAN_PER_TARGET = 12;
 const DEFAULT_TOLERANCE_YEARS = 10;
 const DEFAULT_DIFFICULTY: Difficulty = 3;
 
@@ -115,7 +125,8 @@ const USAGE = `Rijksmuseum importer
   npm run import:rijks -- [options]
 
   --target <n>     challenges to import before stopping (default ${DEFAULT_TARGET})
-  --max-scan <n>   hard cap on objects inspected (default ${DEFAULT_MAX_SCAN})
+  --max-scan <n>   hard cap on objects inspected (default ${SCAN_PER_TARGET}x target,
+                   at least ${DEFAULT_MAX_SCAN})
   --type <text>    extra \`type=\` search filter (e.g. painting, print)
   --out <path>     corpus file (default scripts/data/rijks-challenges.json)`;
 
@@ -708,10 +719,13 @@ function parseDateRange(
  * Asks IIIF for a bounded plate.
  *
  * `/full/max/` returns the archival scan; 1600 px is what the image pipeline
- * downscales to anyway, so the download should not start at full size.
+ * downscales to anyway, so the download should not start at full size. The size
+ * is written as `!1600,1600` (best fit, never upscales) rather than `1600,`:
+ * IIIF v3 answers 400 when an exact width is larger than the source, and the
+ * collection holds plenty of plates narrower than 1600 px.
  */
 function imageForPipeline(url: string): string {
-  return url.replace('/full/max/', '/full/1600,/');
+  return url.replace(/\/full\/(max|\d+,|!\d+,\d+)\//, '/full/!1600,1600/');
 }
 
 function placePrecisionKm(precision: number): number {
@@ -911,7 +925,7 @@ function parseCount(raw: string, fallback: number, label: string): number {
 
 function parseArgs(argv: readonly string[]): CliOptions {
   let target = DEFAULT_TARGET;
-  let maxScan = DEFAULT_MAX_SCAN;
+  let maxScan: number | null = null;
   let type = '';
   let outPath = resolve(SCRIPT_DIR, 'data/rijks-challenges.json');
 
@@ -952,7 +966,12 @@ function parseArgs(argv: readonly string[]): CliOptions {
     }
   }
 
-  return { target, maxScan, type, outPath };
+  // A scan cap below the target's needs would stop the run mid-way and write a
+  // short corpus that looks like a data shortage rather than a budget choice.
+  const scanCap =
+    maxScan ?? Math.max(DEFAULT_MAX_SCAN, target * SCAN_PER_TARGET);
+
+  return { target, maxScan: scanCap, type, outPath };
 }
 
 // --- run -------------------------------------------------------------------
