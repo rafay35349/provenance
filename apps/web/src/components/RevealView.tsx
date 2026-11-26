@@ -1,4 +1,6 @@
 import type { ClientMessage, RoomState } from '@heg/game-core';
+import { useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
 
 import type { RevealResult } from '../hooks/useGameSocket';
 import { GameMap } from './GameMap';
@@ -6,6 +8,24 @@ import { GameMap } from './GameMap';
 /** The editorial button shape, as used on the register and in the lobby. */
 const BUTTON_CLASS =
   'border border-archive-ink px-5 py-2 font-archive-mono text-[0.6875rem] uppercase tracking-[0.2em] transition-colors hover:bg-archive-ink hover:text-archive-paper disabled:cursor-not-allowed disabled:border-archive-rule disabled:text-archive-ink-soft disabled:hover:bg-transparent disabled:hover:text-archive-ink-soft';
+
+/**
+ * Desktop panel bounds, in pixels.
+ *
+ * The dossier keeps a readable measure and the map keeps enough room to read a
+ * pin, so the divider can never squeeze either side out of existence.
+ */
+const DEFAULT_PANEL_WIDTH = 480;
+const MIN_PANEL_WIDTH = 320;
+const MIN_MAP_WIDTH = 320;
+const KEYBOARD_STEP = 32;
+
+/** Keeps the drag inside the bounds even when the window is very narrow. */
+function clampPanelWidth(value: number): number {
+  const widest = Math.max(MIN_PANEL_WIDTH, window.innerWidth - MIN_MAP_WIDTH);
+
+  return Math.min(Math.max(value, MIN_PANEL_WIDTH), widest);
+}
 
 interface RevealViewProps {
   readonly state: RoomState;
@@ -21,6 +41,10 @@ interface RevealViewProps {
  *
  * Two marks on the map, not two colours: a crosshair for the guess and a square
  * for the truth, so the comparison survives a greyscale print.
+ *
+ * The split between dossier and map is draggable and can be collapsed. Both are
+ * plain React state plus window mouse listeners — a divider is a few lines of
+ * arithmetic, and a chart library would drag in a design system with it.
  */
 export function RevealView({
   state,
@@ -28,6 +52,48 @@ export function RevealView({
   reveal,
   onSend,
 }: RevealViewProps) {
+  const [panelWidth, setPanelWidth] = useState(DEFAULT_PANEL_WIDTH);
+  const [mapCollapsed, setMapCollapsed] = useState(false);
+  const [dragging, setDragging] = useState(false);
+
+  // The drag lives on the window, not the divider: the pointer routinely runs
+  // ahead of the handle, and a mousedown/mousemove pair on the handle itself
+  // would drop the drag the moment it did.
+  useEffect(() => {
+    if (!dragging) {
+      return undefined;
+    }
+
+    const handleMove = (event: MouseEvent): void => {
+      if (mapCollapsed) {
+        return;
+      }
+
+      setPanelWidth(clampPanelWidth(event.clientX));
+    };
+
+    const handleUp = (): void => {
+      setDragging(false);
+    };
+
+    window.addEventListener('mousemove', handleMove);
+    window.addEventListener('mouseup', handleUp);
+
+    const { body } = document;
+    const previousUserSelect = body.style.userSelect;
+    const previousCursor = body.style.cursor;
+
+    body.style.userSelect = 'none';
+    body.style.cursor = 'col-resize';
+
+    return () => {
+      window.removeEventListener('mousemove', handleMove);
+      window.removeEventListener('mouseup', handleUp);
+      body.style.userSelect = previousUserSelect;
+      body.style.cursor = previousCursor;
+    };
+  }, [dragging, mapCollapsed]);
+
   const me = state.players[sessionId];
   const isHost = me?.isHost === true;
   const ownGuess = state.guesses[sessionId];
@@ -41,39 +107,67 @@ export function RevealView({
     (left, right) => right.score - left.score || left.seat - right.seat,
   );
 
-  return (
-    <div className="fixed inset-0 flex flex-col bg-archive-paper md:flex-row">
-      {/* Map first on narrow screens: the comparison matters more than the prose. */}
-      <div className="relative h-[38vh] shrink-0 border-b border-archive-rule md:order-2 md:h-auto md:flex-1 md:border-b-0 md:border-l">
-        <GameMap guess={ownGuess ?? null} answer={answer} />
-      </div>
+  // A custom property rather than an inline width: the width must not apply on
+  // the stacked narrow-screen layout, where the panel is full-width.
+  const rootStyle = {
+    '--panel-width': `${String(panelWidth)}px`,
+  } as CSSProperties;
 
-      <section className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 py-5 md:order-1 md:w-[clamp(22rem,36vw,32rem)] md:flex-none md:border-r md:border-archive-rule md:px-8 md:py-8">
-        <header className="border-b border-archive-rule pb-3">
-          <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.28em] text-archive-accent">
-            Round {String(roundIndex + 1).padStart(2, '0')} · Revealed
-          </p>
-          <h1 className="mt-2 font-archive-serif text-2xl leading-tight">
-            {evidence?.title ?? 'Round revealed'}
-          </h1>
+  return (
+    <div
+      className="fixed inset-0 flex flex-col bg-archive-paper md:flex-row"
+      style={rootStyle}
+    >
+      <section
+        className={`flex min-h-0 flex-1 flex-col overflow-y-auto px-6 py-5 md:order-1 md:flex-none md:border-r md:border-archive-rule md:px-8 md:py-8 ${
+          mapCollapsed ? 'md:w-full' : 'md:w-[var(--panel-width)]'
+        }`}
+      >
+        <header className="flex items-start justify-between gap-3 border-b border-archive-rule pb-3">
+          <div className="min-w-0">
+            <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.28em] text-archive-accent">
+              Round {String(roundIndex + 1).padStart(2, '0')} · Revealed
+            </p>
+            <h1 className="mt-2 font-archive-serif text-2xl leading-tight">
+              {evidence?.title ?? 'Round revealed'}
+            </h1>
+          </div>
+
+          <button
+            type="button"
+            aria-pressed={mapCollapsed}
+            onClick={() => {
+              setMapCollapsed((collapsed) => !collapsed);
+              setDragging(false);
+            }}
+            className="shrink-0 border border-archive-rule px-2 py-1 font-archive-mono text-[0.5625rem] uppercase tracking-[0.16em] text-archive-ink-soft transition-colors hover:border-archive-ink hover:text-archive-ink"
+          >
+            {mapCollapsed ? 'Show map' : 'Hide map'}
+          </button>
         </header>
 
+        {/*
+         * `flex-1` alone is not enough: with the dossier stacked above and
+         * below it, a short window shrinks the plate to a thumbnail. The
+         * minimum is the floor the plate never goes under; past that the panel
+         * scrolls, which is the part that can afford to move.
+         */}
         {evidence?.mediaUrl !== null && evidence?.mediaUrl !== undefined ? (
-          <figure className="mt-4">
-            <div className="border border-archive-rule bg-archive-paper-deep/40 p-2">
+          <figure className="mt-4 flex min-h-[55vh] flex-1 flex-col gap-2">
+            <div className="relative min-h-0 flex-1 overflow-hidden border border-archive-rule bg-archive-paper p-2">
               <img
                 src={evidence.mediaUrl}
                 alt={evidence.title}
-                className="max-h-[26vh] w-full object-cover"
+                className="h-full w-full object-contain"
               />
             </div>
-            <figcaption className="mt-2 font-archive-mono text-[0.5625rem] uppercase leading-relaxed tracking-[0.16em] text-archive-ink-soft">
+            <figcaption className="shrink-0 font-archive-mono text-[0.5625rem] uppercase leading-relaxed tracking-[0.16em] text-archive-ink-soft">
               {evidence.mediaCredit}
             </figcaption>
           </figure>
         ) : null}
 
-        <div className="mt-4 grid grid-cols-2 gap-4 border-y border-archive-rule py-3">
+        <div className="mt-4 grid shrink-0 grid-cols-2 gap-4 border-y border-archive-rule py-3">
           <div>
             <p className="font-archive-mono text-[0.5625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
               Your guess
@@ -103,7 +197,7 @@ export function RevealView({
           </div>
         </div>
 
-        <div className="mt-3 flex items-baseline justify-between font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
+        <div className="mt-3 flex shrink-0 items-baseline justify-between font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
           <p>
             This round{' '}
             <span className="text-archive-ink">+{roundPoints}</span>
@@ -118,7 +212,7 @@ export function RevealView({
             No dossier for this round — the room was re-entered after the lock
           </p>
         ) : (
-          <div className="mt-4 space-y-4">
+          <div className="mt-4 shrink-0 space-y-4">
             <p className="font-archive-serif text-base leading-relaxed text-archive-ink-soft">
               {evidence.description}
             </p>
@@ -143,7 +237,7 @@ export function RevealView({
           </div>
         )}
 
-        <ol className="mt-6 divide-y divide-archive-rule border-t border-archive-rule">
+        <ol className="mt-6 shrink-0 divide-y divide-archive-rule border-t border-archive-rule">
           {rankings.map((player, index) => (
             <li key={player.id} className="flex items-baseline gap-3 py-2">
               <span className="w-6 font-archive-mono text-[0.625rem] text-archive-ink-soft">
@@ -170,7 +264,7 @@ export function RevealView({
           ))}
         </ol>
 
-        <div className="mt-6 border-t border-archive-rule pt-4">
+        <div className="mt-6 shrink-0 border-t border-archive-rule pt-4">
           {isHost ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <button
@@ -194,6 +288,51 @@ export function RevealView({
           )}
         </div>
       </section>
+
+      {mapCollapsed ? null : (
+        <>
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize the dossier panel"
+            aria-valuenow={panelWidth}
+            aria-valuemin={MIN_PANEL_WIDTH}
+            aria-valuemax={Math.max(
+              MIN_PANEL_WIDTH,
+              window.innerWidth - MIN_MAP_WIDTH,
+            )}
+            tabIndex={0}
+            title="Drag to resize · double-click to reset"
+            onMouseDown={(event) => {
+              event.preventDefault();
+              setDragging(true);
+            }}
+            onDoubleClick={() => {
+              setPanelWidth(DEFAULT_PANEL_WIDTH);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                setPanelWidth((width) => clampPanelWidth(width - KEYBOARD_STEP));
+              }
+
+              if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                setPanelWidth((width) => clampPanelWidth(width + KEYBOARD_STEP));
+              }
+            }}
+            className={`hidden w-1 shrink-0 cursor-col-resize focus:outline-none md:order-2 md:block ${
+              dragging
+                ? 'bg-archive-accent'
+                : 'bg-archive-rule hover:bg-archive-accent focus:bg-archive-accent'
+            }`}
+          />
+
+          <div className="relative h-[38vh] shrink-0 border-b border-archive-rule md:order-3 md:h-auto md:min-w-0 md:flex-1 md:border-b-0">
+            <GameMap guess={ownGuess ?? null} answer={answer} />
+          </div>
+        </>
+      )}
     </div>
   );
 }

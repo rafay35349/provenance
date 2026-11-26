@@ -87,7 +87,14 @@ export function RoundView({
        * image's intrinsic size escapes the frame, overlaps the caption and eats
        * the layout height the map needs.
        */}
-      <section className="grid h-[55vh] shrink-0 grid-rows-[auto_minmax(0,1fr)_auto] gap-3 overflow-hidden border-b border-archive-rule px-6 py-5 md:h-auto md:max-h-none md:w-[clamp(20rem,34vw,29rem)] md:border-b-0 md:border-r md:px-8 md:py-8">
+      {/*
+       * A flex column, not a fixed-height grid: the plate takes whatever space
+       * the section has left after the header and the guess controls, so the
+       * frame grows with the window instead of being pinned to a viewport
+       * fraction. `min-h-0` on every link of that chain is what stops the
+       * image's intrinsic size from pushing the caption and the map out.
+       */}
+      <section className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto border-b border-archive-rule px-6 py-5 md:w-[clamp(20rem,34vw,29rem)] md:flex-none md:border-b-0 md:border-r md:px-8 md:py-8">
         <header className="flex items-baseline justify-between gap-3 border-b border-archive-rule pb-3">
           <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.28em] text-archive-accent">
             Round {String(state.currentRoundIndex + 1).padStart(2, '0')}
@@ -97,8 +104,9 @@ export function RoundView({
           </p>
         </header>
 
-        <figure className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-2">
-          <div className="relative min-h-0 overflow-hidden border border-archive-rule bg-archive-paper-deep/40 p-2">
+        <figure className="flex min-h-0 flex-1 flex-col gap-2">
+          {/* Same floor as the reveal: the plate never collapses to a sliver. */}
+          <div className="relative min-h-[9rem] flex-1 overflow-hidden border border-archive-rule bg-archive-paper p-2">
             <img
               src={plateUrl}
               alt="The plate for this round"
@@ -106,13 +114,13 @@ export function RoundView({
             />
           </div>
 
-          <figcaption className="flex items-center justify-between gap-3 font-archive-mono text-[0.5625rem] uppercase tracking-[0.18em] text-archive-ink-soft">
+          <figcaption className="flex shrink-0 items-center justify-between gap-3 font-archive-mono text-[0.5625rem] uppercase tracking-[0.18em] text-archive-ink-soft">
             <span>Place unknown</span>
             <span>Year unknown</span>
           </figcaption>
         </figure>
 
-        <div className="border-t border-archive-rule pt-3">
+        <div className="shrink-0 border-t border-archive-rule pt-3">
           {locked ? (
             <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
               Guess filed · awaiting the room
