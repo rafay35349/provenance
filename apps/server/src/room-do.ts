@@ -46,12 +46,20 @@ const MIN_ROUND_DURATION_MS = 1_000;
 const MAX_ROUND_DURATION_MS = 600_000;
 
 /**
- * How many challenges a deck may hold.
+ * The largest deck a host may ask for.
  *
- * The room plays a prefix of it, chosen by the host's round count. This is a
- * cheaper read than a whole corpus and it is all `RoomState` is allowed to know.
+ * The message guard enforces the same ceiling; clamping here as well means a
+ * deck is never built for a request the reducer would refuse.
  */
-const DECK_LIMIT = 5;
+const MAX_ROUND_COUNT = 10;
+
+/**
+ * Lead-in before a round's clock starts.
+ *
+ * The client shows a round card for this long, so it is folded into the
+ * deadline the authority sends: the card does not eat into playing time.
+ */
+const ROUND_LEAD_IN_MS = 3_000;
 
 /** Scoring knobs. They belong to the content difficulty, not to game-core. */
 const DISTANCE_MAX_POINTS = 5_000;
@@ -168,13 +176,61 @@ export class RoomDurableObject extends DurableObject<Env> {
   }
 
   override webSocketClose(ws: WebSocket): void {
-    // Seat cleanup and `isConnected` tracking land with reconnect support.
-    // The platform already removes the socket from getWebSockets().
+    // Read the attachment before closing: it is the only thing tying this socket
+    // to a seat, and the platform removes the socket from getWebSockets().
+    const playerId = this.readPlayerId(ws);
+
     try {
       ws.close();
     } catch {
       // Already closed.
     }
+
+    if (playerId === null) {
+      return;
+    }
+
+    const player = this.state.players[playerId];
+
+    // A reload opens the new socket before the old one closes, so a close only
+    // marks the seat empty when nothing else is still holding it.
+    if (
+      player === undefined ||
+      !player.isConnected ||
+      this.hasLiveSocket(playerId, ws)
+    ) {
+      return;
+    }
+
+    this.state = {
+      ...this.state,
+      players: {
+        ...this.state.players,
+        [playerId]: { ...player, isConnected: false },
+      },
+    };
+
+    // Nobody is waiting for this write; the room is still authoritative without
+    // it, and the next event persists the corrected roster anyway.
+    void this.persist();
+    this.broadcastState();
+  }
+
+  /**
+   * Whether another socket still holds this seat.
+   *
+   * The closing socket is skipped explicitly: a reload can leave it in the set
+   * for the length of the close handshake, and counting it would hide every
+   * genuine disconnect.
+   */
+  private hasLiveSocket(playerId: PlayerId, closing: WebSocket): boolean {
+    for (const socket of this.ctx.getWebSockets()) {
+      if (socket !== closing && this.readPlayerId(socket) === playerId) {
+        return true;
+      }
+    }
+
+    return false;
   }
 
   override webSocketError(ws: WebSocket): void {
@@ -255,7 +311,9 @@ export class RoomDurableObject extends DurableObject<Env> {
     // ticket; until then a matching id rebinds to that seat.
     const playerId = sessionId;
 
-    if (this.state.players[playerId] === undefined) {
+    const existing = this.state.players[playerId];
+
+    if (existing === undefined) {
       const player: Player = {
         id: playerId,
         displayName,
@@ -269,11 +327,27 @@ export class RoomDurableObject extends DurableObject<Env> {
       const next = roomReducer(this.state, { type: 'JOIN', player });
 
       if (next === this.state) {
+        // A seat unknown to the room, and the room is past the lobby: taking it
+        // now would join a round already in progress. Only a returning session
+        // id may enter mid-game, and that is the branch below.
         this.sendError(ws, 'join_rejected');
         return;
       }
 
       this.state = next;
+      await this.persist();
+    } else if (!existing.isConnected) {
+      // Reconnect. The seat is already this player's, so the phase does not
+      // matter: a reload during a round must land back on that round rather
+      // than be turned away as a latecomer. The name on the seat is kept — it
+      // was entered when the seat was taken.
+      this.state = {
+        ...this.state,
+        players: {
+          ...this.state.players,
+          [playerId]: { ...existing, isConnected: true },
+        },
+      };
       await this.persist();
     }
 
@@ -294,6 +368,7 @@ export class RoomDurableObject extends DurableObject<Env> {
           roundIndex: this.state.currentRoundIndex,
           challengeId: challenge.id,
           endsAt,
+          resumed: true,
           mediaUrl: plateUrlFor(challenge),
         });
       }
@@ -315,9 +390,12 @@ export class RoomDurableObject extends DurableObject<Env> {
     }
 
     // The reducer enforces this too; checking first buys the client a specific
-    // error instead of a generic `start_rejected`.
+    // error instead of a generic `start_rejected`. A disconnected guest is not
+    // waiting on anything, so a closed tab cannot hold the room hostage; the
+    // seat is counted again when it reconnects and marks ready.
     const notReady = Object.values(this.state.players).some(
-      (candidate) => !candidate.isHost && !candidate.isReady,
+      (candidate) =>
+        !candidate.isHost && candidate.isConnected && !candidate.isReady,
     );
 
     if (notReady) {
@@ -325,8 +403,14 @@ export class RoomDurableObject extends DurableObject<Env> {
       return;
     }
 
-    // Ids only: the answers stay in D1 until the round is locked.
-    const deck = await loadDeck(this.env.DB, DECK_LIMIT);
+    const roundCount = Math.min(
+      Math.max(config.roundCount, 1),
+      MAX_ROUND_COUNT,
+    );
+
+    // Ids only, drawn at random by D1: the answers stay in D1 until the round
+    // is locked, and no two games are handed the same set in the same order.
+    const deck = await loadDeck(this.env.DB, roundCount);
 
     if (deck.length === 0) {
       // An unseeded corpus is an operator problem, and the host is the one who
@@ -334,8 +418,6 @@ export class RoomDurableObject extends DurableObject<Env> {
       this.sendError(ws, 'no_challenges_available');
       return;
     }
-
-    const roundCount = Math.min(Math.max(config.roundCount, 1), deck.length);
 
     const next = roomReducer(this.state, {
       type: 'START_GAME',
@@ -522,7 +604,11 @@ export class RoomDurableObject extends DurableObject<Env> {
       return false;
     }
 
-    const endsAt = Date.now() + this.roundDurationMs();
+    // The lead-in is part of the deadline rather than a pause on the client:
+    // the round card is on screen for it, and the clock a player sees starts
+    // after it without the two ever disagreeing.
+    const endsAt =
+      Date.now() + ROUND_LEAD_IN_MS + this.roundDurationMs();
 
     await this.ctx.storage.setAlarm(endsAt);
 

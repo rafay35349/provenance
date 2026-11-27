@@ -1,8 +1,13 @@
 import type { ClientMessage, RoomState } from '@heg/game-core';
+import { useEffect } from 'react';
+
+import { playCue } from '../lib/sound';
 
 interface FinalScoreViewProps {
   readonly state: RoomState;
   readonly sessionId: string;
+  /** False while the socket is down: the reset would be a lost press. */
+  readonly connected: boolean;
   readonly onSend: (message: ClientMessage) => boolean;
 }
 
@@ -17,8 +22,14 @@ interface FinalScoreViewProps {
 export function FinalScoreView({
   state,
   sessionId,
+  connected,
   onSend,
 }: FinalScoreViewProps) {
+  // The last page of a sitting gets its own chord.
+  useEffect(() => {
+    playCue('final');
+  }, []);
+
   const me = state.players[sessionId];
   const isHost = me?.isHost === true;
 
@@ -81,10 +92,11 @@ export function FinalScoreView({
           {isHost ? (
             <button
               type="button"
+              disabled={!connected}
               onClick={() => {
                 onSend({ type: 'RESET_ROOM' });
               }}
-              className="border border-archive-ink px-5 py-2 font-archive-mono text-[0.6875rem] uppercase tracking-[0.2em] transition-colors hover:bg-archive-ink hover:text-archive-paper"
+              className="border border-archive-ink px-5 py-2 font-archive-mono text-[0.6875rem] uppercase tracking-[0.2em] transition-colors hover:bg-archive-ink hover:text-archive-paper disabled:cursor-not-allowed disabled:border-archive-rule disabled:text-archive-ink-soft disabled:hover:bg-transparent disabled:hover:text-archive-ink-soft"
             >
               Return to register
             </button>
@@ -95,7 +107,9 @@ export function FinalScoreView({
           )}
 
           <p className="font-archive-mono text-[0.5625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
-            This room has finished
+            {connected
+              ? 'This room has finished'
+              : 'Connection lost — waiting to reconnect'}
           </p>
         </div>
       </div>

@@ -100,6 +100,12 @@ export type ServerMessage =
       /** Epoch ms on the server clock at which the round closes. */
       readonly endsAt: number;
       /**
+       * True only when this re-announces a round that is already open (a
+       * reconnecting socket). The client must not replay its round card for a
+       * round whose clock is already running.
+       */
+      readonly resumed?: boolean;
+      /**
        * The plate to study while the round is live.
        *
        * Media only: the answer (`lat`, `lon`, `year`) and the dossier's prose

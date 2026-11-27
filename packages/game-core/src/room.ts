@@ -135,10 +135,17 @@ function startGame(state: RoomState, deck: readonly ChallengeId[]): RoomState {
     return state;
   }
 
-  // Every guest must be ready. The host is exempt: pressing Start *is* the
-  // host's readiness, and the lobby shows the host a Start button rather than a
-  // Ready toggle, so requiring one would leave a solo host unable to begin.
-  const guests = Object.values(state.players).filter((player) => !player.isHost);
+  // Every guest still holding a socket must be ready. The host is exempt:
+  // pressing Start *is* the host's readiness, and the lobby shows the host a
+  // Start button rather than a Ready toggle, so requiring one would leave a
+  // solo host unable to begin.
+  //
+  // A guest whose socket has dropped is not waiting on anything, so an
+  // abandoned seat cannot pin the room open. It keeps its seat, name and score,
+  // and is counted again as soon as it reconnects and marks ready.
+  const guests = Object.values(state.players).filter(
+    (player) => !player.isHost && player.isConnected,
+  );
 
   if (guests.some((player) => !player.isReady)) {
     return state;

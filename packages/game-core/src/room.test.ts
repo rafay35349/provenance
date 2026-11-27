@@ -195,6 +195,20 @@ describe('roomReducer', () => {
       expect(roomReducer(lobby, { type: 'START_GAME', deck: DECK })).toBe(lobby);
     });
 
+    it('ignores a guest whose socket has dropped', () => {
+      const lobby = makeState({
+        players: {
+          alice: makePlayer('alice', { seat: 0, isHost: true }),
+          bob: makePlayer('bob', { seat: 1, isConnected: false }),
+        },
+      });
+
+      // Nobody is left to wait for: a closed tab must not pin the room shut.
+      expect(roomReducer(lobby, { type: 'START_GAME', deck: DECK }).phase).toBe(
+        'ROUND_ACTIVE',
+      );
+    });
+
     it('accepts a room where the host is not ready but every guest is', () => {
       const lobby = makeLobby();
 

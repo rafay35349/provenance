@@ -2,7 +2,10 @@ import type { ClientMessage, RoomState } from '@heg/game-core';
 import { useState } from 'react';
 
 import type { ActiveRound } from '../hooks/useGameSocket';
+import { playCue } from '../lib/sound';
+import { ErrorBoundary } from './ErrorBoundary';
 import { GameMap, type GuessPoint } from './GameMap';
+import { RoundClock } from './RoundClock';
 
 /**
  * The stand-in plate.
@@ -10,9 +13,10 @@ import { GameMap, type GuessPoint } from './GameMap';
  * Only reached when ROUND_STARTED carried no media: the round's own image
  * normally arrives with that message, before the lock, which is what makes the
  * guess possible. Either way it is served by this project's own Worker
- * (`/api/media/:filename` -> R2), never hotlinked from the archive.
+ * (`/media/:filename`, served as a static asset), never hotlinked from the
+ * archive.
  */
-const PLACEHOLDER_IMAGE = '/api/media/fallback-commons-1905.webp';
+const PLACEHOLDER_IMAGE = '/media/rijks-20010000.webp';
 
 /**
  * Mirrors `apps/server/src/message-guard.ts`. The guard rejects anything outside
@@ -31,6 +35,8 @@ interface RoundViewProps {
   readonly state: RoomState;
   readonly sessionId: string;
   readonly round: ActiveRound | null;
+  /** False while the socket is down: a guess cannot be filed into nothing. */
+  readonly connected: boolean;
   readonly onSend: (message: ClientMessage) => boolean;
 }
 
@@ -46,6 +52,7 @@ export function RoundView({
   state,
   sessionId,
   round,
+  connected,
   onSend,
 }: RoundViewProps) {
   const [point, setPoint] = useState<GuessPoint | null>(null);
@@ -61,7 +68,7 @@ export function RoundView({
   const yearValid =
     Number.isInteger(year) && year >= MIN_YEAR && year <= MAX_YEAR;
 
-  const canLock = point !== null && yearValid && !locked;
+  const canLock = point !== null && yearValid && !locked && connected;
 
   const lockIn = (): void => {
     if (point === null || !yearValid) {
@@ -77,6 +84,10 @@ export function RoundView({
     });
 
     setSendFailed(!sent);
+
+    if (sent) {
+      playCue('lock');
+    }
   };
 
   return (
@@ -98,10 +109,15 @@ export function RoundView({
         <header className="flex items-baseline justify-between gap-3 border-b border-archive-rule pb-3">
           <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.28em] text-archive-accent">
             Round {String(state.currentRoundIndex + 1).padStart(2, '0')}
+            <span className="ml-1 text-archive-ink-soft">
+              / {state.deck.length}
+            </span>
           </p>
-          <p className="font-archive-mono text-[0.5625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
-            Plate {plateNumber}
-          </p>
+
+          <RoundClock
+            endsAt={round?.endsAt ?? null}
+            roundKey={`${String(state.currentRoundIndex)}:${round?.challengeId ?? 'pending'}`}
+          />
         </header>
 
         <figure className="flex min-h-0 flex-1 flex-col gap-2">
@@ -115,7 +131,7 @@ export function RoundView({
           </div>
 
           <figcaption className="flex shrink-0 items-center justify-between gap-3 font-archive-mono text-[0.5625rem] uppercase tracking-[0.18em] text-archive-ink-soft">
-            <span>Place unknown</span>
+            <span>Plate {plateNumber}</span>
             <span>Year unknown</span>
           </figcaption>
         </figure>
@@ -173,19 +189,32 @@ export function RoundView({
                   Not connected — the guess was not sent
                 </p>
               ) : null}
+
+              {connected ? null : (
+                <p
+                  role="status"
+                  className="mt-3 font-archive-mono text-[0.5625rem] uppercase tracking-[0.2em] text-archive-accent"
+                >
+                  Connection lost — the guess cannot be filed until the room is
+                  back
+                </p>
+              )}
             </>
           )}
         </div>
       </section>
 
       <div className="relative min-h-0 flex-1">
-        <GameMap
-          guess={point}
-          onGuessLocation={locked ? undefined : (lat, lon) => {
-            setPoint({ lat, lon });
-            setSendFailed(false);
-          }}
-        />
+        {/* A map that cannot be drawn costs the map, not the round. */}
+        <ErrorBoundary compact label="The map">
+          <GameMap
+            guess={point}
+            onGuessLocation={locked ? undefined : (lat, lon) => {
+              setPoint({ lat, lon });
+              setSendFailed(false);
+            }}
+          />
+        </ErrorBoundary>
       </div>
     </div>
   );

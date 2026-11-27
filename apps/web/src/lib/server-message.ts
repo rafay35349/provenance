@@ -9,6 +9,8 @@
 
 import type {
   ChallengeAnswer,
+  Guess,
+  Player,
   PlayerId,
   RevealEvidence,
   RoomPhase,
@@ -35,17 +37,62 @@ function isRoomPhase(value: unknown): value is RoomPhase {
   return typeof value === 'string' && ROOM_PHASES.includes(value);
 }
 
-function isRoomState(value: unknown): value is RoomState {
+/**
+ * A seat, field by field.
+ *
+ * Checking only that `players` is an object is not enough: the lobby sorts by
+ * `seat` and the reveal reads `guess.lat`, so one missing field is a render that
+ * throws in a component that has no reason to expect bad data.
+ */
+function isPlayer(value: unknown): value is Player {
   if (!isRecord(value)) {
     return false;
   }
 
   return (
+    isNonEmptyString(value['id']) &&
+    typeof value['displayName'] === 'string' &&
+    isFiniteNumber(value['seat']) &&
+    typeof value['isHost'] === 'boolean' &&
+    typeof value['isReady'] === 'boolean' &&
+    typeof value['isConnected'] === 'boolean' &&
+    isFiniteNumber(value['score'])
+  );
+}
+
+function isGuess(value: unknown): value is Guess {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    isFiniteNumber(value['lat']) &&
+    isFiniteNumber(value['lon']) &&
+    isFiniteNumber(value['year'])
+  );
+}
+
+function isRoomState(value: unknown): value is RoomState {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const players = value['players'];
+  const deck = value['deck'];
+  const currentRoundIndex = value['currentRoundIndex'];
+  const guesses = value['guesses'];
+
+  return (
     isRoomPhase(value['phase']) &&
-    isRecord(value['players']) &&
-    Array.isArray(value['deck']) &&
-    isFiniteNumber(value['currentRoundIndex']) &&
-    isRecord(value['guesses'])
+    isRecord(players) &&
+    Object.values(players).every(isPlayer) &&
+    Array.isArray(deck) &&
+    deck.every(isNonEmptyString) &&
+    isFiniteNumber(currentRoundIndex) &&
+    Number.isInteger(currentRoundIndex) &&
+    currentRoundIndex >= 0 &&
+    isRecord(guesses) &&
+    Object.values(guesses).every(isGuess)
   );
 }
 
@@ -170,6 +217,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
         roundIndex,
         challengeId,
         endsAt,
+        resumed: parsed['resumed'] === true,
         mediaUrl: isNonEmptyString(mediaUrl) ? mediaUrl : null,
       };
     }

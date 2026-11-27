@@ -1,8 +1,13 @@
 import type { ClientMessage, RoomState } from '@heg/game-core';
+import { calculateDistanceKm } from '@heg/game-core';
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 
+import { useCountUp } from '../hooks/useCountUp';
 import type { RevealResult } from '../hooks/useGameSocket';
+import { formatKilometres, formatYearDelta } from '../lib/format';
+import { playCue } from '../lib/sound';
+import { ErrorBoundary } from './ErrorBoundary';
 import { GameMap } from './GameMap';
 
 /** The editorial button shape, as used on the register and in the lobby. */
@@ -32,6 +37,8 @@ interface RevealViewProps {
   readonly sessionId: string;
   /** `null` when the room was re-entered mid-reveal: state alone has no answer. */
   readonly reveal: RevealResult | null;
+  /** False while the socket is down: advancing would be a lost press. */
+  readonly connected: boolean;
   readonly onSend: (message: ClientMessage) => boolean;
 }
 
@@ -50,11 +57,17 @@ export function RevealView({
   state,
   sessionId,
   reveal,
+  connected,
   onSend,
 }: RevealViewProps) {
   const [panelWidth, setPanelWidth] = useState(DEFAULT_PANEL_WIDTH);
   const [mapCollapsed, setMapCollapsed] = useState(false);
   const [dragging, setDragging] = useState(false);
+
+  // One chord per reveal; the cue module absorbs StrictMode's double mount.
+  useEffect(() => {
+    playCue('reveal');
+  }, []);
 
   // The drag lives on the window, not the divider: the pointer routinely runs
   // ahead of the handle, and a mousedown/mousemove pair on the handle itself
@@ -103,6 +116,24 @@ export function RevealView({
   const roundPoints = reveal?.scores[sessionId] ?? 0;
   const roundIndex = reveal?.roundIndex ?? state.currentRoundIndex;
 
+  // Both halves of the comparison are already here: the authority sends the
+  // answer, and the projection sends back our own guess. `calculateDistanceKm`
+  // is the same pure function the Worker scores with, so the number on the
+  // dossier is the number the points were earned from.
+  const distanceKm =
+    ownGuess !== undefined && answer !== null
+      ? calculateDistanceKm(ownGuess.lat, ownGuess.lon, answer.lat, answer.lon)
+      : null;
+
+  const yearDelta =
+    ownGuess !== undefined && answer !== null
+      ? Math.abs(ownGuess.year - answer.year)
+      : null;
+
+  const totalScore = me?.score ?? 0;
+  const countedRound = useCountUp(roundPoints, 0);
+  const countedTotal = useCountUp(totalScore, totalScore - roundPoints);
+
   const rankings = Object.values(state.players).sort(
     (left, right) => right.score - left.score || left.seat - right.seat,
   );
@@ -118,6 +149,12 @@ export function RevealView({
       className="fixed inset-0 flex flex-col bg-archive-paper md:flex-row"
       style={rootStyle}
     >
+      {/* One wash of paper as the dossier opens; hidden for reduced motion. */}
+      <div
+        aria-hidden="true"
+        className="archive-reveal-flash pointer-events-none fixed inset-0 z-40 bg-archive-paper"
+      />
+
       <section
         className={`flex min-h-0 flex-1 flex-col overflow-y-auto px-6 py-5 md:order-1 md:flex-none md:border-r md:border-archive-rule md:px-8 md:py-8 ${
           mapCollapsed ? 'md:w-full' : 'md:w-[var(--panel-width)]'
@@ -200,12 +237,24 @@ export function RevealView({
         <div className="mt-3 flex shrink-0 items-baseline justify-between font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
           <p>
             This round{' '}
-            <span className="text-archive-ink">+{roundPoints}</span>
+            <span className="text-archive-ink">+{countedRound}</span>
           </p>
           <p>
-            Total <span className="text-archive-ink">{me?.score ?? 0}</span>
+            Total <span className="text-archive-ink">{countedTotal}</span>
           </p>
         </div>
+
+        {distanceKm !== null && yearDelta !== null ? (
+          <p className="mt-3 flex shrink-0 flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-archive-rule pb-3 font-archive-mono text-[0.625rem] uppercase tracking-[0.18em] text-archive-ink-soft">
+            <span className="text-archive-ink">
+              {formatKilometres(distanceKm)} away
+            </span>
+            <span>{formatYearDelta(yearDelta)}</span>
+            {distanceKm < 100 ? (
+              <span className="text-archive-accent">Close</span>
+            ) : null}
+          </p>
+        ) : null}
 
         {evidence === null ? (
           <p className="mt-4 font-archive-mono text-[0.5625rem] uppercase leading-relaxed tracking-[0.18em] text-archive-ink-soft">
@@ -270,6 +319,7 @@ export function RevealView({
               <button
                 type="button"
                 className={BUTTON_CLASS}
+                disabled={!connected}
                 onClick={() => {
                   onSend({ type: 'NEXT_ROUND' });
                 }}
@@ -278,7 +328,9 @@ export function RevealView({
               </button>
 
               <p className="font-archive-mono text-[0.5625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
-                Host advances the room
+                {connected
+                  ? 'Host advances the room'
+                  : 'Connection lost — waiting to reconnect'}
               </p>
             </div>
           ) : (
@@ -329,7 +381,10 @@ export function RevealView({
           />
 
           <div className="relative h-[38vh] shrink-0 border-b border-archive-rule md:order-3 md:h-auto md:min-w-0 md:flex-1 md:border-b-0">
-            <GameMap guess={ownGuess ?? null} answer={answer} />
+            {/* The dossier keeps its answer even if the map cannot be drawn. */}
+            <ErrorBoundary compact label="The map">
+              <GameMap guess={ownGuess ?? null} answer={answer} />
+            </ErrorBoundary>
           </div>
         </>
       )}

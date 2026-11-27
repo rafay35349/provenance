@@ -8,16 +8,27 @@ import type {
   RoomState,
 } from '@heg/game-core';
 
-import { ROOM_ID, roomSocketUrl } from '../lib/room';
+import { roomSocketUrl } from '../lib/room';
 import { parseServerMessage } from '../lib/server-message';
 
 export type ConnectionStatus = 'connecting' | 'open' | 'closed';
+
+/**
+ * Backoff between reconnects, in milliseconds.
+ *
+ * The first retry is quick enough to hide a blip; the last is slow enough that
+ * a laptop waking from sleep does not hammer the Worker while it is still
+ * offline. The final delay repeats for as long as the room stays on screen.
+ */
+const RETRY_DELAYS_MS: readonly number[] = [500, 1_000, 2_000, 4_000, 5_000];
 
 /** The live round in progress. Owned by ROUND_STARTED. */
 export interface ActiveRound {
   readonly roundIndex: number;
   readonly challengeId: string;
   readonly endsAt: number;
+  /** A re-announced round (reconnect), not a new one: no round card. */
+  readonly resumed: boolean;
   /** The plate to study; `null` when the authority had no media for the round. */
   readonly mediaUrl: string | null;
 }
@@ -44,13 +55,21 @@ export interface GameSocket {
 }
 
 /**
- * One WebSocket per mount, and no global store.
+ * One WebSocket per room, and no global store.
  *
  * The authority is the only writer of room state: this hook replaces its copy
  * wholesale on every snapshot or change, and never derives a player's score,
  * readiness or host flag locally.
+ *
+ * A dropped socket is retried on a bounded backoff. The last snapshot is kept
+ * on screen while that happens — the round's plate and clock outlive the
+ * connection — and the room is re-joined on every open, because the authority
+ * sends nothing until a JOIN arrives on the new socket.
+ *
+ * `roomId` is null until a room is hosted or a code is entered; then there is
+ * no socket to open and nothing to show but the front desk.
  */
-export function useGameSocket(roomId: string = ROOM_ID): GameSocket {
+export function useGameSocket(roomId: string | null): GameSocket {
   const [state, setState] = useState<RoomState | null>(null);
   const [status, setStatus] = useState<ConnectionStatus>('connecting');
   const [error, setError] = useState<string | null>(null);
@@ -60,14 +79,23 @@ export function useGameSocket(roomId: string = ROOM_ID): GameSocket {
   const socketRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
-    const socket = new WebSocket(roomSocketUrl(roomId));
-    socketRef.current = socket;
-    setStatus('connecting');
+    // A different room must not inherit the previous room's sheet, round or
+    // rejection. Everything about a room arrives from the authority.
+    setState(null);
+    setRound(null);
+    setReveal(null);
+    setError(null);
 
-    const handleOpen = (): void => {
-      setStatus('open');
-      setError(null);
-    };
+    if (roomId === null) {
+      socketRef.current = null;
+      setStatus('closed');
+      return undefined;
+    }
+
+    let disposed = false;
+    let attempt = 0;
+    let retryTimer: number | null = null;
+    let socket: WebSocket | null = null;
 
     const handleMessage = (event: MessageEvent): void => {
       if (typeof event.data !== 'string') {
@@ -108,6 +136,7 @@ export function useGameSocket(roomId: string = ROOM_ID): GameSocket {
             roundIndex: message.roundIndex,
             challengeId: message.challengeId,
             endsAt: message.endsAt,
+            resumed: message.resumed === true,
             mediaUrl: message.mediaUrl,
           });
           setReveal(null);
@@ -124,23 +153,65 @@ export function useGameSocket(roomId: string = ROOM_ID): GameSocket {
       }
     };
 
-    const handleDisconnect = (): void => {
-      setStatus('closed');
+    const connect = (): void => {
+      const ws = new WebSocket(roomSocketUrl(roomId));
+      socket = ws;
+      socketRef.current = ws;
+      setStatus('connecting');
+
+      ws.addEventListener('open', () => {
+        if (disposed) {
+          return;
+        }
+
+        attempt = 0;
+        setStatus('open');
+        setError(null);
+      });
+
+      ws.addEventListener('message', handleMessage);
+
+      ws.addEventListener('close', () => {
+        if (disposed) {
+          return;
+        }
+
+        if (socketRef.current === ws) {
+          socketRef.current = null;
+        }
+
+        // Closed, not dead: the retry below turns a dropped socket into a short
+        // interruption instead of a screen that never moves again.
+        setStatus('closed');
+
+        const delay =
+          RETRY_DELAYS_MS[Math.min(attempt, RETRY_DELAYS_MS.length - 1)] ??
+          5_000;
+
+        attempt += 1;
+
+        retryTimer = window.setTimeout(() => {
+          retryTimer = null;
+          connect();
+        }, delay);
+      });
+
+      // A failed socket always closes afterwards, and the close handler owns the
+      // retry. Listening here keeps the browser from reporting it as unhandled.
+      ws.addEventListener('error', () => {});
     };
 
-    socket.addEventListener('open', handleOpen);
-    socket.addEventListener('message', handleMessage);
-    socket.addEventListener('close', handleDisconnect);
-    socket.addEventListener('error', handleDisconnect);
+    connect();
 
     return () => {
-      socket.removeEventListener('open', handleOpen);
-      socket.removeEventListener('message', handleMessage);
-      socket.removeEventListener('close', handleDisconnect);
-      socket.removeEventListener('error', handleDisconnect);
+      disposed = true;
+
+      if (retryTimer !== null) {
+        window.clearTimeout(retryTimer);
+      }
 
       socketRef.current = null;
-      socket.close();
+      socket?.close();
     };
   }, [roomId]);
 

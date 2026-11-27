@@ -82,3 +82,47 @@
     color: var(--color-archive-paper);
   }
 }
+
+/**
+ * Two moments of motion, both optional.
+ *
+ * The clock's pulse is a warning, not decoration, and the reveal's wash is a
+ * single beat as the dossier opens. `prefers-reduced-motion` removes both: the
+ * numbers still change, they simply stop breathing.
+ */
+@keyframes archive-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes reveal-flash {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.archive-clock-urgent {
+  animation: archive-pulse 1s ease-in-out infinite;
+}
+
+.archive-reveal-flash {
+  animation: reveal-flash 600ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .archive-clock-urgent {
+    animation: none;
+  }
+
+  .archive-reveal-flash {
+    display: none;
+  }
+}

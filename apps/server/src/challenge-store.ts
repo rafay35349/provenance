@@ -16,12 +16,14 @@ import type { Challenge } from '@heg/content';
 import type { ChallengeId } from '@heg/game-core';
 
 /**
- * Ids only, in the order SQLite returns them. Selection is a placeholder: a
- * real deck builder filters by difficulty, era and what the room has already
- * seen. Without an ORDER BY the order is whatever the table scan yields, which
- * is stable for a fixed table but is not a promise.
+ * Ids only, shuffled by SQLite.
+ *
+ * `ORDER BY RANDOM()` makes every game a fresh draw: two rooms started back to
+ * back do not play the same plates in the same order, and a rematch is not the
+ * deck it just finished. Ids only, because answers must stay in D1 until the
+ * round is locked.
  */
-const DECK_SQL = 'SELECT id FROM challenges LIMIT ?';
+const DECK_SQL = 'SELECT id FROM challenges ORDER BY RANDOM() LIMIT ?';
 
 const CHALLENGE_SQL = 'SELECT * FROM challenges WHERE id = ?';
 

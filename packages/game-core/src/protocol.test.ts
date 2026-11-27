@@ -39,6 +39,7 @@ describe('wire protocol', () => {
           readonly roundIndex: number;
           readonly challengeId: string;
           readonly endsAt: number;
+          readonly resumed?: boolean;
           readonly mediaUrl: string | null;
         }
       | { readonly type: 'PLAYER_LOCKED'; readonly playerId: PlayerId }
@@ -121,6 +122,7 @@ describe('wire protocol', () => {
       readonly roundIndex: number;
       readonly challengeId: string;
       readonly endsAt: number;
+      readonly resumed?: boolean;
       readonly mediaUrl: string | null;
     }>();
   });

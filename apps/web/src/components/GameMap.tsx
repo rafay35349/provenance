@@ -91,6 +91,9 @@ export function GameMap({
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markerRef = useRef<maplibregl.Marker | null>(null);
   const answerMarkerRef = useRef<maplibregl.Marker | null>(null);
+  // The reveal frames the two pins once; re-framing on every render would fight
+  // a viewer who has panned away to read the coastline.
+  const framedRef = useRef(false);
   // The click listener is registered once, for the life of the map, and reads
   // the current callback through a ref. Putting the callback in the effect's
   // dependencies would rebuild the map — and its WebGL context — on every
@@ -258,6 +261,77 @@ export function GameMap({
 
     answerMarkerRef.current.setLngLat([answer.lon, answer.lat]);
   }, [answer]);
+
+  /**
+   * The reveal's camera move: both pins in frame, with room to read them.
+   *
+   * Runs after the marker effects, so the bounds describe what is actually on
+   * the map. A guess that landed on the answer (or within a hair of it) would
+   * otherwise produce a zero-area box, which MapLibre answers by slamming to
+   * maximum zoom; that case is flown to at a readable scale instead.
+   */
+  useEffect(() => {
+    const map = mapRef.current;
+
+    if (map === null) {
+      return undefined;
+    }
+
+    if (answer === null) {
+      framedRef.current = false;
+      return undefined;
+    }
+
+    if (framedRef.current) {
+      return undefined;
+    }
+
+    const frame = (): void => {
+      let bounds = new maplibregl.LngLatBounds(
+        [answer.lon, answer.lat],
+        [answer.lon, answer.lat],
+      );
+
+      if (guess !== null) {
+        bounds = bounds.extend([guess.lon, guess.lat]);
+      }
+
+      const southWest = bounds.getSouthWest();
+      const northEast = bounds.getNorthEast();
+      const isPointLike =
+        Math.abs(northEast.lng - southWest.lng) < 0.05 &&
+        Math.abs(northEast.lat - southWest.lat) < 0.05;
+
+      if (isPointLike) {
+        map.flyTo({
+          center: [answer.lon, answer.lat],
+          zoom: 3,
+          duration: 900,
+        });
+      } else {
+        map.fitBounds(bounds, {
+          padding: { top: 72, bottom: 72, left: 72, right: 72 },
+          maxZoom: 3.5,
+          duration: 900,
+        });
+      }
+
+      framedRef.current = true;
+    };
+
+    // The map is created before its style finishes loading; fitting earlier is
+    // silently dropped, so the reveal waits for the one load event.
+    if (map.loaded()) {
+      frame();
+      return undefined;
+    }
+
+    map.once('load', frame);
+
+    return () => {
+      map.off('load', frame);
+    };
+  }, [answer, guess]);
 
   return (
     <div className="absolute inset-0 bg-archive-paper">
