@@ -2,9 +2,10 @@
  * Image pipeline: download, strip, resize, upload.
  *
  * Runs on a developer machine, never in a Worker. It turns each challenge's
- * original plate into a WebP in R2 — with no metadata at all — and rewrites the
- * corpus so `media[0].url` points at our own `/api/media/...` route instead of
- * the museum's CDN.
+ * original plate into a WebP under `apps/web/public/media` — with no metadata at
+ * all — and rewrites the corpus so `media[0].url` points at that relative
+ * `/media/...` path instead of the museum's CDN. Vite copies the folder into
+ * `dist/`, so the plates ship with the site and need no storage binding.
  *
  * Three facts about the Met CDN shape everything below:
  *
@@ -29,9 +30,7 @@
  * After a run, re-seed D1: `npm run seed:d1 -- --apply`.
  */
 
-import { spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -43,17 +42,14 @@ import type { Challenge, ChallengeMedia } from '@heg/content';
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_IN = resolve(SCRIPT_DIR, 'data/met-challenges.json');
 
-const SERVER_DIR = resolve(SCRIPT_DIR, '../apps/server');
-const WRANGLER_CLI = resolve(SCRIPT_DIR, '../node_modules/wrangler/bin/wrangler.js');
+/**
+ * Vite's `public/` directory: everything in it is copied verbatim into `dist/`,
+ * so a plate written here is served by the same origin as the app.
+ */
+const WEB_MEDIA_DIR = resolve(SCRIPT_DIR, '../apps/web/public/media');
 
-/** Must match `bucket_name` in apps/server/wrangler.toml. */
-const BUCKET = 'heg-media';
-/** Must match the prefix the Worker reads in apps/server/src/index.ts. */
-const KEY_PREFIX = 'challenges';
-/** Must match MEDIA_PATH in apps/server/src/index.ts. */
-const MEDIA_URL_PREFIX = '/api/media/';
-
-const MEDIA_CACHE_CONTROL = 'public, max-age=31536000, immutable';
+/** The path the Worker's assets layer answers; keep in sync with the corpus. */
+const MEDIA_URL_PREFIX = '/media/';
 
 /**
  * The Met CDN serves its bot-check page to anything that does not look like a
@@ -296,40 +292,18 @@ async function downloadImage(url: string, label: string): Promise<Downloaded> {
   throw new Error(`${label}: could not download ${url} — ${lastError}`);
 }
 
-// --- upload ----------------------------------------------------------------
+// --- write -----------------------------------------------------------------
 
-function uploadPlate(key: string, filePath: string): void {
-  const args = [
-    WRANGLER_CLI,
-    'r2',
-    'object',
-    'put',
-    `${BUCKET}/${key}`,
-    '--file',
-    filePath,
-    '--local',
-    '--content-type',
-    'image/webp',
-    '--cache-control',
-    MEDIA_CACHE_CONTROL,
-  ];
-
-  const result = spawnSync(process.execPath, args, {
-    cwd: SERVER_DIR,
-    encoding: 'utf8',
-  });
-
-  if (result.error !== undefined) {
-    throw new Error(`could not start wrangler: ${result.error.message}`);
-  }
-
-  if (result.status !== 0) {
-    const detail = `${result.stderr ?? ''}${result.stdout ?? ''}`.trim();
-
-    throw new Error(
-      `r2 object put failed with exit code ${String(result.status)}${detail === '' ? '' : `\n${detail}`}`,
-    );
-  }
+/**
+ * Writes one stripped plate where Vite will pick it up.
+ *
+ * The file name is the challenge id, which the corpus controls, so it is
+ * checked against SAFE_ID before this is reached. Overwriting is intended: a
+ * re-render of the same challenge replaces the old bytes.
+ */
+async function writePlate(filename: string, bytes: Buffer): Promise<void> {
+  await mkdir(WEB_MEDIA_DIR, { recursive: true });
+  await writeFile(join(WEB_MEDIA_DIR, filename), bytes);
 }
 
 // --- corpus ----------------------------------------------------------------
@@ -614,96 +588,88 @@ async function main(): Promise<void> {
   console.log(`  plates:   ${String(corpus.challenges.length)}`);
   console.log(`  max edge: ${String(options.maxEdge)} px, webp q${String(options.quality)}`);
   console.log(`  pacing:   ${String(options.delayMs)} ms`);
-  console.log(`  target:   r2://${BUCKET}/${KEY_PREFIX}/ (local)`);
-  console.log(options.dryRun ? '  mode:     dry run — nothing is uploaded\n' : '');
+  console.log(`  target:   ${WEB_MEDIA_DIR}`);
+  console.log(options.dryRun ? '  mode:     dry run — nothing is written\n' : '');
 
-  const tempDir = await mkdtemp(join(tmpdir(), 'heg-media-'));
   const updated = new Map<string, Challenge>();
   const failures: string[] = [];
   let processed = 0;
   let skipped = 0;
-  let uploaded = 0;
+  let written = 0;
   let blocked: string | null = null;
 
-  try {
-    for (const challenge of corpus.challenges) {
-      if (options.limit !== null && processed >= options.limit) {
+  for (const challenge of corpus.challenges) {
+    if (options.limit !== null && processed >= options.limit) {
+      break;
+    }
+
+    if (!SAFE_ID.test(challenge.id)) {
+      throw new Error(
+        `id "${challenge.id}" is not a safe filename; it cannot be served as a static asset`,
+      );
+    }
+
+    const media = challenge.media[0];
+
+    if (media === undefined) {
+      failures.push(`${challenge.id}: no media entry`);
+      continue;
+    }
+
+    const localUrl = mediaUrlFor(challenge);
+
+    if (media.url === localUrl && !options.force) {
+      skipped += 1;
+      continue;
+    }
+
+    try {
+      const downloaded = await downloadImage(media.url, challenge.id);
+
+      if (!/^image\//.test(downloaded.contentType)) {
+        // Defensive: downloadImage already refuses these.
+        throw new Error(`unexpected content type ${downloaded.contentType}`);
+      }
+
+      const plate = await renderPlate(downloaded.bytes, plateOptions);
+
+      await assertStripped(plate, `${challenge.id}.webp`);
+
+      const sourceMeta = await sharp(downloaded.bytes).metadata();
+      const plateMeta = await sharp(plate).metadata();
+
+      console.log(
+        `  ${challenge.id}: ${formatBytes(downloaded.bytes.length)} ${sourceMeta.format ?? '?'} ` +
+          `exif ${sourceMeta.exif === undefined ? 'no' : 'yes'} -> ` +
+          `${formatBytes(plate.length)} webp ${String(plateMeta.width)}x${String(plateMeta.height)} ` +
+          `exif ${plateMeta.exif === undefined ? 'no' : 'PRESENT'}`,
+      );
+
+      if (!options.dryRun) {
+        await writePlate(`${challenge.id}.webp`, plate);
+        written += 1;
+      }
+
+      const nextMedia: readonly ChallengeMedia[] = [
+        { ...media, url: localUrl },
+        ...challenge.media.slice(1),
+      ];
+
+      updated.set(challenge.id, { ...challenge, media: nextMedia });
+      processed += 1;
+    } catch (error) {
+      if (error instanceof BlockedError) {
+        blocked = error.message;
         break;
       }
 
-      if (!SAFE_ID.test(challenge.id)) {
-        throw new Error(
-          `id "${challenge.id}" is not a safe filename; the media route would not match it`,
-        );
-      }
-
-      const media = challenge.media[0];
-
-      if (media === undefined) {
-        failures.push(`${challenge.id}: no media entry`);
-        continue;
-      }
-
-      const localUrl = mediaUrlFor(challenge);
-
-      if (media.url === localUrl && !options.force) {
-        skipped += 1;
-        continue;
-      }
-
-      try {
-        const downloaded = await downloadImage(media.url, challenge.id);
-
-        if (!/^image\//.test(downloaded.contentType)) {
-          // Defensive: downloadImage already refuses these.
-          throw new Error(`unexpected content type ${downloaded.contentType}`);
-        }
-
-        const plate = await renderPlate(downloaded.bytes, plateOptions);
-
-        await assertStripped(plate, `${challenge.id}.webp`);
-
-        const sourceMeta = await sharp(downloaded.bytes).metadata();
-        const plateMeta = await sharp(plate).metadata();
-
-        console.log(
-          `  ${challenge.id}: ${formatBytes(downloaded.bytes.length)} ${sourceMeta.format ?? '?'} ` +
-            `exif ${sourceMeta.exif === undefined ? 'no' : 'yes'} -> ` +
-            `${formatBytes(plate.length)} webp ${String(plateMeta.width)}x${String(plateMeta.height)} ` +
-            `exif ${plateMeta.exif === undefined ? 'no' : 'PRESENT'}`,
-        );
-
-        if (!options.dryRun) {
-          const filePath = join(tempDir, `${challenge.id}.webp`);
-
-          await writeFile(filePath, plate);
-          uploadPlate(`${KEY_PREFIX}/${challenge.id}.webp`, filePath);
-          uploaded += 1;
-        }
-
-        const nextMedia: readonly ChallengeMedia[] = [
-          { ...media, url: localUrl },
-          ...challenge.media.slice(1),
-        ];
-
-        updated.set(challenge.id, { ...challenge, media: nextMedia });
-        processed += 1;
-      } catch (error) {
-        if (error instanceof BlockedError) {
-          blocked = error.message;
-          break;
-        }
-
-        failures.push(
-          `${challenge.id}: ${error instanceof Error ? error.message : String(error)}`,
-        );
-      }
-
-      // Pacing applies whether or not the plate worked: the CDN counts requests.
-      await sleep(options.delayMs);
+      failures.push(
+        `${challenge.id}: ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
-  } finally {
-    await rm(tempDir, { recursive: true, force: true });
+
+    // Pacing applies whether or not the plate worked: the CDN counts requests.
+    await sleep(options.delayMs);
   }
 
   console.log('\n--- report ---');
@@ -711,7 +677,7 @@ async function main(): Promise<void> {
   console.log(`  skipped:   ${String(skipped)} (already served from ${MEDIA_URL_PREFIX})`);
 
   if (!options.dryRun) {
-    console.log(`  uploaded:  ${String(uploaded)}`);
+    console.log(`  written:   ${String(written)}`);
   }
 
   for (const failure of failures) {

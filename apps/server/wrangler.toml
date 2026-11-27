@@ -11,19 +11,25 @@ class_name = "RoomDurableObject"
 tag = "v1"
 new_sqlite_classes = ["RoomDurableObject"]
 
-# Curated challenge corpus. The id is a placeholder until
-# `wrangler d1 create historical-exploration-game` issues the real one: local D1
-# (`wrangler dev`, `d1 migrations apply --local`, `d1 execute --local`) does not
-# need it, and only a remote deploy does.
+# Curated challenge corpus. This is the real database created by
+# `wrangler d1 create historical-exploration-game`; local commands
+# (`wrangler dev`, `d1 execute --local`) keep their own store and ignore it.
 [[d1_databases]]
 binding = "DB"
 database_name = "historical-exploration-game"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "259ac0a4-57fe-4ff2-91d2-a1021f5144b4"
 migrations_dir = "migrations"
 
-# Served plates, metadata-stripped. `heg-media` is a placeholder until
-# `wrangler r2 bucket create heg-media`; local R2 needs nothing created, and
-# `r2 object put --local` writes to the same store the binding reads.
-[[r2_buckets]]
-binding = "MEDIA_BUCKET"
-bucket_name = "heg-media"
+# The built client (`npm run build -w @heg/web`). One origin serves both the
+# assets and the API, which is what lets the browser reach the game socket at a
+# relative `/api/...` path with no base URL.
+#
+# `run_worker_first` is not optional: without it the single-page fallback would
+# answer every unmatched path with `index.html`, including the WebSocket upgrade
+# at `/api/rooms/:id/ws`. Those requests must reach the Worker's fetch handler,
+# so the API prefix is routed to it before asset lookup. The plates and the app
+# itself are plain files in `dist/` and need no route of their own.
+[assets]
+directory = "../web/dist"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
