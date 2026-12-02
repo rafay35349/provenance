@@ -11,6 +11,8 @@ coverage/
 
 # generated D1 seed
 scripts/data/*.sql
+# importer caches (regenerable, and a review file rather than a source)
+scripts/data/*.json
 
 # Cloudflare (Phase 2+)
 .wrangler/
