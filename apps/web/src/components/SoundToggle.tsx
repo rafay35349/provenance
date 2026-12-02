@@ -38,7 +38,7 @@ export function SoundToggle() {
       type="button"
       aria-pressed={!muted}
       onClick={toggle}
-      className="fixed bottom-4 left-4 z-40 border border-archive-rule bg-archive-paper/90 px-2 py-1 font-archive-mono text-[0.5625rem] uppercase tracking-[0.16em] text-archive-ink-soft transition-colors hover:border-archive-ink hover:text-archive-ink"
+      className="fixed bottom-4 left-4 z-40 border border-archive-rule bg-archive-paper px-2 py-1 font-archive-mono text-[0.5625rem] uppercase tracking-[0.16em] text-archive-ink-soft transition-colors hover:border-archive-ink hover:text-archive-ink"
     >
       Sound · {muted ? 'off' : 'on'}
     </button>

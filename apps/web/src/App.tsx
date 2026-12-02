@@ -137,6 +137,9 @@ export default function App() {
 
   let content: ReactNode;
   let statusVisible = true;
+  // The front desk is a title page, so it gets the wider sheet; every room
+  // screen stays at the reading width the Call Slip and Case File were set to.
+  let shellWidth = 'max-w-2xl';
 
   if (user === null) {
     // The register is signed in the same gesture that opens the room; a Join
@@ -153,6 +156,7 @@ export default function App() {
       />
     );
     statusVisible = false;
+    shellWidth = 'max-w-4xl';
   } else if (roomId === null) {
     content = enteringCode ? (
       <JoinRoom
@@ -178,12 +182,13 @@ export default function App() {
       />
     );
     statusVisible = false;
+    shellWidth = 'max-w-4xl';
   } else if (state === null && error === null) {
     // The socket is dialling, retrying, or waiting for the room to answer the
     // JOIN. Showing the code field here would flash a second Join screen on
     // every host, join and reload, and offer a Back that is not the way out.
     content = (
-      <section className="border border-archive-rule bg-archive-paper-deep/40 px-8 py-10 sm:px-10">
+      <section className="border border-archive-rule bg-archive-paper-deep px-8 py-10 sm:px-10">
         <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.28em] text-archive-accent">
           Session registry
         </p>
@@ -294,7 +299,7 @@ export default function App() {
 
       {user !== null ? <SoundToggle /> : null}
 
-      <div className="w-full max-w-2xl">
+      <div className={`w-full ${shellWidth}`}>
         {content}
 
         {statusVisible && user !== null ? (

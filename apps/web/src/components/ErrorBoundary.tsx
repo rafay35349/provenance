@@ -77,7 +77,7 @@ export class ErrorBoundary extends Component<
 
     return (
       <main className="flex min-h-dvh items-start justify-center px-6 py-16">
-        <section className="w-full max-w-2xl border border-archive-rule bg-archive-paper-deep/40 px-8 py-10 sm:px-10">
+        <section className="w-full max-w-2xl border border-archive-rule bg-archive-paper-deep px-8 py-10 sm:px-10">
           <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.28em] text-archive-accent">
             Archive · interruption
           </p>

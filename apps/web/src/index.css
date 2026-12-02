@@ -90,6 +90,32 @@
  * single beat as the dossier opens. `prefers-reduced-motion` removes both: the
  * numbers still change, they simply stop breathing.
  */
+/**
+ * The keyboard focus ring.
+ *
+ * The name field and the rounds select drop the outline so the paper shows
+ * through, which left a 1px underline as the only focus signal. This restores
+ * a hard-edged double-width box, offset so it never sits on the rule it is
+ * replacing. Written here rather than as utilities because two stacked
+ * `outline-*` utilities resolve to `outline-style: none` instead of the box.
+ */
+.archive-focus-ring:focus-visible {
+  outline: 2px solid var(--color-archive-ink);
+  outline-offset: 2px;
+}
+
+/**
+ * The name field's ring, as a rule rather than a box.
+ *
+ * The field is a hairline underline, so boxing it on focus would redraw its
+ * shape. Thickening the rule it already has keeps the look and still doubles the
+ * indicator; the lost padding is handed back so nothing below moves.
+ */
+.archive-focus-underline:focus-visible {
+  border-bottom-width: 2px;
+  padding-bottom: 7px;
+}
+
 @keyframes archive-pulse {
   0%,
   100% {
@@ -109,12 +135,33 @@
   }
 }
 
+/**
+ * The stamp landing.
+ *
+ * Uses the independent `scale` property rather than `transform`, so it composes
+ * with the stamp's own rotation instead of replacing it.
+ */
+@keyframes stamp-land {
+  from {
+    opacity: 0;
+    scale: 1.12;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
 .archive-clock-urgent {
   animation: archive-pulse 1s ease-in-out infinite;
 }
 
 .archive-reveal-flash {
   animation: reveal-flash 600ms ease-out both;
+}
+
+.archive-stamp-land {
+  animation: stamp-land 260ms ease-out 160ms both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -124,5 +171,9 @@
 
   .archive-reveal-flash {
     display: none;
+  }
+
+  .archive-stamp-land {
+    animation: none;
   }
 }

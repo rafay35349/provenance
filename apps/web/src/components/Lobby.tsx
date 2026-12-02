@@ -1,10 +1,11 @@
 import { useState } from 'react';
 
-import type { ClientMessage, RoomState } from '@heg/game-core';
+import type { ClientMessage, Player, RoomState } from '@heg/game-core';
 
-import { describeError } from '../lib/errors';
 import { copyText } from '../lib/clipboard';
+import { describeError } from '../lib/errors';
 import { roomInviteUrl } from '../lib/room';
+import { Stamp } from './Stamp';
 
 interface LobbyProps {
   readonly roomId: string;
@@ -25,9 +26,41 @@ type RoundCount = (typeof ROUND_OPTIONS)[number];
 const BUTTON_CLASS =
   'border border-archive-ink px-5 py-2 font-archive-mono text-[0.6875rem] uppercase tracking-[0.2em] transition-colors hover:bg-archive-ink hover:text-archive-paper disabled:cursor-not-allowed disabled:border-archive-rule disabled:text-archive-ink-soft disabled:hover:bg-transparent disabled:hover:text-archive-ink-soft';
 
+/** The date the slip was filed, in the form a date stamp would carry. */
+const DATE_STAMP = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+});
+
+function filedOn(): string {
+  return DATE_STAMP.format(new Date()).toUpperCase();
+}
+
+function seatStatus(player: Player): {
+  readonly label: string;
+  readonly accent: boolean;
+} {
+  if (player.isHost) {
+    return { label: 'Host', accent: true };
+  }
+
+  if (!player.isConnected) {
+    return { label: 'Offline', accent: true };
+  }
+
+  return player.isReady
+    ? { label: 'Ready', accent: false }
+    : { label: 'Waiting', accent: false };
+}
+
 /**
- * The room as a sign-in sheet: seats in order, the host stamped, and one action
- * at the foot. The host starts; everyone else signs in as ready.
+ * The room as a call slip.
+ *
+ * A slip is filed, not presented: the accession number sits in a narrow rail at
+ * the left, the seats are a ruled ledger with dotted leaders, and one stamp
+ * reports whether the room has been released to play. Every control is the same
+ * one the old sheet had — this is paper, not new behaviour.
  */
 export function Lobby({
   roomId,
@@ -81,168 +114,213 @@ export function Lobby({
   ).length;
 
   return (
-    <section className="border border-archive-rule bg-archive-paper-deep/40 px-8 py-10 sm:px-10">
-      <header className="flex flex-wrap items-baseline justify-between gap-3 border-b border-archive-rule pb-4">
-        <div>
-          <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.28em] text-archive-accent">
-            Session registry
+    <section className="border border-archive-rule bg-archive-paper">
+      <div className="grid md:grid-cols-[5.5rem_1fr]">
+        {/*
+         * The rail is the asymmetry: a slip is filed at the left edge, not
+         * centred. It flattens to a strip on a narrow screen rather than
+         * squeezing the ledger.
+         */}
+        <aside className="flex items-center justify-between gap-4 border-b border-archive-rule bg-archive-paper-deep px-4 py-3 md:flex-col md:items-start md:justify-between md:gap-0 md:border-b-0 md:border-r md:px-3 md:py-6">
+          <div>
+            <p className="font-archive-mono text-[0.5rem] uppercase tracking-[0.24em] text-archive-ink-soft">
+              Accession
+            </p>
+            <p className="mt-1 font-archive-mono text-[0.5625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
+              ACC.
+            </p>
+            <p className="break-all font-archive-mono text-sm tracking-[0.12em] text-archive-ink">
+              {roomId}
+            </p>
+          </div>
+
+          <div className="md:mt-4 md:w-full md:border-t md:border-archive-rule md:pt-3">
+            <p className="font-archive-mono text-[0.5rem] uppercase tracking-[0.24em] text-archive-ink-soft">
+              Filed
+            </p>
+            <p className="mt-1 font-archive-mono text-[0.5625rem] uppercase tracking-[0.1em] text-archive-ink">
+              {filedOn()}
+            </p>
+          </div>
+
+          <p className="hidden font-archive-mono text-[0.5rem] uppercase leading-relaxed tracking-[0.24em] text-archive-ink-soft md:block">
+            Reading
+            <br />
+            room
           </p>
-          <h1 className="mt-2 font-archive-serif text-2xl">Reading room</h1>
-        </div>
+        </aside>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="font-archive-mono text-[0.6875rem] uppercase tracking-[0.2em] text-archive-ink-soft">
-            Code{' '}
-            <span className="tracking-[0.12em] text-archive-ink">{roomId}</span>
-          </p>
-
-          <button
-            type="button"
-            onClick={copyInvite}
-            className="border border-archive-rule px-2 py-1 font-archive-mono text-[0.5625rem] uppercase tracking-[0.16em] text-archive-ink-soft transition-colors hover:border-archive-ink hover:text-archive-ink"
-          >
-            {copied ? 'Copied' : 'Copy invite'}
-          </button>
-        </div>
-      </header>
-
-      <ol className="divide-y divide-archive-rule border-b border-archive-rule">
-        {players.map((player) => (
-          <li key={player.id} className="flex items-center gap-4 py-3">
-            <span className="w-6 font-archive-mono text-[0.6875rem] text-archive-ink-soft">
-              {String(player.seat + 1).padStart(2, '0')}
-            </span>
-
-            <span className="min-w-0 flex-1 truncate font-archive-serif text-lg">
-              {player.displayName}
-              {player.id === sessionId ? (
-                <span className="ml-2 font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
-                  you
-                </span>
-              ) : null}
-            </span>
-
-            {player.isHost ? (
-              <span className="font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] text-archive-accent">
-                Host
-              </span>
-            ) : (
-              <span
-                className={`w-16 text-right font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] ${
-                  player.isConnected ? 'text-archive-ink-soft' : 'text-archive-accent'
-                }`}
-              >
-                {!player.isConnected
-                  ? 'offline'
-                  : player.isReady
-                    ? '✓ ready'
-                    : 'waiting'}
-              </span>
-            )}
-          </li>
-        ))}
-      </ol>
-
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-        {!inLobby ? (
-          <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
-            This room is already past the lobby ({state.phase})
-          </p>
-        ) : isHost ? (
-          <>
-            <div className="flex flex-wrap items-end gap-5">
-              <button
-                type="button"
-                className={BUTTON_CLASS}
-                disabled={!canStart}
-                onClick={() => {
-                  onSend({ type: 'START_GAME', config: { roundCount } });
-                }}
-              >
-                Start game
-              </button>
-
-              <label className="flex items-center gap-2">
-                <span className="font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
-                  Rounds
-                </span>
-
-                <select
-                  value={roundCount}
-                  disabled={!canStart}
-                  onChange={(event) => {
-                    setRoundCount(event.target.value === '10' ? 10 : 5);
-                  }}
-                  className="border border-archive-rule bg-archive-paper px-2 py-1 font-archive-mono text-[0.6875rem] uppercase tracking-[0.16em] text-archive-ink outline-none focus:border-archive-ink disabled:cursor-not-allowed disabled:text-archive-ink-soft"
-                >
-                  {ROUND_OPTIONS.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-              </label>
+        <div className="px-6 py-6 md:px-8 md:py-7">
+          <header className="flex flex-wrap items-start justify-between gap-3 border-b border-archive-rule pb-3">
+            <div className="min-w-0">
+              <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.28em] text-archive-accent">
+                Call slip
+              </p>
+              <h1 className="mt-2 font-archive-serif text-2xl leading-tight">
+                Reading room
+              </h1>
             </div>
 
-            <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
-              {!canStart
-                ? `${waiting} guest${waiting === 1 ? '' : 's'} still to sign`
-                : players.length === 1
-                  ? 'No one else is here yet — share the code above'
-                  : 'Every guest has signed'}
-            </p>
-          </>
-        ) : (
-          <>
             <button
               type="button"
-              className={BUTTON_CLASS}
-              onClick={() => {
-                onSend({ type: 'TOGGLE_READY' });
-              }}
+              onClick={copyInvite}
+              className="border border-archive-rule px-2 py-1 font-archive-mono text-[0.5625rem] uppercase tracking-[0.16em] text-archive-ink-soft transition-colors hover:border-archive-ink hover:text-archive-ink"
             >
-              {me?.isReady === true ? 'Ready ✓' : 'Mark ready'}
+              <span aria-live="polite">{copied ? 'Copied' : 'Copy invite'}</span>
             </button>
+          </header>
 
-            <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
-              {me?.isReady === true
-                ? 'Waiting on the host'
-                : 'Sign in to be counted'}
+          {/* The one rotation on this screen, overhanging the header rule. */}
+          <div className="-mt-3 flex justify-end">
+            <Stamp
+              label={canStart ? 'Released' : 'Not yet released'}
+              tone={canStart ? 'ink' : 'accent'}
+            />
+          </div>
+
+          <ol className="mt-1 border-t border-archive-rule">
+            {players.map((player) => {
+              const status = seatStatus(player);
+
+              return (
+                <li
+                  key={player.id}
+                  className="flex items-baseline gap-3 border-b border-archive-rule py-2.5"
+                >
+                  <span className="w-5 shrink-0 font-archive-mono text-[0.625rem] text-archive-ink-soft">
+                    {String(player.seat + 1).padStart(2, '0')}
+                  </span>
+
+                  <span className="min-w-0 shrink truncate font-archive-serif text-lg">
+                    {player.displayName}
+                    {player.id === sessionId ? (
+                      <span className="ml-2 font-archive-mono text-[0.5625rem] uppercase tracking-[0.18em] text-archive-ink-soft">
+                        you
+                      </span>
+                    ) : null}
+                  </span>
+
+                  <span
+                    aria-hidden="true"
+                    className="h-px min-w-4 flex-1 border-b border-dotted border-archive-rule"
+                  />
+
+                  <span
+                    className={`shrink-0 font-archive-mono text-[0.5625rem] uppercase tracking-[0.2em] ${
+                      status.accent
+                        ? 'text-archive-accent'
+                        : 'text-archive-ink-soft'
+                    }`}
+                  >
+                    {status.label}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
+            {!inLobby ? (
+              <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
+                This room is already past the lobby ({state.phase})
+              </p>
+            ) : isHost ? (
+              <>
+                <div className="flex flex-wrap items-end gap-5">
+                  <button
+                    type="button"
+                    className={BUTTON_CLASS}
+                    disabled={!canStart}
+                    onClick={() => {
+                      onSend({ type: 'START_GAME', config: { roundCount } });
+                    }}
+                  >
+                    Start game
+                  </button>
+
+                  <label className="flex items-center gap-2">
+                    <span className="font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
+                      Rounds
+                    </span>
+
+                    <select
+                      value={roundCount}
+                      disabled={!canStart}
+                      onChange={(event) => {
+                        setRoundCount(event.target.value === '10' ? 10 : 5);
+                      }}
+                      className="border border-archive-rule bg-archive-paper px-2 py-1 font-archive-mono text-[0.6875rem] uppercase tracking-[0.16em] text-archive-ink outline-none focus:border-archive-ink archive-focus-ring disabled:cursor-not-allowed disabled:text-archive-ink-soft"
+                    >
+                      {ROUND_OPTIONS.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+
+                <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
+                  {!canStart
+                    ? `${waiting} guest${waiting === 1 ? '' : 's'} still to sign`
+                    : players.length === 1
+                      ? 'No one else is here yet — share the code above'
+                      : 'Every guest has signed'}
+                </p>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className={BUTTON_CLASS}
+                  onClick={() => {
+                    onSend({ type: 'TOGGLE_READY' });
+                  }}
+                >
+                  {me?.isReady === true ? 'Ready ✓' : 'Mark ready'}
+                </button>
+
+                <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
+                  {me?.isReady === true
+                    ? 'Waiting on the host'
+                    : 'Sign in to be counted'}
+                </p>
+              </>
+            )}
+          </div>
+
+          {error !== null ? (
+            <p
+              role="status"
+              className="mt-5 border-l-2 border-archive-accent pl-3 font-archive-mono text-[0.625rem] uppercase leading-relaxed tracking-[0.18em] text-archive-accent"
+            >
+              {describeError(error)}
             </p>
-          </>
-        )}
+          ) : null}
+
+          <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-archive-rule pt-4 font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
+            <span className="truncate">{me?.displayName ?? ''}</span>
+
+            <span className="flex items-center gap-5">
+              <button
+                type="button"
+                onClick={onLeave}
+                className="uppercase tracking-[0.2em] underline decoration-archive-rule underline-offset-4 transition-colors hover:text-archive-ink"
+              >
+                Leave room
+              </button>
+
+              <button
+                type="button"
+                onClick={onLogout}
+                className="uppercase tracking-[0.2em] underline decoration-archive-rule underline-offset-4 transition-colors hover:text-archive-ink"
+              >
+                Leave register
+              </button>
+            </span>
+          </footer>
+        </div>
       </div>
-
-      {error !== null ? (
-        <p
-          role="status"
-          className="mt-5 font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] text-archive-accent"
-        >
-          {describeError(error)}
-        </p>
-      ) : null}
-
-      <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-archive-rule pt-4 font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
-        <span className="truncate">{me?.displayName ?? ''}</span>
-
-        <span className="flex items-center gap-5">
-          <button
-            type="button"
-            onClick={onLeave}
-            className="uppercase tracking-[0.2em] underline decoration-archive-rule underline-offset-4 transition-colors hover:text-archive-ink"
-          >
-            Leave room
-          </button>
-
-          <button
-            type="button"
-            onClick={onLogout}
-            className="uppercase tracking-[0.2em] underline decoration-archive-rule underline-offset-4 transition-colors hover:text-archive-ink"
-          >
-            Leave register
-          </button>
-        </span>
-      </footer>
     </section>
   );
 }

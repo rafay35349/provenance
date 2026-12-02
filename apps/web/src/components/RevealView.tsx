@@ -1,7 +1,7 @@
 import type { ClientMessage, RoomState } from '@heg/game-core';
 import { calculateDistanceKm } from '@heg/game-core';
 import { useEffect, useState } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 import { useCountUp } from '../hooks/useCountUp';
 import type { RevealResult } from '../hooks/useGameSocket';
@@ -9,6 +9,7 @@ import { formatKilometres, formatYearDelta } from '../lib/format';
 import { playCue } from '../lib/sound';
 import { ErrorBoundary } from './ErrorBoundary';
 import { GameMap } from './GameMap';
+import { Stamp } from './Stamp';
 
 /** The editorial button shape, as used on the register and in the lobby. */
 const BUTTON_CLASS =
@@ -30,6 +31,43 @@ function clampPanelWidth(value: number): number {
   const widest = Math.max(MIN_PANEL_WIDTH, window.innerWidth - MIN_MAP_WIDTH);
 
   return Math.min(Math.max(value, MIN_PANEL_WIDTH), widest);
+}
+
+/**
+ * The plate's catalogue number, read off the filename the Worker already serves.
+ *
+ * No protocol change: `evidence.mediaUrl` ends in the plate's own name, and the
+ * Rijksmuseum prefix is dropped so the tab reads like an accession, not a path.
+ */
+function plateIdOf(mediaUrl: string | null | undefined, roundIndex: number): string {
+  if (typeof mediaUrl === 'string') {
+    const stem = /([^/]+)\.[a-z0-9]+$/i.exec(mediaUrl)?.[1];
+
+    if (stem !== undefined) {
+      return stem.replace(/^rijks-/i, '').toUpperCase();
+    }
+  }
+
+  return String(roundIndex + 1).padStart(3, '0');
+}
+
+interface VerdictRowProps {
+  readonly label: string;
+  readonly value: ReactNode;
+}
+
+/** One line of the case file's ledger: label, dotted leader, value. */
+function VerdictRow({ label, value }: VerdictRowProps) {
+  return (
+    <div className="flex items-baseline gap-3 py-1">
+      <dt className="shrink-0 text-archive-ink-soft">{label}</dt>
+      <span
+        aria-hidden="true"
+        className="h-px min-w-4 flex-1 border-b border-dotted border-archive-rule"
+      />
+      <dd className="shrink-0 text-archive-ink">{value}</dd>
+    </div>
+  );
 }
 
 interface RevealViewProps {
@@ -115,6 +153,8 @@ export function RevealView({
   const evidence = reveal?.evidence ?? null;
   const roundPoints = reveal?.scores[sessionId] ?? 0;
   const roundIndex = reveal?.roundIndex ?? state.currentRoundIndex;
+  const caseNumber = String(roundIndex + 1).padStart(3, '0');
+  const plateId = plateIdOf(evidence?.mediaUrl, roundIndex);
 
   // Both halves of the comparison are already here: the authority sends the
   // answer, and the projection sends back our own guess. `calculateDistanceKm`
@@ -160,6 +200,13 @@ export function RevealView({
           mapCollapsed ? 'md:w-full' : 'md:w-[var(--panel-width)]'
         }`}
       >
+        <div className="mb-4">
+          <p className="inline-block border border-archive-rule bg-archive-paper-deep px-3 py-1 font-archive-mono text-[0.5625rem] uppercase tracking-[0.22em] text-archive-ink-soft">
+            Case No. {caseNumber}
+            {evidence === null ? null : <> · Plate {plateId}</>}
+          </p>
+        </div>
+
         <header className="flex items-start justify-between gap-3 border-b border-archive-rule pb-3">
           <div className="min-w-0">
             <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.28em] text-archive-accent">
@@ -191,15 +238,36 @@ export function RevealView({
          */}
         {evidence?.mediaUrl !== null && evidence?.mediaUrl !== undefined ? (
           <figure className="mt-4 flex min-h-[55vh] flex-1 flex-col gap-2">
-            <div className="relative min-h-0 flex-1 overflow-hidden border border-archive-rule bg-archive-paper p-2">
+            <div className="relative min-h-0 flex-1 overflow-hidden border border-archive-rule bg-archive-paper p-3">
               <img
                 src={evidence.mediaUrl}
                 alt={evidence.title}
                 className="h-full w-full object-contain"
               />
+
+              {/* Four mounts, the way a print sits in a file. */}
+              {[
+                'left-2 top-2 border-l-2 border-t-2',
+                'right-2 top-2 border-r-2 border-t-2',
+                'bottom-2 left-2 border-b-2 border-l-2',
+                'bottom-2 right-2 border-b-2 border-r-2',
+              ].map((corner) => (
+                <span
+                  key={corner}
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute h-3 w-3 border-archive-ink ${corner}`}
+                />
+              ))}
+
+              {/* Lands with the reveal flash; the screen's one rotation. */}
+              <div className="archive-stamp-land absolute right-3 top-3 z-10">
+                <Stamp label="Declassified" className="bg-archive-paper" />
+              </div>
             </div>
-            <figcaption className="shrink-0 font-archive-mono text-[0.5625rem] uppercase leading-relaxed tracking-[0.16em] text-archive-ink-soft">
-              {evidence.mediaCredit}
+
+            <figcaption className="flex shrink-0 items-baseline justify-between gap-3 font-archive-mono text-[0.5625rem] uppercase leading-relaxed tracking-[0.16em] text-archive-ink-soft">
+              <span>{evidence.mediaCredit}</span>
+              <span className="shrink-0">Plate {plateId}</span>
             </figcaption>
           </figure>
         ) : null}
@@ -234,27 +302,32 @@ export function RevealView({
           </div>
         </div>
 
-        <div className="mt-3 flex shrink-0 items-baseline justify-between font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
-          <p>
-            This round{' '}
-            <span className="text-archive-ink">+{countedRound}</span>
-          </p>
-          <p>
-            Total <span className="text-archive-ink">{countedTotal}</span>
-          </p>
-        </div>
+        <dl className="mt-4 shrink-0 border-y border-archive-rule py-2 font-archive-mono text-[0.625rem] uppercase tracking-[0.18em]">
+          <VerdictRow
+            label="Distance"
+            value={
+              distanceKm === null ? (
+                '—'
+              ) : (
+                <>
+                  {formatKilometres(distanceKm)} away
+                  {distanceKm < 100 ? (
+                    <span className="ml-2 text-archive-accent">Close</span>
+                  ) : null}
+                </>
+              )
+            }
+          />
 
-        {distanceKm !== null && yearDelta !== null ? (
-          <p className="mt-3 flex shrink-0 flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-archive-rule pb-3 font-archive-mono text-[0.625rem] uppercase tracking-[0.18em] text-archive-ink-soft">
-            <span className="text-archive-ink">
-              {formatKilometres(distanceKm)} away
-            </span>
-            <span>{formatYearDelta(yearDelta)}</span>
-            {distanceKm < 100 ? (
-              <span className="text-archive-accent">Close</span>
-            ) : null}
-          </p>
-        ) : null}
+          <VerdictRow
+            label="Date"
+            value={yearDelta === null ? '—' : formatYearDelta(yearDelta)}
+          />
+
+          <VerdictRow label="This round" value={`+${String(countedRound)}`} />
+
+          <VerdictRow label="Total" value={String(countedTotal)} />
+        </dl>
 
         {evidence === null ? (
           <p className="mt-4 font-archive-mono text-[0.5625rem] uppercase leading-relaxed tracking-[0.18em] text-archive-ink-soft">

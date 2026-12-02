@@ -57,7 +57,7 @@ export function JoinRoom({
       : describeError(error);
 
   return (
-    <section className="border border-archive-rule bg-archive-paper-deep/40 px-8 py-10 sm:px-10">
+    <section className="border border-archive-rule bg-archive-paper-deep px-8 py-10 sm:px-10">
       <header className="border-b border-archive-rule pb-4">
         <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.28em] text-archive-accent">
           Session registry
