@@ -15,9 +15,15 @@
   --color-*: initial;
   --font-*: initial;
 
-  /* Paper and ink: warm, low-contrast surfaces, near-black text. */
-  --color-archive-paper: #f3ede1;
-  --color-archive-paper-deep: #e8dfcd;
+  /*
+   * Paper and ink: warm, low-contrast surfaces, near-black text.
+   *
+   * Both papers carry the same warm shift; warming the light sheet alone left
+   * the deeper cards reading cool grey beside it. `src/lib/map-style.ts` mirrors
+   * these two hexes for the basemap, so change all three together.
+   */
+  --color-archive-paper: #f4ebd8;
+  --color-archive-paper-deep: #e9dfc8;
   --color-archive-ink: #221f1a;
   --color-archive-ink-soft: #5a544b;
 
@@ -55,6 +61,47 @@
   --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='0.08'/%3E%3C/svg%3E");
 }
 
+/**
+ * The paper, and the grain on it.
+ *
+ * The tile sits on one fixed layer behind the whole shell (`ArchiveBackdrop`),
+ * which paints its own paper under it and multiplies the two inside the element
+ * — the same arithmetic `body` did, so the paper is unchanged.
+ *
+ * It used to drift. One 160px tile over two minutes was seamless in principle
+ * and invisible in practice, so the movement now belongs to the dust motes the
+ * layer mounts above it, and the grain stays perfectly still.
+ */
+.archive-backdrop {
+  background-color: var(--color-archive-paper);
+  background-image: var(--texture-grain);
+  background-repeat: repeat;
+  background-blend-mode: multiply;
+}
+
+/**
+ * The difficulty rows take focus on their hidden radio.
+ *
+ * The input is `sr-only`, so its own outline lands on a clipped box. Moving the
+ * ring to the row is what makes the keyboard path visible at all.
+ */
+.archive-focus-row:focus-within {
+  outline: 2px solid var(--color-archive-ink);
+  outline-offset: 2px;
+}
+
+/*
+ * The div the particle engine injects its canvas into.
+ *
+ * The library puts the container id in that div as a text node, so it is hidden
+ * here: if the canvas ever fails to mount, the paper shows a label instead of
+ * the word "archive-dust".
+ */
+.archive-dust {
+  overflow: hidden;
+  font-size: 0;
+}
+
 @layer base {
   html {
     color-scheme: light;
@@ -62,15 +109,11 @@
 
   body {
     /*
-     * The grain lives on the body, under #root, so no stacking context or
-     * pointer-events trickery is needed. Anything painting paper over it (an
-     * opaque wrapper) would hide it; #root and <main> therefore stay
-     * transparent and let this surface show through.
+     * Paper only, as the floor beneath everything. The grain itself lives on
+     * `.archive-backdrop` (below), which is fixed and static, so this colour
+     * is what shows in the overscroll margins and behind the layer.
      */
     background-color: var(--color-archive-paper);
-    background-image: var(--texture-grain);
-    background-repeat: repeat;
-    background-blend-mode: multiply;
     color: var(--color-archive-ink);
     font-family: var(--font-archive-serif);
     -webkit-font-smoothing: antialiased;

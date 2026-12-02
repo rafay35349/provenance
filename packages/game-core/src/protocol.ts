@@ -15,10 +15,24 @@
 import type { RoomState } from './room';
 import type { ChallengeId, Guess, PlayerId } from './types';
 
+/**
+ * How hard a room plays.
+ *
+ * Two knobs move together: the length of a round and how close a guessed year
+ * has to be for full marks. The values live in `difficulty.ts`, so the lobby can
+ * print them without importing the server.
+ */
+export type Difficulty = 'easy' | 'normal' | 'hard';
+
 /** Room configuration chosen by the host when starting a game. */
 export interface GameConfig {
   /** Requested round count; the authority clamps it to the deck it can build. */
   readonly roundCount: number;
+  /**
+   * Optional on the wire: a client from before this setting existed sends only
+   * a round count, and the authority reads that as normal.
+   */
+  readonly difficulty?: Difficulty;
 }
 
 /** Messages a client may send to the room authority. */
@@ -55,6 +69,18 @@ export type ClientMessage =
        * a round is live.
        */
       readonly type: 'RESET_ROOM';
+    }
+  | {
+      /**
+       * Freeze the round clock for everyone. Host-only, and only while a round
+       * is live. No payload: the authority owns the deadline, so it — not the
+       * client — decides how much time is left to hold.
+       */
+      readonly type: 'PAUSE';
+    }
+  | {
+      /** Release a paused round with whatever time it had left. Host-only. */
+      readonly type: 'RESUME';
     };
 
 /** The true location and year of a challenge. Released only after the lock. */
@@ -126,6 +152,20 @@ export type ServerMessage =
       readonly evidence: RevealEvidence | null;
       /** Points earned this round only; totals live in `state.players`. */
       readonly scores: Readonly<Record<PlayerId, number>>;
+    }
+  | {
+      /**
+       * The round is frozen. `remainingMs` is the authority's own arithmetic at
+       * the moment of the pause, so every client freezes on the same number
+       * instead of on its own skewed clock.
+       */
+      readonly type: 'ROUND_PAUSED';
+      readonly remainingMs: number;
+    }
+  | {
+      /** The round is running again; this is the new authoritative deadline. */
+      readonly type: 'ROUND_RESUMED';
+      readonly endsAt: number;
     }
   | { readonly type: 'GAME_ENDED'; readonly state: RoomState }
   | { readonly type: 'ERROR'; readonly message: string };

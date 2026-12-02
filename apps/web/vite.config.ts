@@ -22,6 +22,12 @@ export default defineConfig({
     // MapLibre v6 resolves its worker relative to its own module. Pre-bundling
     // rewrites that path into `.vite/deps`, where the worker does not exist, so
     // the tile worker never starts. Upstream recommends excluding it.
-    exclude: ['maplibre-gl'],
+    //
+    // `@tsparticles/react` is excluded for a different reason: pre-bundled on its
+    // own, its `import { useState } from 'react'` resolved to a second interop
+    // copy and every render threw "Invalid hook call" at `useState` of null.
+    // Served as plain source, it reads the app's single React, which is also
+    // what the production build already does.
+    exclude: ['maplibre-gl', '@tsparticles/react'],
   },
 });

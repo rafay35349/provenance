@@ -6,6 +6,7 @@
  * schema library — six message types are cheaper to read and audit directly.
  */
 
+import { isDifficulty } from '@heg/game-core';
 import type { ClientMessage } from '@heg/game-core';
 
 const MAX_DISPLAY_NAME_LENGTH = 24;
@@ -110,17 +111,37 @@ export function parseClientMessage(raw: string): ParseResult {
       // No payload: the reset is total, and the host is checked at the socket.
       return { ok: true, message: { type: 'RESET_ROOM' } };
 
+    case 'PAUSE':
+      // No payload: how much time is left is the authority's arithmetic.
+      return { ok: true, message: { type: 'PAUSE' } };
+
+    case 'RESUME':
+      return { ok: true, message: { type: 'RESUME' } };
+
     case 'START_GAME': {
       const config = parsed['config'];
       const roundCount = isRecord(config) ? config['roundCount'] : undefined;
+      const difficulty = isRecord(config) ? config['difficulty'] : undefined;
 
       if (!isIntegerInRange(roundCount, 1, MAX_ROUND_COUNT)) {
         return { ok: false, error: 'invalid_config' };
       }
 
+      // Absent is normal: a client that predates the setting sends only a round
+      // count. Anything present must be one of the three real levels.
+      if (difficulty !== undefined && !isDifficulty(difficulty)) {
+        return { ok: false, error: 'invalid_config' };
+      }
+
       return {
         ok: true,
-        message: { type: 'START_GAME', config: { roundCount } },
+        message: {
+          type: 'START_GAME',
+          config:
+            difficulty === undefined
+              ? { roundCount }
+              : { roundCount, difficulty },
+        },
       };
     }
 

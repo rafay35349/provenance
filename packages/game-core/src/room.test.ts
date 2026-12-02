@@ -25,6 +25,9 @@ function makeState(overrides: Partial<RoomState> = {}): RoomState {
     deck: [],
     currentRoundIndex: 0,
     guesses: {},
+    difficulty: 'normal',
+    pausedAt: null,
+    pausedRemainingMs: null,
     ...overrides,
   };
 }
@@ -686,5 +689,107 @@ describe('roomReducer', () => {
       expect(twice).toBe(once);
       expect(scoreOf(twice, 'alice')).toBe(1000);
     });
+  });
+});
+
+describe('pausing a round', () => {
+  const started = (): RoomState =>
+    roomReducer(makeLobby(), { type: 'START_GAME', deck: DECK });
+
+  const paused = (): RoomState =>
+    roomReducer(started(), {
+      type: 'PAUSE_ROUND',
+      at: 1_700_000_000_000,
+      remainingMs: 42_000,
+    });
+
+  it('records the authority’s timestamp and the time it held', () => {
+    const state = paused();
+
+    expect(state.pausedAt).toBe(1_700_000_000_000);
+    expect(state.pausedRemainingMs).toBe(42_000);
+  });
+
+  it('refuses a second pause rather than shrinking the held time', () => {
+    const state = paused();
+
+    expect(
+      roomReducer(state, {
+        type: 'PAUSE_ROUND',
+        at: 1_700_000_000_999,
+        remainingMs: 1_000,
+      }),
+    ).toBe(state);
+  });
+
+  it('cannot be paused outside a live round', () => {
+    const lobby = makeLobby();
+
+    expect(
+      roomReducer(lobby, { type: 'PAUSE_ROUND', at: 1, remainingMs: 1_000 }),
+    ).toBe(lobby);
+  });
+
+  it('refuses a pause with nothing left on the clock', () => {
+    const state = started();
+
+    expect(
+      roomReducer(state, { type: 'PAUSE_ROUND', at: 1, remainingMs: 0 }),
+    ).toBe(state);
+  });
+
+  it('takes no guesses while frozen', () => {
+    const state = paused();
+
+    expect(
+      roomReducer(state, {
+        type: 'LOCK_IN_GUESS',
+        playerId: 'alice',
+        guess: { lat: 1, lon: 2, year: 1900 },
+      }),
+    ).toBe(state);
+  });
+
+  it('clears both pause fields on resume, and only when paused', () => {
+    const state = paused();
+    const resumed = roomReducer(state, { type: 'RESUME_ROUND' });
+
+    expect(resumed.pausedAt).toBeNull();
+    expect(resumed.pausedRemainingMs).toBeNull();
+    expect(resumed.phase).toBe('ROUND_ACTIVE');
+
+    // Resuming a round that is already running changes nothing.
+    expect(roomReducer(started(), { type: 'RESUME_ROUND' })).toStrictEqual(
+      started(),
+    );
+  });
+
+  it('clears the pause when the round is revealed', () => {
+    const revealed = roomReducer(paused(), { type: 'REVEAL_ROUND', scores: {} });
+
+    expect(revealed.pausedAt).toBeNull();
+    expect(revealed.pausedRemainingMs).toBeNull();
+  });
+
+  it('records the chosen level, and keeps it for a rematch', () => {
+    const hard = roomReducer(makeLobby(), {
+      type: 'START_GAME',
+      deck: DECK,
+      difficulty: 'hard',
+    });
+
+    expect(hard.difficulty).toBe('hard');
+
+    const backToLobby = roomReducer(
+      roomReducer(hard, { type: 'REVEAL_ROUND', scores: {} }),
+      { type: 'RESET_ROOM' },
+    );
+
+    expect(backToLobby.phase).toBe('LOBBY');
+    expect(backToLobby.difficulty).toBe('hard');
+  });
+
+  it('defaults to normal when the caller names no level', () => {
+    expect(started().difficulty).toBe('normal');
   });
 });

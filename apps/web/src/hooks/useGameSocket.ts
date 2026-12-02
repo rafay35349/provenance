@@ -142,6 +142,24 @@ export function useGameSocket(roomId: string | null): GameSocket {
           setReveal(null);
           break;
 
+        case 'ROUND_PAUSED':
+          // The clock freezes; this keeps `round.endsAt` telling the same story
+          // as the state, so a component reading either agrees while paused.
+          setRound((previous) =>
+            previous === null
+              ? previous
+              : { ...previous, endsAt: Date.now() + message.remainingMs },
+          );
+          break;
+
+        case 'ROUND_RESUMED':
+          setRound((previous) =>
+            previous === null
+              ? previous
+              : { ...previous, endsAt: message.endsAt },
+          );
+          break;
+
         case 'PLAYER_LOCKED':
           // Deliberate no-op: the locked player's guess stays hidden, and the
           // lobby has nothing to show for it. Round UI consumes it later.

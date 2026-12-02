@@ -9,13 +9,31 @@
  * validation of untrusted socket messages belongs at that boundary, not here.
  */
 
+import { DEFAULT_DIFFICULTY } from './difficulty';
+import type { Difficulty } from './protocol';
 import type { ChallengeId, Guess, Player, PlayerId, RoomPhase } from './types';
 
 /** Every event that can move a room forward. */
 export type Action =
   | { readonly type: 'JOIN'; readonly player: Player }
   | { readonly type: 'TOGGLE_READY'; readonly playerId: PlayerId }
-  | { readonly type: 'START_GAME'; readonly deck: readonly ChallengeId[] }
+  | {
+      readonly type: 'START_GAME';
+      readonly deck: readonly ChallengeId[];
+      /** Absent reads as normal, the same way the wire treats it. */
+      readonly difficulty?: Difficulty;
+    }
+  | {
+      /**
+       * Freeze the round. `at` and `remainingMs` are the authority's clock, not
+       * the client's: the reducer stores them verbatim so every seat reads the
+       * same number back.
+       */
+      readonly type: 'PAUSE_ROUND';
+      readonly at: number;
+      readonly remainingMs: number;
+    }
+  | { readonly type: 'RESUME_ROUND' }
   | {
       readonly type: 'LOCK_IN_GUESS';
       readonly playerId: PlayerId;
@@ -37,6 +55,21 @@ export interface RoomState {
   readonly currentRoundIndex: number;
   /** Cleared at the start of every round; the record of the *current* round. */
   readonly guesses: Readonly<Record<PlayerId, Guess>>;
+  /**
+   * The level this game is being played at. Part of the state, not of the start
+   * message, because scoring happens after the reveal — long after START_GAME
+   * — and a reconnect has to render the same lobby line everyone else sees.
+   */
+  readonly difficulty: Difficulty;
+  /**
+   * Epoch ms when the room froze, or `null` while the round runs.
+   *
+   * Timing lives on `ROUND_STARTED`/`ROUND_RESUMED` as a deadline; this field is
+   * the flag, and it is what the projection uses to close the guessing door.
+   */
+  readonly pausedAt: number | null;
+  /** Milliseconds left at the freeze; `null` unless paused. */
+  readonly pausedRemainingMs: number | null;
 }
 
 /**
@@ -54,7 +87,13 @@ export function roomReducer(state: RoomState, action: Action): RoomState {
       return toggleReady(state, action.playerId);
 
     case 'START_GAME':
-      return startGame(state, action.deck);
+      return startGame(state, action.deck, action.difficulty);
+
+    case 'PAUSE_ROUND':
+      return pauseRound(state, action.at, action.remainingMs);
+
+    case 'RESUME_ROUND':
+      return resumeRound(state);
 
     case 'LOCK_IN_GUESS':
       return lockInGuess(state, action.playerId, action.guess);
@@ -121,7 +160,11 @@ function toggleReady(state: RoomState, playerId: PlayerId): RoomState {
   };
 }
 
-function startGame(state: RoomState, deck: readonly ChallengeId[]): RoomState {
+function startGame(
+  state: RoomState,
+  deck: readonly ChallengeId[],
+  difficulty: Difficulty = DEFAULT_DIFFICULTY,
+): RoomState {
   if (state.phase !== 'LOBBY') {
     return state;
   }
@@ -167,7 +210,41 @@ function startGame(state: RoomState, deck: readonly ChallengeId[]): RoomState {
     deck: [...deck],
     currentRoundIndex: 0,
     guesses: {},
+    difficulty,
+    pausedAt: null,
+    pausedRemainingMs: null,
   };
+}
+
+/**
+ * Freezes the round.
+ *
+ * Refused outside a live round, and refused when already frozen: a second pause
+ * would overwrite the remaining time with a smaller number and quietly steal
+ * seconds from the room.
+ */
+function pauseRound(
+  state: RoomState,
+  at: number,
+  remainingMs: number,
+): RoomState {
+  if (state.phase !== 'ROUND_ACTIVE' || state.pausedAt !== null) {
+    return state;
+  }
+
+  if (!Number.isFinite(remainingMs) || remainingMs <= 0) {
+    return state;
+  }
+
+  return { ...state, pausedAt: at, pausedRemainingMs: remainingMs };
+}
+
+function resumeRound(state: RoomState): RoomState {
+  if (state.phase !== 'ROUND_ACTIVE' || state.pausedAt === null) {
+    return state;
+  }
+
+  return { ...state, pausedAt: null, pausedRemainingMs: null };
 }
 
 function lockInGuess(
@@ -180,6 +257,12 @@ function lockInGuess(
   }
 
   if (state.players[playerId] === undefined) {
+    return state;
+  }
+
+  // A frozen round takes no answers. The server checks too; this is the rule,
+  // and it is what a replayed message meets even if it slips past the socket.
+  if (state.pausedAt !== null) {
     return state;
   }
 
@@ -217,7 +300,13 @@ function revealRound(
     players[playerId] = { ...player, score: player.score + safeRoundPoints };
   }
 
-  return { ...state, phase: 'REVEAL', players };
+  return {
+    ...state,
+    phase: 'REVEAL',
+    players,
+    pausedAt: null,
+    pausedRemainingMs: null,
+  };
 }
 
 function nextRound(state: RoomState): RoomState {
@@ -229,7 +318,13 @@ function nextRound(state: RoomState): RoomState {
 
   if (isLastRound) {
     // The index stays on the round that just ended; it is the truthful record.
-    return { ...state, phase: 'FINAL_SCORE', guesses: {} };
+    return {
+      ...state,
+      phase: 'FINAL_SCORE',
+      guesses: {},
+      pausedAt: null,
+      pausedRemainingMs: null,
+    };
   }
 
   return {
@@ -237,6 +332,8 @@ function nextRound(state: RoomState): RoomState {
     phase: 'ROUND_ACTIVE',
     currentRoundIndex: state.currentRoundIndex + 1,
     guesses: {},
+    pausedAt: null,
+    pausedRemainingMs: null,
   };
 }
 
@@ -246,7 +343,12 @@ function endGame(state: RoomState): RoomState {
   }
 
   // A host must be able to abandon a room, whether or not it ever started.
-  return { ...state, phase: 'FINAL_SCORE' };
+  return {
+    ...state,
+    phase: 'FINAL_SCORE',
+    pausedAt: null,
+    pausedRemainingMs: null,
+  };
 }
 
 function resetRoom(state: RoomState): RoomState {
@@ -271,5 +373,9 @@ function resetRoom(state: RoomState): RoomState {
     deck: [],
     currentRoundIndex: 0,
     guesses: {},
+    // The level is a room preference, not a round fact: a rematch at the same
+    // difficulty is the common case, and the lobby still shows the choice.
+    pausedAt: null,
+    pausedRemainingMs: null,
   };
 }

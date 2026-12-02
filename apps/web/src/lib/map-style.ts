@@ -17,8 +17,8 @@ import type { StyleSpecification } from 'maplibre-gl';
  * glyph stack, and a system sans on this map would be the one modern note in an
  * otherwise period surface. Labels arrive in 5C-2 with our own glyphs.
  */
-const PAPER = '#f3ede1';
-const PAPER_DEEP = '#e8dfcd';
+const PAPER = '#f4ebd8';
+const PAPER_DEEP = '#e9dfc8';
 const RULE = '#cfc4ae';
 
 export const MAP_STYLE: StyleSpecification = {

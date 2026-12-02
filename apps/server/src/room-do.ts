@@ -20,11 +20,14 @@ import {
   calculateDistanceKm,
   calculateDistanceScore,
   calculateYearScore,
+  DEFAULT_DIFFICULTY,
+  difficultySettings,
   roomReducer,
 } from '@heg/game-core';
 import type {
   ChallengeAnswer,
   ClientMessage,
+  Difficulty,
   GameConfig,
   Guess,
   Player,
@@ -38,10 +41,13 @@ import { loadChallenge, loadDeck } from './challenge-store';
 import type { Env } from './env';
 import { parseClientMessage } from './message-guard';
 
-/** Round length. Overridable through `env.ROUND_DURATION_MS` for smoke tests. */
-const ROUND_DURATION_MS = 90_000;
-
-/** Clamp for the override, so a typo cannot create a zero-length round. */
+/**
+ * Round length comes from the difficulty level; `env.ROUND_DURATION_MS` overrides
+ * it for smoke tests.
+ *
+ * The clamps below apply to that override, so a typo cannot create a
+ * zero-length round.
+ */
 const MIN_ROUND_DURATION_MS = 1_000;
 const MAX_ROUND_DURATION_MS = 600_000;
 
@@ -61,11 +67,10 @@ const MAX_ROUND_COUNT = 10;
  */
 const ROUND_LEAD_IN_MS = 3_000;
 
-/** Scoring knobs. They belong to the content difficulty, not to game-core. */
+/** Scoring knobs. Distance is fixed; the year tolerance follows the level. */
 const DISTANCE_MAX_POINTS = 5_000;
 const DISTANCE_SCALE_KM = 2_000;
 const YEAR_MAX_POINTS = 3_000;
-const YEAR_TOLERANCE_YEARS = 5;
 
 /** A message larger than this is not a legal game message. */
 const MAX_MESSAGE_BYTES = 4_096;
@@ -105,6 +110,9 @@ const EMPTY_ROOM: RoomState = {
   deck: [],
   currentRoundIndex: 0,
   guesses: {},
+  difficulty: DEFAULT_DIFFICULTY,
+  pausedAt: null,
+  pausedRemainingMs: null,
 };
 
 interface SocketAttachment {
@@ -175,7 +183,7 @@ export class RoomDurableObject extends DurableObject<Env> {
     await this.dispatch(ws, parsed.message);
   }
 
-  override webSocketClose(ws: WebSocket): void {
+  override async webSocketClose(ws: WebSocket): Promise<void> {
     // Read the attachment before closing: it is the only thing tying this socket
     // to a seat, and the platform removes the socket from getWebSockets().
     const playerId = this.readPlayerId(ws);
@@ -214,6 +222,13 @@ export class RoomDurableObject extends DurableObject<Env> {
     // it, and the next event persists the corrected roster anyway.
     void this.persist();
     this.broadcastState();
+
+    // Only the host can release a pause, so a host who drops while the room is
+    // frozen would leave everyone waiting on their return. The clock starts
+    // again with exactly the time it had left.
+    if (player.isHost && this.state.pausedAt !== null) {
+      await this.resumeRound();
+    }
   }
 
   /**
@@ -294,6 +309,14 @@ export class RoomDurableObject extends DurableObject<Env> {
       case 'RESET_ROOM':
         await this.handleReset(ws, playerId);
         return;
+
+      case 'PAUSE':
+        await this.handlePause(ws, playerId);
+        return;
+
+      case 'RESUME':
+        await this.handleResume(ws, playerId);
+        return;
     }
   }
 
@@ -372,6 +395,16 @@ export class RoomDurableObject extends DurableObject<Env> {
           mediaUrl: plateUrlFor(challenge),
         });
       }
+
+      // A paused round follows that announcement. The deadline above is stale by
+      // design — the alarm is gone while frozen — so without this the returning
+      // player would watch a clock drain against a room that is waiting.
+      if (this.state.pausedAt !== null && this.state.pausedRemainingMs !== null) {
+        this.send(ws, {
+          type: 'ROUND_PAUSED',
+          remainingMs: this.state.pausedRemainingMs,
+        });
+      }
     }
 
     this.broadcastState(playerId);
@@ -422,6 +455,7 @@ export class RoomDurableObject extends DurableObject<Env> {
     const next = roomReducer(this.state, {
       type: 'START_GAME',
       deck: deck.slice(0, roundCount),
+      difficulty: config.difficulty ?? DEFAULT_DIFFICULTY,
     });
 
     if (next === this.state) {
@@ -447,6 +481,13 @@ export class RoomDurableObject extends DurableObject<Env> {
   ): Promise<void> {
     if (this.state.phase !== 'ROUND_ACTIVE') {
       this.sendError(ws, 'round_not_active');
+      return;
+    }
+
+    // A frozen round takes no answers, from anyone: the clock is the room's, not
+    // the player's, and a guess filed while everyone waits would be unfair.
+    if (this.state.pausedAt !== null) {
+      this.sendError(ws, 'round_paused');
       return;
     }
 
@@ -524,6 +565,122 @@ export class RoomDurableObject extends DurableObject<Env> {
     }
 
     this.broadcastGameEnded();
+  }
+
+  /**
+   * Freezes a live round for the whole room.
+   *
+   * The remaining time is measured against the alarm rather than recomputed from
+   * the round length, so a pause taken forty seconds in holds forty seconds of
+   * seconds-worth, not a fresh round. The alarm is deleted, which is what makes
+   * the freeze real: while paused there is nothing scheduled to fire.
+   */
+  private async handlePause(ws: WebSocket, playerId: PlayerId): Promise<void> {
+    const player = this.state.players[playerId];
+
+    if (player === undefined || !player.isHost) {
+      this.sendError(ws, 'not_host');
+      return;
+    }
+
+    if (this.state.phase !== 'ROUND_ACTIVE') {
+      this.sendError(ws, 'pause_not_allowed');
+      return;
+    }
+
+    // Already frozen: a second pause would shrink the held time to whatever was
+    // left, so it is a no-op rather than a re-measure.
+    if (this.state.pausedAt !== null) {
+      return;
+    }
+
+    const endsAt = await this.ctx.storage.getAlarm();
+
+    if (endsAt === null) {
+      this.sendError(ws, 'pause_not_allowed');
+      return;
+    }
+
+    const remainingMs = Math.max(0, endsAt - Date.now());
+
+    // Paused at the buzzer: the round is over, so it is revealed instead of
+    // frozen at zero and left there.
+    if (remainingMs === 0) {
+      await this.revealRound();
+      return;
+    }
+
+    await this.ctx.storage.deleteAlarm();
+
+    const next = roomReducer(this.state, {
+      type: 'PAUSE_ROUND',
+      at: Date.now(),
+      remainingMs,
+    });
+
+    if (next === this.state) {
+      return;
+    }
+
+    this.state = next;
+    await this.persist();
+
+    this.broadcast({ type: 'ROUND_PAUSED', remainingMs });
+    this.broadcastState();
+  }
+
+  /** Host-only release of a pause. */
+  private async handleResume(ws: WebSocket, playerId: PlayerId): Promise<void> {
+    const player = this.state.players[playerId];
+
+    if (player === undefined || !player.isHost) {
+      this.sendError(ws, 'not_host');
+      return;
+    }
+
+    const resumed = await this.resumeRound();
+
+    if (!resumed) {
+      this.sendError(ws, 'not_paused');
+    }
+  }
+
+  /**
+   * Restarts a frozen round on its remaining time.
+   *
+   * Shared by the host's Resume and by the host dropping out of a paused room,
+   * so there is exactly one place that decides what "the time it had left"
+   * means. A remainder of zero is not resumable: the round is revealed instead.
+   */
+  private async resumeRound(): Promise<boolean> {
+    if (this.state.phase !== 'ROUND_ACTIVE' || this.state.pausedAt === null) {
+      return false;
+    }
+
+    const remainingMs = this.state.pausedRemainingMs ?? 0;
+
+    if (remainingMs <= 0) {
+      await this.revealRound();
+      return true;
+    }
+
+    const endsAt = Date.now() + remainingMs;
+
+    await this.ctx.storage.setAlarm(endsAt);
+
+    const next = roomReducer(this.state, { type: 'RESUME_ROUND' });
+
+    if (next === this.state) {
+      return false;
+    }
+
+    this.state = next;
+    await this.persist();
+
+    this.broadcast({ type: 'ROUND_RESUMED', endsAt });
+    this.broadcastState();
+
+    return true;
   }
 
   private async apply(
@@ -608,7 +765,9 @@ export class RoomDurableObject extends DurableObject<Env> {
     // the round card is on screen for it, and the clock a player sees starts
     // after it without the two ever disagreeing.
     const endsAt =
-      Date.now() + ROUND_LEAD_IN_MS + this.roundDurationMs();
+      Date.now() +
+      ROUND_LEAD_IN_MS +
+      this.roundDurationMs(this.state.difficulty);
 
     await this.ctx.storage.setAlarm(endsAt);
 
@@ -757,7 +916,7 @@ export class RoomDurableObject extends DurableObject<Env> {
           guess.year,
           answer.year,
           YEAR_MAX_POINTS,
-          YEAR_TOLERANCE_YEARS,
+          difficultySettings(this.state.difficulty).toleranceYears,
         );
     }
 
@@ -862,17 +1021,17 @@ export class RoomDurableObject extends DurableObject<Env> {
     return seat;
   }
 
-  private roundDurationMs(): number {
+  private roundDurationMs(difficulty: Difficulty): number {
     const override = this.env.ROUND_DURATION_MS;
 
     if (override === undefined) {
-      return ROUND_DURATION_MS;
+      return difficultySettings(difficulty).durationMs;
     }
 
     const parsed = Number.parseInt(override, 10);
 
     if (!Number.isFinite(parsed)) {
-      return ROUND_DURATION_MS;
+      return difficultySettings(difficulty).durationMs;
     }
 
     return Math.min(

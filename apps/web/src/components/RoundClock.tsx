@@ -13,6 +13,12 @@ interface RoundClockProps {
   readonly endsAt: number | null;
   /** Identifies the round, so the drain bar re-bases on a new one. */
   readonly roundKey: string;
+  /**
+   * The authority's held time while the round is paused, or `null` when it runs.
+   * A frozen clock shows this number and stops ticking: the deadline it used to
+   * hold is gone, and counting toward it would drain a round nobody can play.
+   */
+  readonly frozenMs?: number | null;
 }
 
 /**
@@ -27,7 +33,11 @@ interface RoundClockProps {
  * Correcting it would need a server timestamp on the wire, and that is a
  * protocol change this pass does not make.
  */
-export function RoundClock({ endsAt, roundKey }: RoundClockProps) {
+export function RoundClock({
+  endsAt,
+  roundKey,
+  frozenMs = null,
+}: RoundClockProps) {
   const [remaining, setRemaining] = useState<number | null>(null);
   const [total, setTotal] = useState(1);
   const totalRef = useRef(0);
@@ -37,6 +47,14 @@ export function RoundClock({ endsAt, roundKey }: RoundClockProps) {
     setRemaining(null);
 
     if (endsAt === null) {
+      return undefined;
+    }
+
+    if (frozenMs !== null) {
+      totalRef.current = Math.max(frozenMs, 1_000);
+      setTotal(totalRef.current);
+      setRemaining(frozenMs);
+
       return undefined;
     }
 
@@ -59,7 +77,7 @@ export function RoundClock({ endsAt, roundKey }: RoundClockProps) {
     return () => {
       window.clearInterval(timer);
     };
-  }, [endsAt, roundKey]);
+  }, [endsAt, roundKey, frozenMs]);
 
   if (remaining === null) {
     return null;

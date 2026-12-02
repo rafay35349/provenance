@@ -1,10 +1,11 @@
 import { useState } from 'react';
 
-import type { ClientMessage, Player, RoomState } from '@heg/game-core';
+import type { ClientMessage, Difficulty, Player, RoomState } from '@heg/game-core';
 
 import { copyText } from '../lib/clipboard';
 import { describeError } from '../lib/errors';
 import { roomInviteUrl } from '../lib/room';
+import { DifficultySelect } from './DifficultySelect';
 import { Stamp } from './Stamp';
 
 interface LobbyProps {
@@ -81,6 +82,9 @@ export function Lobby({
   // Host-only, and only read when Start is pressed, so a guest's sheet is
   // unaffected. Five is the short game; ten is the full sitting.
   const [roundCount, setRoundCount] = useState<RoundCount>(5);
+  // Local until Start is pressed: the room's level is whatever the game that
+  // actually started was set to, and the state carries it from then on.
+  const [difficulty, setDifficulty] = useState<Difficulty>('normal');
   const [copied, setCopied] = useState(false);
 
   const copyInvite = (): void => {
@@ -219,6 +223,16 @@ export function Lobby({
             })}
           </ol>
 
+          {inLobby && isHost ? (
+            <div className="max-w-sm">
+              <DifficultySelect
+                value={difficulty}
+                onChange={setDifficulty}
+                disabled={!canStart}
+              />
+            </div>
+          ) : null}
+
           <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
             {!inLobby ? (
               <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.2em] text-archive-ink-soft">
@@ -232,7 +246,10 @@ export function Lobby({
                     className={BUTTON_CLASS}
                     disabled={!canStart}
                     onClick={() => {
-                      onSend({ type: 'START_GAME', config: { roundCount } });
+                      onSend({
+                        type: 'START_GAME',
+                        config: { roundCount, difficulty },
+                      });
                     }}
                   >
                     Start game

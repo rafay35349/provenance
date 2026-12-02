@@ -5,6 +5,7 @@ import type { ActiveRound } from '../hooks/useGameSocket';
 import { playCue } from '../lib/sound';
 import { ErrorBoundary } from './ErrorBoundary';
 import { GameMap, type GuessPoint } from './GameMap';
+import { PauseOverlay } from './PauseOverlay';
 import { RoundClock } from './RoundClock';
 
 /**
@@ -38,6 +39,8 @@ interface RoundViewProps {
   /** False while the socket is down: a guess cannot be filed into nothing. */
   readonly connected: boolean;
   readonly onSend: (message: ClientMessage) => boolean;
+  /** Leaves the room from the pause dialog: the round is forfeit. */
+  readonly onLeave: () => void;
 }
 
 /**
@@ -54,6 +57,7 @@ export function RoundView({
   round,
   connected,
   onSend,
+  onLeave,
 }: RoundViewProps) {
   const [point, setPoint] = useState<GuessPoint | null>(null);
   const [yearText, setYearText] = useState('');
@@ -61,6 +65,11 @@ export function RoundView({
 
   const ownGuess = state.guesses[sessionId];
   const locked = ownGuess !== undefined;
+
+  // The freeze is state, not a local flag: every seat reads the same field, so
+  // a guest cannot guess while the host sees a running clock.
+  const paused = state.pausedAt !== null;
+  const isHost = state.players[sessionId]?.isHost === true;
   const plateUrl = round?.mediaUrl ?? PLACEHOLDER_IMAGE;
   const plateNumber = String(state.currentRoundIndex + 1).padStart(3, '0');
 
@@ -68,7 +77,7 @@ export function RoundView({
   const yearValid =
     Number.isInteger(year) && year >= MIN_YEAR && year <= MAX_YEAR;
 
-  const canLock = point !== null && yearValid && !locked && connected;
+  const canLock = point !== null && yearValid && !locked && connected && !paused;
 
   const lockIn = (): void => {
     if (point === null || !yearValid) {
@@ -114,10 +123,26 @@ export function RoundView({
             </span>
           </p>
 
-          <RoundClock
-            endsAt={round?.endsAt ?? null}
-            roundKey={`${String(state.currentRoundIndex)}:${round?.challengeId ?? 'pending'}`}
-          />
+          <div className="flex items-center gap-4">
+            {isHost ? (
+              <button
+                type="button"
+                disabled={!connected}
+                onClick={() => {
+                  onSend({ type: paused ? 'RESUME' : 'PAUSE' });
+                }}
+                className="border border-archive-rule px-2 py-1 font-archive-mono text-[0.5625rem] uppercase tracking-[0.16em] text-archive-ink-soft transition-colors hover:border-archive-ink hover:text-archive-ink disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {paused ? 'Resume' : 'Pause'}
+              </button>
+            ) : null}
+
+            <RoundClock
+              endsAt={round?.endsAt ?? null}
+              roundKey={`${String(state.currentRoundIndex)}:${round?.challengeId ?? 'pending'}`}
+              frozenMs={paused ? state.pausedRemainingMs : null}
+            />
+          </div>
         </header>
 
         <figure className="flex min-h-0 flex-1 flex-col gap-2">
@@ -156,6 +181,7 @@ export function RoundView({
                   max={MAX_YEAR}
                   placeholder="1784"
                   value={yearText}
+                  disabled={paused}
                   onChange={(event) => {
                     setYearText(event.target.value);
                     setSendFailed(false);
@@ -209,13 +235,23 @@ export function RoundView({
         <ErrorBoundary compact label="The map">
           <GameMap
             guess={point}
-            onGuessLocation={locked ? undefined : (lat, lon) => {
+            onGuessLocation={locked || paused ? undefined : (lat, lon) => {
               setPoint({ lat, lon });
               setSendFailed(false);
             }}
           />
         </ErrorBoundary>
       </div>
+
+      {paused ? (
+        <PauseOverlay
+          isHost={isHost}
+          onResume={() => {
+            onSend({ type: 'RESUME' });
+          }}
+          onLeave={onLeave}
+        />
+      ) : null}
     </div>
   );
 }

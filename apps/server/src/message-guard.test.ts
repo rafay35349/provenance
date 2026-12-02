@@ -81,6 +81,19 @@ describe('parseClientMessage payload-free events', () => {
     expect(accept({ type: 'RESET_ROOM' })).toEqual({ type: 'RESET_ROOM' });
   });
 
+  it('accepts PAUSE and RESUME with no payload', () => {
+    expect(accept({ type: 'PAUSE' })).toEqual({ type: 'PAUSE' });
+    expect(accept({ type: 'RESUME' })).toEqual({ type: 'RESUME' });
+  });
+
+  it('drops a client-supplied pause duration', () => {
+    // The clock is the authority's: a claimed remainder would be a way to buy
+    // time, so anything beside the type is discarded.
+    expect(accept({ type: 'PAUSE', remainingMs: 600_000 })).toEqual({
+      type: 'PAUSE',
+    });
+  });
+
   it('drops unrecognised fields instead of forwarding them', () => {
     const message = accept({
       type: 'NEXT_ROUND',
@@ -194,6 +207,34 @@ describe('parseClientMessage START_GAME', () => {
       }),
     ).toEqual({ type: 'START_GAME', config: { roundCount: 4 } });
   });
+
+  it('carries a recognised difficulty through to the authority', () => {
+    expect(
+      accept({
+        type: 'START_GAME',
+        config: { roundCount: 5, difficulty: 'hard' },
+      }),
+    ).toEqual({
+      type: 'START_GAME',
+      config: { roundCount: 5, difficulty: 'hard' },
+    });
+  });
+
+  it('leaves difficulty absent when the client did not send one', () => {
+    expect(accept({ type: 'START_GAME', config: { roundCount: 5 } })).toEqual({
+      type: 'START_GAME',
+      config: { roundCount: 5 },
+    });
+  });
+
+  it.each([['nightmare'], [''], [3], [null], [true]])(
+    'rejects difficulty %j',
+    (difficulty) => {
+      expect(
+        reject({ type: 'START_GAME', config: { roundCount: 5, difficulty } }),
+      ).toBe('invalid_config');
+    },
+  );
 });
 
 describe('parseClientMessage SUBMIT_GUESS', () => {

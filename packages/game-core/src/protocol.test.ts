@@ -3,6 +3,7 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 import type {
   ChallengeAnswer,
   ClientMessage,
+  Difficulty,
   GameConfig,
   RevealEvidence,
   ServerMessage,
@@ -11,7 +12,7 @@ import type { RoomState } from './room';
 import type { Guess, Player, PlayerId, RoomPhase } from './types';
 
 describe('wire protocol', () => {
-  it('keeps ClientMessage as exactly the six client events', () => {
+  it('keeps ClientMessage as exactly the eight client events', () => {
     expectTypeOf<ClientMessage>().toEqualTypeOf<
       | {
           readonly type: 'JOIN';
@@ -27,10 +28,12 @@ describe('wire protocol', () => {
         }
       | { readonly type: 'NEXT_ROUND' }
       | { readonly type: 'RESET_ROOM' }
+      | { readonly type: 'PAUSE' }
+      | { readonly type: 'RESUME' }
     >();
   });
 
-  it('keeps ServerMessage as exactly the seven server events', () => {
+  it('keeps ServerMessage as exactly the nine server events', () => {
     expectTypeOf<ServerMessage>().toEqualTypeOf<
       | { readonly type: 'ROOM_SNAPSHOT'; readonly state: RoomState }
       | { readonly type: 'ROOM_CHANGED'; readonly state: RoomState }
@@ -50,6 +53,11 @@ describe('wire protocol', () => {
           readonly evidence: RevealEvidence | null;
           readonly scores: Readonly<Record<PlayerId, number>>;
         }
+      | {
+          readonly type: 'ROUND_PAUSED';
+          readonly remainingMs: number;
+        }
+      | { readonly type: 'ROUND_RESUMED'; readonly endsAt: number }
       | { readonly type: 'GAME_ENDED'; readonly state: RoomState }
       | { readonly type: 'ERROR'; readonly message: string }
     >();
@@ -63,6 +71,8 @@ describe('wire protocol', () => {
       | 'SUBMIT_GUESS'
       | 'NEXT_ROUND'
       | 'RESET_ROOM'
+      | 'PAUSE'
+      | 'RESUME'
     >();
 
     expectTypeOf<ServerMessage['type']>().toEqualTypeOf<
@@ -71,6 +81,8 @@ describe('wire protocol', () => {
       | 'ROUND_STARTED'
       | 'PLAYER_LOCKED'
       | 'ROUND_REVEALED'
+      | 'ROUND_PAUSED'
+      | 'ROUND_RESUMED'
       | 'GAME_ENDED'
       | 'ERROR'
     >();
@@ -108,9 +120,36 @@ describe('wire protocol', () => {
     }>();
   });
 
-  it('bounds the host configuration to a round count', () => {
+  it('bounds the host configuration to a round count and an optional level', () => {
     expectTypeOf<GameConfig>().toEqualTypeOf<{
       readonly roundCount: number;
+      readonly difficulty?: Difficulty;
+    }>();
+  });
+
+  it('carries no payload on PAUSE or RESUME: the clock is the authority\u2019s', () => {
+    expectTypeOf<Extract<ClientMessage, { type: 'PAUSE' }>>().toEqualTypeOf<{
+      readonly type: 'PAUSE';
+    }>();
+
+    expectTypeOf<Extract<ClientMessage, { type: 'RESUME' }>>().toEqualTypeOf<{
+      readonly type: 'RESUME';
+    }>();
+  });
+
+  it('announces a freeze with the time left, and a resume with a new deadline', () => {
+    expectTypeOf<
+      Extract<ServerMessage, { type: 'ROUND_PAUSED' }>
+    >().toEqualTypeOf<{
+      readonly type: 'ROUND_PAUSED';
+      readonly remainingMs: number;
+    }>();
+
+    expectTypeOf<
+      Extract<ServerMessage, { type: 'ROUND_RESUMED' }>
+    >().toEqualTypeOf<{
+      readonly type: 'ROUND_RESUMED';
+      readonly endsAt: number;
     }>();
   });
 
@@ -156,6 +195,9 @@ describe('wire protocol', () => {
       readonly deck: readonly string[];
       readonly currentRoundIndex: number;
       readonly guesses: Readonly<Record<PlayerId, Guess>>;
+      readonly difficulty: Difficulty;
+      readonly pausedAt: number | null;
+      readonly pausedRemainingMs: number | null;
     }>();
   });
 
@@ -192,6 +234,9 @@ describe('wire protocol', () => {
         deck: ['met-nyc-1905-fifth-avenue'],
         currentRoundIndex: 0,
         guesses: {},
+        difficulty: 'normal',
+        pausedAt: null,
+        pausedRemainingMs: null,
       } satisfies RoomState,
       answer: { lat: 40.7749, lon: -73.9641, year: 1905 },
       evidence: null,

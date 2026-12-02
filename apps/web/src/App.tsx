@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
+import { ArchiveBackdrop } from './components/ArchiveBackdrop';
+import { DustLayer } from './components/DustLayer';
 import { FinalScoreView } from './components/FinalScoreView';
 import { JoinRoom } from './components/JoinRoom';
 import { Lobby } from './components/Lobby';
@@ -236,6 +238,7 @@ export default function App() {
           round={round}
           connected={status === 'open'}
           onSend={sendMessage}
+          onLeave={leaveRoom}
         />
 
         {announcedRound !== null && announcedRound === round?.roundIndex ? (
@@ -281,6 +284,15 @@ export default function App() {
 
   return (
     <main className="flex min-h-dvh items-start justify-center px-6 py-16">
+      {/* The paper and its grain, behind every screen rather than per view. */}
+      <ArchiveBackdrop />
+
+      {/*
+       * Dust across the whole window: above the sheet, the map and the type so
+       * it actually reads as air, but under every modal (see `DustLayer`).
+       */}
+      <DustLayer />
+
       {/*
        * Above every full-screen view, below nothing: the round and reveal
        * layouts cover the whole window, so this is the one place a dropped

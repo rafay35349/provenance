@@ -7,6 +7,7 @@
  * checked, but every one of those is checked.
  */
 
+import { isDifficulty } from '@heg/game-core';
 import type {
   ChallengeAnswer,
   Guess,
@@ -81,9 +82,14 @@ function isRoomState(value: unknown): value is RoomState {
   const deck = value['deck'];
   const currentRoundIndex = value['currentRoundIndex'];
   const guesses = value['guesses'];
+  const pausedAt = value['pausedAt'];
+  const pausedRemainingMs = value['pausedRemainingMs'];
 
   return (
     isRoomPhase(value['phase']) &&
+    isDifficulty(value['difficulty']) &&
+    (pausedAt === null || isFiniteNumber(pausedAt)) &&
+    (pausedRemainingMs === null || isFiniteNumber(pausedRemainingMs)) &&
     isRecord(players) &&
     Object.values(players).every(isPlayer) &&
     Array.isArray(deck) &&
@@ -220,6 +226,22 @@ export function parseServerMessage(raw: string): ServerMessage | null {
         resumed: parsed['resumed'] === true,
         mediaUrl: isNonEmptyString(mediaUrl) ? mediaUrl : null,
       };
+    }
+
+    case 'ROUND_PAUSED': {
+      const remainingMs = parsed['remainingMs'];
+
+      return isFiniteNumber(remainingMs) && remainingMs >= 0
+        ? { type: 'ROUND_PAUSED', remainingMs }
+        : null;
+    }
+
+    case 'ROUND_RESUMED': {
+      const endsAt = parsed['endsAt'];
+
+      return isFiniteNumber(endsAt)
+        ? { type: 'ROUND_RESUMED', endsAt }
+        : null;
     }
 
     case 'PLAYER_LOCKED': {
