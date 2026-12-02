@@ -2,7 +2,7 @@
 
 This document is the onboarding contract for anyone — human or AI agent — changing this repository. Read it before writing code. It records not only what the code does but **why the constraints exist**, because most of them are cheap now and expensive to retrofit.
 
-Last updated at the end of Phase 5B, with the lobby talking to a live room authority.
+Last updated at the end of Phase 6: the full game loop, pause and difficulty, the media pipeline and the Workers deployment are in place.
 
 ---
 
@@ -55,6 +55,7 @@ Every challenge carries at least two citations and a licence from a short allowl
 │   │       ├── types.ts      RoomPhase, Player, Challenge, Guess, id aliases
 │   │       ├── scoring.ts    haversine, distance/year/time scoring
 │   │       ├── room.ts       Action union, RoomState, roomReducer
+│   │       ├── difficulty.ts easy/normal/hard: duration and year tolerance
 │   │       ├── protocol.ts   wire unions: ClientMessage, ServerMessage
 │   │       └── index.ts      public surface: room, scoring, protocol, types
 │   └── content/              challenge schema and validation
@@ -64,12 +65,13 @@ Every challenge carries at least two citations and a licence from a short allowl
 │           └── index.ts      public surface: schema + validator
 └── apps/
     ├── web/                  React 19 + Vite + Tailwind v4 client
+    │   ├── public/media/         metadata-stripped WebP plates, shipped as static assets
     │   └── src/
-    │       ├── App.tsx           join form or lobby, plus the connection line
-    │       ├── components/       Lobby: the room as a sign-in sheet
+    │       ├── App.tsx           screen switch, room code, when the dust layer mounts
+    │       ├── components/       register, call slip, round, case file, final score
     │       ├── hooks/            useGameSocket: one socket, state from the authority
-    │       ├── lib/              room config, session id, server-frame validation
-    │       └── index.css         @theme tokens: the whole archive palette
+    │       ├── lib/              room codes, session id, frame validation, MapLibre style
+    │       └── index.css         @theme tokens, the grain tile, the dust container
     └── server/               Cloudflare Worker + Durable Object
         └── src/
             ├── index.ts          Worker routes: health, room socket upgrade
@@ -103,6 +105,8 @@ Every challenge carries at least two citations and a licence from a short allowl
 ### `apps/web`
 
 - **Presentation only.** The client sends intent and renders the authority's state; it never computes a score, a readiness rule or a host flag. `Lobby` derives only what the UI must show (seat order, whether the Start button is enabled) from state the server already decided.
+- **Difficulty is a lobby choice with a server twin.** The numbers the lobby prints (`120 s · ±10 years`, `90 s · ±5`, `60 s · ±3`) come from `DIFFICULTY_SETTINGS` in `game-core`, the same table the room authority reads for round length and year tolerance. A lobby that advertises different numbers than the room enforces would be worse than no setting at all.
+- **Pause is host-only and server-owned.** `RoundView` sends `PAUSE`/`RESUME` and disables the map and the year field while `pausedRemainingMs` is set; the overlay is a real dialog portalled to `body`, so the dust layer at `z-30` stays behind it.
 - `src/lib/server-message.ts` is the mirror of `apps/server/src/message-guard.ts`: a frame that does not match a known shape is dropped, and every field the UI renders is checked before React sees it. Extend both sides together.
 - `useGameSocket` is the only owner of the socket. There is no store: state replacement on `ROOM_SNAPSHOT`/`ROOM_CHANGED` is the whole data flow, which is why a reconnect is just another snapshot.
 - `src/index.css` clears the `--color-*` and `--font-*` namespaces, so Tailwind's default palette does not exist in this build. Use the `archive-*` tokens; `bg-red-500` will not compile into anything.
@@ -134,7 +138,8 @@ Multiplayer is the requirement, so the authority was chosen before the UI was wr
 - **One Durable Object instance per room.** All messages for a room are serialised through a single-threaded object, which removes an entire class of race conditions (double submits, timer races, out-of-order answers).
 - **The reducer is the rules layer.** `roomReducer(state, action)` decides legality. The DO is a thin adapter that validates untrusted payloads, supplies the clock, picks the deck, persists `RoomState`, and broadcasts the resulting state version. The deadline is deliberately **not** part of `RoomState`: it lives in `ROUND_STARTED` and in the stored alarm, so there is exactly one copy and no chance of two clocks disagreeing.
 - **Timers are alarms.** A round deadline is `Date.now() + duration` handed to `ctx.storage.setAlarm`, and clients render a countdown from the `endsAt` epoch-ms in `ROUND_STARTED`. No per-second ticks and no client heartbeats — WebSocket messages count against the free plan's request budget.
-- **Reconnect is a snapshot.** A reconnecting socket receives the full `RoomState`, projected for that viewer, and never a replay of events. The live-round deadline is the known exception: it is only delivered in `ROUND_STARTED`, so a client that reconnects mid-round still needs a re-sent deadline (tracked as a gap until reconnect support lands).
+- **Reconnect is a snapshot.** A reconnecting socket receives the full `RoomState`, projected for that viewer, and never a replay of events. The deadline rides along: `ROUND_STARTED` carries `endsAt` and is re-sent with `resumed: true` when a socket rejoins mid-round, and a frozen room sends `ROUND_PAUSED` with the remaining milliseconds instead.
+- **Pause is a stored fact, not a stopped timer.** `PAUSE_ROUND` reads the pending alarm, deletes it and records `pausedAt` / `pausedRemainingMs` in `RoomState`; `RESUME_ROUND` re-arms `now + remaining` and broadcasts the new deadline. Guesses are rejected while frozen, and a host who disconnects during a pause releases the room rather than stranding it.
 - **Hibernating sockets.** Idle rooms should cost nothing; clients stay connected while the object sleeps.
 
 Free-tier budget to design within: 100k Worker requests/day, 100k Durable Object requests/day (WebSocket messages included), 13,000 GB-s/day, D1 5 GB, R2 10 GB.
@@ -143,6 +148,7 @@ Free-tier budget to design within: 100k Worker requests/day, 100k Durable Object
 
 ```
 START_GAME → SUBMIT_GUESS → (everyone locked | alarm) → REVEAL_ROUND → NEXT_ROUND → GAME_ENDED
+                 ↕ PAUSE / RESUME   (host only, ROUND_ACTIVE only)
 ```
 
 - `START_GAME` (host only) builds the deck, persists the `ROUND_ACTIVE` state, then `enterActiveRound()` computes `endsAt = Date.now() + duration` **once** and uses it for both `storage.setAlarm(endsAt)` and the broadcast `ROUND_STARTED`, so the countdown and the server cut-off cannot drift.
@@ -150,7 +156,8 @@ START_GAME → SUBMIT_GUESS → (everyone locked | alarm) → REVEAL_ROUND → N
 - `alarm()` is idempotent by phase. From `ROUND_ACTIVE` it calls `revealRound()`; from anything else it only clears itself. `revealRound()` scores, applies `REVEAL_ROUND`, deletes the alarm, and sends `ROUND_REVEALED` **per socket** with that viewer's projection, the answer, and this round's points. Deleting the alarm here is what stops a stale deadline from re-firing, and the phase guard makes a second reveal a no-op.
 - `NEXT_ROUND` is host-only and accepted only in `REVEAL` (`not_host` / `round_not_allowed` otherwise). It advances the state and either opens the next round through `enterActiveRound()` or sends `GAME_ENDED` in `FINAL_SCORE`.
 - Scoring lives in `scoreRound()` in `room-do.ts` for now: it assembles one entry per player who locked in and delegates all arithmetic to `game-core`. A player with no guess is absent from the map, which `REVEAL_ROUND` already treats as zero — the same rule as a disconnected player.
-- `ROUND_DURATION_MS` can be overridden through `env` (clamped to 1s–10min) so the smoke harness can run 4-second rounds instead of 90.
+- `PAUSE` (host only) is legal only in `ROUND_ACTIVE`: it reads the stored alarm, deletes it, and records `pausedAt` with the remaining milliseconds. `RESUME` re-arms `Date.now() + pausedRemainingMs` and sends `ROUND_RESUMED { endsAt }`. Because the remaining time is measured rather than re-derived, a pause cannot quietly lengthen or shorten the round.
+- Round length comes from `difficultySettings(state.difficulty).durationMs`. `ROUND_DURATION_MS` overrides it through `env` (clamped to 1s–10min) so the smoke harness can run 4-second rounds.
 
 ---
 
@@ -170,6 +177,8 @@ LOBBY ──START_GAME──► ROUND_ACTIVE ──REVEAL_ROUND──► REVEAL 
 | `LOCK_IN_GUESS` | `ROUND_ACTIVE` only | First write wins; a second guess for the round is ignored |
 | `REVEAL_ROUND` | `ROUND_ACTIVE` only | Moves to `REVEAL`, **adds** the supplied per-round points to each player's total |
 | `NEXT_ROUND` | `REVEAL` only | Advances the index and clears guesses, or moves to `FINAL_SCORE` on the last round (index stays truthful) |
+| `PAUSE_ROUND` | `ROUND_ACTIVE`, host only | Freezes the room and records the remaining milliseconds |
+| `RESUME_ROUND` | `ROUND_ACTIVE` while paused, host only | Clears the pause; the authority re-arms the alarm |
 | `END_GAME` | anything but `FINAL_SCORE` | Moves to `FINAL_SCORE`; lets a host abandon a room |
 
 Invariants that must survive refactors:
@@ -178,6 +187,7 @@ Invariants that must survive refactors:
 2. No mutation of the input, ever.
 3. `REVEAL_ROUND` scores are additive, and the phase guard makes a repeated reveal a no-op rather than a double score.
 4. Players absent from a reveal's `scores` map earn 0 for that round; unknown ids are ignored.
+5. A frozen room accepts no guesses, and a second `PAUSE_ROUND` returns the identical state, so the held time can never be measured twice.
 
 ---
 
@@ -186,9 +196,9 @@ Invariants that must survive refactors:
 All functions live in `packages/game-core/src/scoring.ts`, return **non-negative integers**, and treat unusable parameters as 0 points.
 
 - **Distance** — haversine, Earth radius 6371 km. Returns `NaN` for non-finite coordinates (never 0, which would read as a perfect hit).
-- **Location points** — `maxPoints × exp(−distanceKm / scale)`, rounded; `scale` is the per-difficulty knob (distance at which roughly 37% of the points survive).
-- **Year points** — full marks within `toleranceYears`, linear decay to zero at `4 × toleranceYears`, then 0. Inclusive at the tolerance edge, zero exactly at the 4× edge.
-- **Time bonus** — linear: `maxPoints × (1 − elapsed/duration)`, zero at or past the deadline and for negative elapsed time. Chosen over an exponential curve because it can be explained in one sentence of rules copy.
+- **Location points** — `maxPoints × exp(−distanceKm / scale)`, rounded. `scale` is a constant 2,000 km for every difficulty: the level changes the clock and the date tolerance, never the map, so two players can compare a pin.
+- **Year points** — full marks within `toleranceYears` (taken from `DIFFICULTY_SETTINGS`: 10 / 5 / 3 years), linear decay to zero at `4 × toleranceYears`, then 0. Inclusive at the tolerance edge, zero exactly at the 4× edge.
+- **Time bonus** — linear: `maxPoints × (1 − elapsed/duration)`. Exported but unused: a guess carries no server timestamp yet, so there is no elapsed time to score.
 
 Round maximum, time-bonus share, and per-difficulty `scale`/`tolerance` are **caller configuration**, not constants in the engine.
 
@@ -201,7 +211,7 @@ Round maximum, time-bonus share, and per-difficulty `scale`/`tolerance` are **ca
 - No empty or whitespace-only strings anywhere, including nested media and source items.
 - Coordinates must be real (`lat` ±90, `lon` ±180), `toleranceYears ≥ 0`, `placePrecisionKm > 0`.
 - Sourcing tiers: bulk-safe institutional open access (e.g. The Met Open Access, CC0) first; Wikimedia Commons only with licence metadata confirmed against the institution's own record; no unclear provenance.
-- Media pipeline (Phase 8): download, resize, **strip EXIF/XMP/IPTC**, re-encode, store under an opaque key (`challenges/{id}/primary.webp`), serve from our own route, and show the exact `displayCredit` string with any modification disclosed.
+- Media pipeline (implemented): `npm run process:images` downloads each plate, aborts on a non-image response, resizes it, **strips EXIF/XMP/IPTC/GPS** with `sharp`, re-encodes to WebP and writes `apps/web/public/media/<id>.webp`, rewriting the corpus to relative `/media/...` URLs. `--self-test` proves the strip against a real GPS payload. Plates ship as Worker static assets (no R2 binding; the keys are already opaque, so moving to a bucket later is a storage change), and the exact `displayCredit` string is shown with any modification disclosed.
 
 ---
 
@@ -218,19 +228,20 @@ Round maximum, time-bonus share, and per-difficulty `scale`/`tolerance` are **ca
 | 3C | Wire protocol: client/server message unions, type-tested | done |
 | 3D | Room Durable Object: hibernation, persistence, per-recipient redaction | done |
 | 3E | Round loop: alarms, reveal scoring, next-round flow | done |
-| 4 | Offline content importer: Met Open Access → validated corpus | done |
+| 4 | Offline importers: Met Open Access and Rijksmuseum → validated, place-balanced corpus | done |
 | 5A | Client scaffold: Vite + React 19, Tailwind v4 archive tokens | done |
 | 5B | Lobby UI and WebSocket client | done |
-| 5C | Client game loop: map, year input, reveal and results | next |
-| 6 | Room codes, join-by-code and host migration | not started |
-| 7 | Resilience: reconnect snapshots, host migration, rate limits | not started |
-| 8 | Media pipeline, offline importer and content at scale | not started |
-| 9 | Polish and documentation | not started |
-| 10 | Public release | not started |
+| 5C | Client game loop: map, year input, reveal and results | done |
+| 5D | Pause/resume and per-room difficulty, protocol through UI | done |
+| 6 | Room codes, join-by-code and invite links | done |
+| 7 | Resilience: reconnect snapshots, presence, rate limits | partial — snapshots and presence done, rate limits outstanding |
+| 8 | Media pipeline, offline importer and content at scale | done — 120 plates, metadata stripped, shipped as static assets |
+| 9 | Polish and documentation | done |
+| 10 | Public release | not started — repository finalised, publication pending |
 
-Current test count: **222** (76 in `game-core`, 83 in `content`, 63 in `server`), plus a 41-assertion live smoke harness (`scripts/smoke-room.mjs`) run against `wrangler dev`. The client has no test setup yet.
+Current test count: **253** (97 in `game-core`, 83 in `content`, 73 in `server`), plus a live smoke harness run against `wrangler dev`. The client has no test setup of its own; the rules it renders are covered in the packages that own them.
 
-**Client status:** the lobby is complete — join, registry, readiness and host start, all over one WebSocket. The game loop itself (map, year input, reveal, results) is Phase 5C, so a room that has already started shows the lobby's "past the lobby" notice rather than a round.
+**Client status:** the loop is complete — register, call slip with a difficulty choice, round (map pin, year, host pause), case file with the evidence, and a final score with rematch. The dust layer mounts only on the paper screens, so the plate and the dossier stay still to read.
 
 ---
 
@@ -247,9 +258,9 @@ Current test count: **222** (76 in `game-core`, 83 in `content`, 63 in `server`)
 ## 11. Known deliberate gaps (do not "fix" these by surprise)
 
 1. **`ROUND_LOCKED` is unreachable.** No action produces it, because `LOCK_IN_GUESS` never changes phase and `REVEAL_ROUND` requires `ROUND_ACTIVE`. Early close is now handled without it: the authority sets an alarm for `Date.now()` when the last player locks, and the alarm reveals through the normal path. Keep it that way unless the reveal needs a separate "awaiting" beat.
-2. **The deck and the answer are placeholders.** `room-do.ts` uses `MOCK_DECK` (`challenge-1`…`challenge-5`) and one `MOCK_ANSWER` for every round, so every round of a game has the same answer and no media. `scoreRound` therefore has no time component; @heg/content gets wired in with the importer phase.
+2. **The corpus is small.** The deck is dealt from the 120 plates in D1, and a requested round count is clamped to what the table can supply. There is no per-room history, so two simultaneous rooms can draw the same plate.
 3. **`year` is not required to fall inside `[yearEarliest, yearLatest]`.** Obvious next integrity rule; it belongs with the schema's integrity fields.
 4. **The reducer does not validate coordinate ranges, seat numbers or the 8-player cap.** That is the socket boundary's job (`message-guard.ts` covers ranges and shapes today; the seat cap and rate limits do not exist yet). A malformed guess reaching the engine scores 0 rather than throwing, so the failure is safe but silent — validate at the edge.
-5. **`wrangler dev` persists Durable Object state.** Rooms live in `apps/server/.wrangler/state` and survive a restart, so a demo can open a room that is already mid-round, where every join is refused with `join_rejected` and Start fails with `start_rejected`. **Wipe it before a demo**: `rm -rf apps/server/.wrangler/state`. The smoke harness sidesteps this by using a fresh room id per run; the client cannot, because the room id is still hardcoded.
-6. **The client renders the lobby in every phase.** `Lobby` is phase-aware only to the extent of showing a notice, because the game screens do not exist until 5C. Related: the authority never clears `isConnected`, so the registry cannot mark a dropped player — presence arrives with reconnect support in Phase 7.
+5. **`wrangler dev` persists Durable Object state.** Rooms live in `apps/server/.wrangler/state` and survive a restart, so a demo can open a room that is already mid-round, where every join is refused with `join_rejected` and Start fails with `start_rejected`. **Wipe it before a demo**: `rm -rf apps/server/.wrangler/state`. The client now uses real room codes, so a stale code can be typed in; the harness avoids this with a fresh id per run.
+6. **Presence is best-effort and unpaced.** `isConnected` is cleared when a socket closes and set again on reconnect, so a brief drop reads as away for its duration; there is no grace period. Rate limits on joins, guesses and pauses are still outstanding (the rest of Phase 7).
 7. **Node 25 is unsupported** by Vitest 5 (it allows `^22.12 || ^24 || >=26`). Use Node 24 via `.nvmrc`; the `EBADENGINE` warning is expected on other versions.
