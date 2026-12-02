@@ -41,7 +41,7 @@ export function FinalScoreView({
   const topScore = winner?.score ?? 0;
 
   return (
-    <div className="fixed inset-0 overflow-y-auto bg-archive-paper">
+    <div className="archive-sheet fixed inset-0 overflow-y-auto">
       <div className="mx-auto w-full max-w-2xl px-6 py-16">
         <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.28em] text-archive-accent">
           Final score

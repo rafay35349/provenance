@@ -186,7 +186,7 @@ export function RevealView({
 
   return (
     <div
-      className="fixed inset-0 flex flex-col bg-archive-paper md:flex-row"
+      className="archive-sheet fixed inset-0 flex flex-col md:flex-row"
       style={rootStyle}
     >
       {/* One wash of paper as the dossier opens; hidden for reduced motion. */}

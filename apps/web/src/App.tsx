@@ -137,8 +137,21 @@ export default function App() {
     logout();
   }, [leaveRoom, logout]);
 
+  // Stable, because `RoundTransition` restarts its own timer when this identity
+  // changes: an inline callback here would keep pushing the card's dismissal
+  // back on every render of this component.
+  const dismissTransition = useCallback(() => {
+    setAnnouncedRound(null);
+  }, []);
+
   let content: ReactNode;
   let statusVisible = true;
+  //
+  // Dust belongs to the paper screens. A round, a reveal and a final score are
+  // the game's own surfaces — a plate to study and a dossier to read — and
+  // motes drifting across them compete with the thing the player is judging.
+  // The flag starts true and is switched off by the three game branches below.
+  let dustVisible = true;
   // The front desk is a title page, so it gets the wider sheet; every room
   // screen stays at the reading width the Call Slip and Case File were set to.
   let shellWidth = 'max-w-2xl';
@@ -230,6 +243,12 @@ export default function App() {
       />
     );
   } else if (state.phase === 'ROUND_ACTIVE') {
+    // Only while the round card is up: that screen is paper, and the card is
+    // over the board rather than part of it. `RoundTransition` reports its own
+    // dismissal, so the dust stops the moment the plate appears.
+    dustVisible =
+      announcedRound !== null && announcedRound === round?.roundIndex;
+
     content = (
       <>
         <RoundView
@@ -245,11 +264,14 @@ export default function App() {
           <RoundTransition
             key={announcedRound}
             roundIndex={announcedRound}
+            onDismiss={dismissTransition}
           />
         ) : null}
       </>
     );
   } else if (state.phase === 'REVEAL') {
+    dustVisible = false;
+
     content = (
       <RevealView
         state={state}
@@ -260,6 +282,8 @@ export default function App() {
       />
     );
   } else if (state.phase === 'FINAL_SCORE') {
+    dustVisible = false;
+
     content = (
       <FinalScoreView
         state={state}
@@ -288,10 +312,11 @@ export default function App() {
       <ArchiveBackdrop />
 
       {/*
-       * Dust across the whole window: above the sheet, the map and the type so
-       * it actually reads as air, but under every modal (see `DustLayer`).
+       * Dust across the whole window, on the paper screens only: above the
+       * sheet and the type so it reads as air, under every modal (see
+       * `DustLayer`), and absent from the three game views.
        */}
-      <DustLayer />
+      {dustVisible ? <DustLayer /> : null}
 
       {/*
        * Above every full-screen view, below nothing: the round and reveal

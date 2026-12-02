@@ -100,7 +100,7 @@ export function RoundView({
   };
 
   return (
-    <div className="fixed inset-0 flex flex-col bg-archive-paper md:flex-row">
+    <div className="archive-sheet fixed inset-0 flex flex-col md:flex-row">
       {/*
        * A grid, not a flex column: every row needs a definite height so the
        * plate can be bounded. With flex-1 and no definite parent height the

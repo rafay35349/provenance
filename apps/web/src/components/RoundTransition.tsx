@@ -11,6 +11,11 @@ export const TRANSITION_MS = 3_000;
 interface RoundTransitionProps {
   /** Zero-based, as the authority counts rounds. */
   readonly roundIndex: number;
+  /**
+   * Fired as the card removes itself. `App` uses it to stop the dust, which is
+   * only meant to be up while this paper screen is on top of the board.
+   */
+  readonly onDismiss?: () => void;
 }
 
 /**
@@ -21,7 +26,10 @@ interface RoundTransitionProps {
  * authority's lead-in and then removes itself, so the map is clickable the
  * moment the clock starts.
  */
-export function RoundTransition({ roundIndex }: RoundTransitionProps) {
+export function RoundTransition({
+  roundIndex,
+  onDismiss,
+}: RoundTransitionProps) {
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
@@ -31,12 +39,13 @@ export function RoundTransition({ roundIndex }: RoundTransitionProps) {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setVisible(false);
+      onDismiss?.();
     }, TRANSITION_MS);
 
     return () => {
       window.clearTimeout(timer);
     };
-  }, []);
+  }, [onDismiss]);
 
   if (!visible) {
     return null;
@@ -48,7 +57,13 @@ export function RoundTransition({ roundIndex }: RoundTransitionProps) {
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-7 bg-archive-paper px-6"
+      /*
+       * `z-20`, deliberately below the dust layer's `z-30`. At `z-50` this
+       * opaque card would sit above the motes and hide them for the three
+       * seconds it is up, which is now the one moment of a round that is
+       * supposed to feel like paper. It still covers the board underneath.
+       */
+      className="fixed inset-0 z-20 flex flex-col items-center justify-center gap-7 bg-archive-paper px-6"
     >
       <p className="font-archive-mono text-[0.625rem] uppercase tracking-[0.4em] text-archive-accent">
         The next plate

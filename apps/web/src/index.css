@@ -102,6 +102,22 @@
   font-size: 0;
 }
 
+/**
+ * A full-screen game surface: paper plus the same still grain as the backdrop.
+ *
+ * `RoundView`, `RevealView` and `FinalScoreView` cover the whole window with an
+ * opaque sheet, so the grain on `.archive-backdrop` is sealed behind them and
+ * has never been visible on those screens. They carry the tile themselves now
+ * that the dust is confined to the paper screens, so they read as the same
+ * stock rather than as flat colour.
+ */
+.archive-sheet {
+  background-color: var(--color-archive-paper);
+  background-image: var(--texture-grain);
+  background-repeat: repeat;
+  background-blend-mode: multiply;
+}
+
 @layer base {
   html {
     color-scheme: light;
