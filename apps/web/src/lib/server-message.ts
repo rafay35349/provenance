@@ -7,7 +7,7 @@
  * checked, but every one of those is checked.
  */
 
-import { isDifficulty } from '@heg/game-core';
+import { DEFAULT_DIFFICULTY, isDifficulty } from '@heg/game-core';
 import type {
   ChallengeAnswer,
   Guess,
@@ -87,7 +87,10 @@ function isRoomState(value: unknown): value is RoomState {
 
   return (
     isRoomPhase(value['phase']) &&
-    isDifficulty(value['difficulty']) &&
+    // Absent is not malformed: a room persisted before difficulty existed
+    // carries no level at all, and rejecting the snapshot would strand the
+    // player on the reconnect screen instead of showing them the room.
+    (value['difficulty'] === undefined || isDifficulty(value['difficulty'])) &&
     (pausedAt === null || isFiniteNumber(pausedAt)) &&
     (pausedRemainingMs === null || isFiniteNumber(pausedRemainingMs)) &&
     isRecord(players) &&
@@ -174,6 +177,21 @@ function toScores(value: unknown): Readonly<Record<PlayerId, number>> | null {
   return scores;
 }
 
+/**
+ * Fills the level a pre-`difficulty` room does not carry.
+ *
+ * The guard accepts a snapshot without it; `RoomState` still requires it, so the
+ * default is applied here rather than leaking `undefined` into the lobby.
+ */
+function withRoomDefaults(state: RoomState): RoomState {
+  return {
+    ...state,
+    difficulty: state.difficulty ?? DEFAULT_DIFFICULTY,
+    pausedAt: state.pausedAt ?? null,
+    pausedRemainingMs: state.pausedRemainingMs ?? null,
+  };
+}
+
 /** Returns the message with fresh, typed fields, or `null` for a bad frame. */
 export function parseServerMessage(raw: string): ServerMessage | null {
   let parsed: unknown;
@@ -192,13 +210,17 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     case 'ROOM_SNAPSHOT': {
       const state = parsed['state'];
 
-      return isRoomState(state) ? { type: 'ROOM_SNAPSHOT', state } : null;
+      return isRoomState(state)
+        ? { type: 'ROOM_SNAPSHOT', state: withRoomDefaults(state) }
+        : null;
     }
 
     case 'ROOM_CHANGED': {
       const state = parsed['state'];
 
-      return isRoomState(state) ? { type: 'ROOM_CHANGED', state } : null;
+      return isRoomState(state)
+        ? { type: 'ROOM_CHANGED', state: withRoomDefaults(state) }
+        : null;
     }
 
     case 'ROUND_STARTED': {
@@ -263,7 +285,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
 
       return {
         type: 'ROUND_REVEALED',
-        state,
+        state: withRoomDefaults(state),
         answer,
         evidence: toEvidence(parsed['evidence']),
         scores,
@@ -273,7 +295,9 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     case 'GAME_ENDED': {
       const state = parsed['state'];
 
-      return isRoomState(state) ? { type: 'GAME_ENDED', state } : null;
+      return isRoomState(state)
+        ? { type: 'GAME_ENDED', state: withRoomDefaults(state) }
+        : null;
     }
 
     case 'ERROR': {

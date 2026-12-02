@@ -115,6 +115,25 @@ const EMPTY_ROOM: RoomState = {
   pausedRemainingMs: null,
 };
 
+/**
+ * Fills in the fields a room persisted by an older build does not have.
+ *
+ * `RoomState` gained `difficulty` and the two pause fields after rooms were
+ * already being stored, and a Durable Object reloads whatever was on disk. Left
+ * raw, an old room broadcasts a snapshot with no level — which the client is
+ * right to reject — and `roundDurationMs(undefined)` has no setting to read. The
+ * defaults are the same ones the reducer and the wire use, so an old room simply
+ * plays as a normal one.
+ */
+function withRoomDefaults(stored: RoomState): RoomState {
+  return {
+    ...stored,
+    difficulty: stored.difficulty ?? DEFAULT_DIFFICULTY,
+    pausedAt: stored.pausedAt ?? null,
+    pausedRemainingMs: stored.pausedRemainingMs ?? null,
+  };
+}
+
 interface SocketAttachment {
   readonly playerId: PlayerId;
 }
@@ -139,7 +158,7 @@ export class RoomDurableObject extends DurableObject<Env> {
     // room as it was last persisted.
     ctx.blockConcurrencyWhile(async () => {
       const stored = await ctx.storage.get<RoomState>('room');
-      this.state = stored ?? EMPTY_ROOM;
+      this.state = stored === undefined ? EMPTY_ROOM : withRoomDefaults(stored);
     });
   }
 
