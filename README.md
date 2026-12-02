@@ -12,6 +12,41 @@ The reveal is the product. The guess is how you get there.
 
 ---
 
+## Features
+
+- **Real-time multiplayer via WebSockets** — one Durable Object per room carries seats, readiness,
+  guesses, pause and reveal over a single socket; joins, dropouts and reconnects are handled, not
+  hoped for.
+- **Server-authoritative scoring (anti-cheat)** — the answer's coordinates and year never leave the
+  Worker before the reveal; room state is projected per recipient, and every point is arithmetic the
+  server does.
+- **Historical archive aesthetic with custom CSS tokens** — a hand-built palette (paper, ink, rule,
+  stamp red), letterpress typography and a hand-written MapLibre style. No component library, no
+  stock dashboard.
+- **Zero-budget deployment on Cloudflare** — Workers, Durable Objects and D1 all on the free tier;
+  the client ships as static assets beside the Worker, with no bucket and no vendor key.
+- **A pure, deterministic engine** — the rules are a reducer with no clock and no I/O, which is why
+  the awkward paths (pause, late guesses, reconnects, a host leaving mid-freeze) are actually
+  tested.
+- **120 licensed plates, metadata stripped** — the pipeline re-encodes every image and drops EXIF,
+  GPS and filenames, so a plate cannot leak its own answer.
+- **Pause without desync** — the host freezes the room's clock and every seat sees the same frozen
+  second; nobody can guess while it holds.
+- **Accessibility by default** — focus-trapped dialogs, live regions, a real radiogroup for
+  difficulty, and a dust layer that is not mounted at all under `prefers-reduced-motion`.
+
+## How to Play
+
+1. **Host a room.** Sign the register with a display name, pick a difficulty, and share the
+   six-character code. Everyone who joins plays the same rounds on the same clock.
+2. **Pin your guess on the map and enter a year.** Click the coastline, city or border you believe
+   in, then type the year the plate was made.
+3. **Lock in and see the evidence.** The case file opens: the true place and date, your distance and
+   date delta, the score, and the catalogue record — institution, maker, dating argument and licence
+   — that settles it.
+
+---
+
 ## Screenshots
 
 ![Welcome screen](./assets/welcome.png)
